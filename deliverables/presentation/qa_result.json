@@ -1,0 +1,74 @@
+{
+  "pptx": "/home/win/Project/Cyberspace_Security/deliverables/artifacts/GuardFlow_Competition_Deck.pptx",
+  "generated_at": "2026-05-30T15:54:11.211Z",
+  "checks": [
+    {
+      "name": "pptx exists",
+      "pass": true,
+      "detail": "584765 bytes"
+    },
+    {
+      "name": "16:9 custom size",
+      "pass": true,
+      "detail": "expected 10 x 5.625 inch"
+    },
+    {
+      "name": "slide count",
+      "pass": true,
+      "detail": "10 slides"
+    },
+    {
+      "name": "page badges",
+      "pass": true,
+      "detail": [
+        {
+          "slide": 2,
+          "pass": true
+        },
+        {
+          "slide": 3,
+          "pass": true
+        },
+        {
+          "slide": 4,
+          "pass": true
+        },
+        {
+          "slide": 5,
+          "pass": true
+        },
+        {
+          "slide": 6,
+          "pass": true
+        },
+        {
+          "slide": 7,
+          "pass": true
+        },
+        {
+          "slide": 8,
+          "pass": true
+        },
+        {
+          "slide": 9,
+          "pass": true
+        },
+        {
+          "slide": 10,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "font embedded references",
+      "pass": true,
+      "detail": "525 Microsoft YaHei refs"
+    },
+    {
+      "name": "text segment length",
+      "pass": true,
+      "detail": "max text segment 72 chars"
+    }
+  ],
+  "pass": true
+}

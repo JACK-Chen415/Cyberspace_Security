@@ -1,0 +1,17 @@
+.git
+.pytest_cache
+**/__pycache__
+*.pyc
+
+backend/.venv
+backend/guardflow.db
+guardflow.db
+
+frontend/node_modules
+frontend/dist
+frontend/*.timestamp-*
+
+.env
+.env.local
+reports/*.json
+

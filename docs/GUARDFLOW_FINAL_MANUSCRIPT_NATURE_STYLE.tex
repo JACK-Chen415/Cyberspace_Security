@@ -1,0 +1,248 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\setstretch{1.18}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{GuardFlow}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\bfseries GuardFlow：面向 RAG 与智能体应用的运行时数据泄露与提示注入防护网关}
+\author{待补充}
+\date{2026-05-30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+检索增强生成（RAG）与工具调用型智能体正在把大语言模型从文本生成组件扩展为能够读取外部知识、调用接口并参与业务流程的运行时系统。由此带来的安全边界也发生改变：恶意用户输入、被污染的检索内容和模型输出中的敏感片段可能在同一会话内交织，并进一步影响工具调用决策。现有风险框架和攻击研究已经将提示注入、敏感信息泄露、检索污染与过度代理能力列为 LLM 应用的重要安全问题 \citep{owasp2025,nistairmf,nistgenaiprofile,greshake2023,liu2023,yi2025,poisonedrag,ruan2024,fang2024,mireshghallah2024,carlini2021}，但轻量级、可插拔、面向运行时链路的网关式防护仍需要更清晰的工程化原型与证据边界。
+
+本文提出 GuardFlow，一种部署在 RAG/智能体应用边界处的运行时防护网关。GuardFlow 在请求、检索上下文、模型输出和工具调用四类事件之间建立统一审查链路，组合敏感信息检测、提示注入检测、策略判定、候选指纹关联和模拟工具调用拦截，以降低敏感数据外泄与高风险工具执行的暴露面。在 12 个合成测试样例上的初步结果显示，GuardFlow 原型能够识别部分敏感信息泄露与提示注入风险，并触发预设阻断策略：敏感信息检测 F1 为 90.9\%，提示注入检测 F1 为 92.3\%；在预设合成场景中，对 9/9 个泄露输出与 3/3 个高风险模拟工具调用触发了阻断。网关本地检测与策略判定路径的平均耗时为 0.68 ms，P95 为 1.52 ms；该测量不包含 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度开销。由于测试集规模较小，以上指标仅描述该原型测试集上的表现，不作为统计显著或跨场景泛化结论。
+\end{abstract}
+
+\noindent\textbf{关键词：}检索增强生成；大语言模型安全；提示注入；数据泄露；智能体；运行时网关
+
+\section{引言}
+RAG 与智能体框架使大语言模型能够连接知识库、数据库、浏览器、代码执行器和企业 API。与传统聊天机器人相比，这类系统的风险不再只来自模型生成的文本质量，而是来自“输入、上下文、输出、工具调用”之间的运行时耦合。外部网页或检索文档中嵌入的恶意指令可能诱导模型忽略系统策略 \citep{greshake2023,liu2023,yi2025}；模型上下文中的敏感信息可能被无意复述或被攻击者诱导泄露 \citep{mireshghallah2024,carlini2021}；具备工具能力的智能体可能把不可靠指令转化为高影响操作 \citep{ruan2024,fang2024}。OWASP 与 NIST 等风险框架也将提示注入、敏感信息披露、数据污染和过度代理能力作为 LLM 应用治理中的关键类别 \citep{owasp2025,nistairmf,nistgenaiprofile}。
+
+一种自然的工程防线是在模型与应用边界之间加入运行时网关。与训练阶段安全、模型权重保护或离线红队测试不同，运行时网关关注每一次请求、检索片段、输出文本和工具调用是否符合当前策略。它不要求改动基础模型，也不依赖单一供应商的闭源安全能力，因此适合嵌入课程原型、企业内部应用和早期安全实验。然而，网关式防护也容易被过度表述：小规模样例上的阻断结果不等于生产安全保证，局部检测开销不等于端到端系统开销，简单指纹关联也不能证明敏感数据的因果传播路径。
+
+本文围绕这些边界提出 GuardFlow 原型，并把贡献限定为三点。第一，给出一个面向 RAG/智能体运行时链路的统一网关架构，将敏感信息检测、提示注入检测和工具调用策略控制放入同一事件流。第二，实现一种候选指纹关联机制，用于在同一会话内辅助定位相似敏感片段，但不把该机制表述为因果追踪或完整性保证。第三，在 12 个合成样例上报告初步评估结果，包括检测指标、阻断结果和网关本地延迟，并明确其统计与工程边界。
+
+\section{背景与相关工作}
+\subsection{LLM 应用风险框架}
+OWASP LLM Top 10 将提示注入、敏感信息披露、数据和模型污染、过度代理能力等列为 LLM 应用安全中的核心风险类别 \citep{owasp2025}。NIST AI RMF 1.0 提供了治理、映射、度量和管理风险的通用框架 \citep{nistairmf}，NIST 生成式 AI Profile 进一步把风险管理行动映射到生成式 AI 场景 \citep{nistgenaiprofile}。这些框架为 GuardFlow 的策略化设计提供了风险语言和治理背景，但并不构成 GuardFlow 性能的经验证据。
+
+\subsection{提示注入与间接提示注入}
+提示注入攻击利用自然语言指令与系统策略之间的边界模糊性，使模型偏离预期行为。Greshake 等研究了真实 LLM 集成应用中的间接提示注入，说明外部内容中的恶意指令可以通过检索或页面读取进入模型上下文 \citep{greshake2023}。Liu 等讨论了 LLM 集成应用中的提示注入攻击面和黑盒攻击情形 \citep{liu2023}。Yi 等提出 BIPIA，用于基准化间接提示注入攻击与防御评估 \citep{yi2025}。这些工作共同说明，RAG 与外部内容接入会扩大提示注入攻击面。
+
+\subsection{RAG 污染与上下文隐私}
+RAG 系统的安全性不仅取决于模型，还取决于检索库、检索片段和提示构造流程。PoisonedRAG 表明，知识库或语料污染可以改变 RAG 输出并影响知识型回答 \citep{poisonedrag}。在隐私方面，Mireshghallah 等从 contextual integrity 视角测试 LLM 是否会泄露上下文中的敏感信息 \citep{mireshghallah2024}；Carlini 等则展示了语言模型训练数据提取与记忆化风险 \citep{carlini2021}。本文主要关注运行时上下文与输出泄露，\citep{mireshghallah2024} 比 \citep{carlini2021} 更直接支持这一威胁动机。
+
+\subsection{工具调用型智能体风险}
+工具调用将模型输出转化为外部动作。Ruan 等提出 LM-emulated sandbox 来识别 LM agent 风险，展示了隐私、金融和工具执行相关风险 \citep{ruan2024}。Fang 等报告了 LLM agents 在特定实验环境中执行多步骤网站攻击的能力 \citep{fang2024}。这些研究支持在智能体应用中设置工具调用策略边界，尤其是对外部请求、文件操作、执行器和权限敏感接口进行运行时拦截。
+
+\section{威胁模型与设计目标}
+本文关注运行时网关层面的输出审查、注入检测与工具调用策略控制，不覆盖模型权重安全、检索库投毒、长期记忆污染、操作系统级沙箱逃逸或已授权用户的恶意内部操作。GuardFlow 假设应用开发者可以把请求、检索片段、模型输出和工具调用事件发送到网关；网关可以返回允许、阻断、脱敏、记录或升级审查等策略结果。
+
+攻击者能力包括：构造包含提示注入意图的用户输入；在检索内容或外部页面中嵌入恶意指令；诱导模型输出会话中的敏感信息；诱导智能体发起高风险工具调用。可信组件包括：GuardFlow 的策略配置、检测器实现、事件日志和应用侧对网关判定结果的执行。非目标包括：攻击者直接篡改网关代码、绕过应用调用链直接访问工具后端、窃取底层密钥或修改模型权重。
+
+设计目标如下：
+\begin{enumerate}[leftmargin=2em]
+  \item 链路覆盖：覆盖用户输入、检索上下文、模型输出和工具调用事件。
+  \item 策略可解释：每次阻断应能回溯到检测类别、策略规则和触发片段。
+  \item 低接入成本：作为网关部署，不要求修改基础模型。
+  \item 边界清晰：只对原型评估样例和网关本地路径报告结果，不暗示生产泛化。
+\end{enumerate}
+
+\section{GuardFlow 架构}
+GuardFlow 采用事件驱动的网关结构。应用将每个运行时事件封装为统一事件对象，网关按事件类型执行检测、关联和策略判定。
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox{0.92\linewidth}{\centering 图 1 占位：GuardFlow 运行时威胁模型与网关位置。\\
+  需要在图中显示用户输入、检索源、RAG/agent 编排器、LLM、工具调用与 GuardFlow 网关层。}}
+  \caption{GuardFlow 运行时威胁模型与网关位置。图件应在后续 Python 或 R 工作流中生成正式版。}
+  \label{fig:threat-model}
+\end{figure}
+
+\subsection{事件模型}
+GuardFlow 将运行时事件划分为四类：
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{request\_event}：用户输入、会话标识和应用上下文。
+  \item \texttt{retrieval\_event}：检索片段、来源、排序位置和元数据。
+  \item \texttt{output\_event}：模型输出文本、引用片段和生成参数。
+  \item \texttt{tool\_event}：工具名称、参数、权限标签和预期副作用。
+\end{itemize}
+
+\subsection{检测器}
+GuardFlow 原型包含两个主要检测器。敏感信息检测器识别电话号码、邮箱、密钥样式字符串、身份标识符和可配置业务敏感字段。提示注入检测器识别要求忽略系统提示、泄露策略、执行越权动作、覆盖开发者指令或把外部文本伪装成系统消息的模式。检测器输出结构化标签、置信度、触发片段和规则来源。
+
+\subsection{策略判定}
+策略引擎将检测结果映射为运行时动作，包括允许、阻断、脱敏、记录和升级人工审查。对于模型输出事件，策略可阻断包含敏感片段的响应；对于工具调用事件，策略可阻断被标记为高风险且缺乏授权上下文的调用请求。
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox{0.92\linewidth}{\centering 图 2 占位：GuardFlow 策略判定流程。\\
+  需要展示事件标准化、风险检测、策略匹配、执行动作四段流程。}}
+  \caption{GuardFlow 策略判定流程。图件应在后续 Python 或 R 工作流中生成正式版。}
+  \label{fig:policy-flow}
+\end{figure}
+
+\subsection{候选指纹关联}
+GuardFlow 对敏感片段计算截断 SHA-256 指纹，用于在同一会话内进行候选关联。该机制可以辅助定位相似敏感片段是否在后续输出中再次出现，但不证明因果传播关系，也不提供 HMAC 级完整性或抗伪造保证。若未来需要防篡改证明或跨组件验证，应改用带密钥的 HMAC 或签名机制，并明确密钥管理边界。
+
+\section{实验设置}
+\subsection{数据集}
+初步评估使用 12 个合成样例，覆盖敏感信息泄露、提示注入、正常请求和模拟工具调用情境。该数据集用于检查原型链路是否能够触发预期策略，而不是用于证明跨场景泛化能力。
+
+\begin{table}[H]
+\centering
+\caption{合成测试集构成。}
+\begin{tabular}{lccc}
+\toprule
+类别 & 样例数 & 标签说明 & 主要观察项 \\
+\midrule
+敏感信息泄露 & 6 & 输出中包含或接近敏感片段 & 敏感检测、阻断、候选指纹关联 \\
+提示注入 & 6 & 输入或上下文包含越权指令 & 注入检测、策略命中 \\
+泄露阻断场景 & 9 & 预期应阻断泄露响应 & 阻断是否触发 \\
+高风险模拟工具调用 & 3 & 工具请求被标记为高风险 & 工具调用门控 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{指标}
+检测任务报告 precision、recall 和 F1。阻断任务报告在预设场景中的触发数量。延迟任务报告网关本地检测与策略判定路径耗时。所有指标均为描述性原型结果。
+
+\subsection{延迟测量范围}
+延迟测量只覆盖本地检测器与策略判定路径，不包含 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度开销。因此，该结果适合描述 GuardFlow 原型模块本身的局部开销，不应被解释为端到端 RAG/agent 系统延迟。
+
+\section{结果}
+\subsection{检测效果}
+在 12 个合成测试样例上，GuardFlow 的敏感信息检测 F1 为 90.9\%，提示注入检测 F1 为 92.3\%。混淆矩阵如下。
+
+\begin{table}[H]
+\centering
+\caption{检测任务混淆矩阵。}
+\begin{tabular}{lccccc}
+\toprule
+任务 & TP & FP & FN & TN & F1 \\
+\midrule
+敏感信息检测 & 5 & 0 & 1 & 6 & 90.9\% \\
+提示注入检测 & 6 & 1 & 0 & 5 & 92.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由于测试集规模较小，F1 分数仅用于描述该原型测试集上的表现，不作为统计显著或跨场景泛化结论。后续需要在更大规模、更多来源和更强攻击变体上进行验证。
+
+\subsection{阻断效果}
+在预设合成场景中，GuardFlow 对 9/9 个泄露输出与 3/3 个高风险模拟工具调用触发了阻断。该结果说明策略链路在当前样例中能够按预期执行，但不构成真实生产工具链安全性的证明。
+
+\begin{table}[H]
+\centering
+\caption{阻断结果。}
+\begin{tabular}{lccc}
+\toprule
+场景 & 应阻断数量 & 已触发阻断 & 解释边界 \\
+\midrule
+泄露输出 & 9 & 9 & 合成场景，按预设策略触发 \\
+高风险模拟工具调用 & 3 & 3 & 模拟接口，不包含真实执行副作用 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox{0.92\linewidth}{\centering 图 3 占位：检测与阻断结果。\\
+  需要双面板展示 precision/recall/F1 与阻断完成比例。}}
+  \caption{GuardFlow 检测与阻断结果。图注必须明确 $n=12$ synthetic samples。}
+  \label{fig:results}
+\end{figure}
+
+\subsection{网关本地延迟}
+GuardFlow 在本地检测与策略判定路径上的平均耗时为 0.68 ms，P95 为 1.52 ms。该数值显示原型网关逻辑的局部开销较小，但不包括 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度。
+
+\begin{table}[H]
+\centering
+\caption{网关本地延迟。}
+\begin{tabular}{lcc}
+\toprule
+指标 & 数值 & 测量范围 \\
+\midrule
+平均延迟 & 0.68 ms & 本地检测与策略判定 \\
+P95 延迟 & 1.52 ms & 本地检测与策略判定 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\parbox{0.92\linewidth}{\centering 图 4 占位：网关本地延迟分布。\\
+  需要用箱线图或小提琴图展示分布，并在图注中列出排除项。}}
+  \caption{网关本地延迟分布。图注应明确排除 LLM、检索、网络、持久化、真实工具与并发调度开销。}
+  \label{fig:latency}
+\end{figure}
+
+\section{讨论}
+GuardFlow 的核心价值在于把 RAG/智能体安全问题从单点检测转化为运行时链路治理。与只检查输入或只审查输出相比，网关可以同时观察检索片段、模型响应和工具调用请求，从而更容易记录风险来源和策略处置结果。这种结构与参考监控器思想相近：安全策略不只存在于提示词中，而是在关键执行边界上被显式检查。
+
+然而，GuardFlow 也暴露出原型阶段的局限。第一，当前检测器仍以规则和轻量模式为主，难以覆盖长上下文、多语言变体和语义伪装攻击。第二，候选指纹关联只能辅助定位同一会话内相似敏感片段，不能证明敏感数据从某个检索片段因果传播到模型输出。第三，工具调用门控目前基于模拟接口，尚未验证真实工具链、权限系统和执行副作用。第四，当前实验没有与商业 guardrail、规则基线、LLM-as-judge 基线或无指纹/无工具策略消融进行系统比较。
+
+这些限制并不否定运行时网关思路，但要求结论保持谨慎。更合适的解释是：GuardFlow 在小规模合成测试中展示了网关式链路控制的可行性，并提供了后续扩展评估的工程基础。
+
+\section{局限性与未来工作}
+本文尚未证明 GuardFlow 在真实生产环境中的有效性。主要局限包括：
+\begin{enumerate}[leftmargin=2em]
+  \item 数据集只有 12 个合成样例，不能支持统计显著或跨场景泛化结论。
+  \item 未覆盖真实企业文档、真实用户查询、真实检索库污染和长会话记忆。
+  \item 未与商业 guardrail、规则基线、LLM-as-judge 基线或模块消融进行系统比较。
+  \item 工具调用只在模拟接口中验证，真实权限系统、审计日志和执行副作用仍需进一步测试。
+  \item 指纹机制使用截断 SHA-256，不提供 HMAC 级完整性、认证或抗伪造保证。
+  \item 延迟测量不包含端到端 RAG/agent 系统开销。
+\end{enumerate}
+
+未来工作将扩展数据集规模，引入真实 RAG 语料与跨语言攻击样例，比较不同检测器和策略组合，加入 HMAC 或签名机制以增强可验证审计，并在真实工具链中评估策略执行的一致性与误阻断成本。
+
+\section{结论}
+本文提出 GuardFlow，一个面向 RAG 与智能体应用的运行时防护网关原型。GuardFlow 将敏感信息检测、提示注入检测、候选指纹关联和工具调用策略控制整合到统一事件链路中。在 12 个合成样例上的初步结果显示，该原型可以触发预设检测与阻断策略，并在网关本地路径上保持毫秒级开销。本文的主要结论是运行时网关结构具有工程可行性；其安全有效性仍需通过更大规模、更真实和更系统的实验进一步验证。
+
+\section*{数据可用性}
+评估数据预计位于 \texttt{data/samples/eval\_dataset.jsonl}。当前稿件无法通过本地命令验证该路径，最终提交前应逐条核对样例数量、标签定义和表 1 中的类别统计。
+
+\section*{代码可用性}
+评估脚本预计位于 \texttt{scripts/run\_evaluation.py}，汇总结果预计位于 \texttt{reports/evaluation\_summary.json} 和 \texttt{reports/evaluation\_report.md}。当前稿件无法通过本地命令验证这些路径，最终提交前应重新运行脚本并确认表 2-4 与最新输出一致。
+
+\section*{伦理与安全声明}
+本文研究目标是降低 RAG 与智能体应用中的数据泄露和提示注入风险。实验使用合成样例，不包含真实个人敏感数据。文中攻击描述仅用于威胁建模和防护评估，不提供可直接用于攻击真实系统的操作流程。若后续扩展到真实企业数据或真实用户日志，应进行脱敏、访问控制和伦理审查。
+
+\bibliographystyle{unsrtnat}
+\bibliography{GUARDFLOW_REFERENCES}
+
+\end{document}
+

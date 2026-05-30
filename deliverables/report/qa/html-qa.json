@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-05-30T15:33:54+08:00",
+  "title": "GuardFlow Course Report",
+  "htmlBytes": 36580,
+  "figureImageCount": 5,
+  "images": [
+    {
+      "src": "../assets/guardflow_gateway_hero.png",
+      "alt": "GuardFlow 运行时安全网关主视觉",
+      "exists": true,
+      "bytes": 202444,
+      "naturalWidth": 1800,
+      "naturalHeight": 1120,
+      "mode": "RGB"
+    },
+    {
+      "src": "../figures/figure1_guardflow_threat_model.png",
+      "alt": "图 1｜GuardFlow 运行时威胁模型与信任边界。图中展示用户请求、外部内容、Agent 计划、模型输出、模拟工具调用与审计轨迹之间的控制点；GuardFlow 作为运行时网关执行来源标注、检测、策略动作和候选指纹关联。该图表达的是原型系统的防御边界，不代表模型权重安全或生产级泛化能力。",
+      "exists": true,
+      "bytes": 216017,
+      "naturalWidth": 1735,
+      "naturalHeight": 1042,
+      "mode": "RGBA"
+    },
+    {
+      "src": "../figures/figure2_policy_flow.png",
+      "alt": "图 2｜GuardFlow 策略路径与审计证据链。系统先规范化不同来源的 artifact，再执行敏感信息与提示注入检测，随后依据来源暴露和严重度评分并触发 allow、confirm、mask 或 block。候选指纹仅支持同会话同片段关联，不单独证明因果传播；工具防火墙仅检查模拟高风险调用。",
+      "exists": true,
+      "bytes": 125387,
+      "naturalWidth": 1735,
+      "naturalHeight": 951,
+      "mode": "RGBA"
+    },
+    {
+      "src": "../figures/figure3_detection_blocking_results.png",
+      "alt": "图 3｜12 条合成样本上的检测与阻断结果。左图显示内部消融模式的敏感信息 F1 与提示注入 F1，右图显示泄露阻断率与高风险模拟工具调用阻断率。所有结果仅来自受控合成样本和内部基线，工具调用均为模拟，不应外推为真实生产流量泛化结论。",
+      "exists": true,
+      "bytes": 129884,
+      "naturalWidth": 1864,
+      "naturalHeight": 1154,
+      "mode": "RGBA"
+    },
+    {
+      "src": "../figures/figure4_gateway_latency.png",
+      "alt": "图 4｜完整 GuardFlow 管线的本地 in-process 分析延迟。平均调用时间为 0.68 ms，P95 为 1.52 ms；该统计仅覆盖本地分析器路径，不包含 LLM 推理、检索、网络传输、数据库持久化、真实工具执行或并发负载。",
+      "exists": true,
+      "bytes": 68313,
+      "naturalWidth": 1307,
+      "naturalHeight": 1211,
+      "mode": "RGBA"
+    }
+  ],
+  "missingImages": [],
+  "captionsPresent": {
+    "图 1": true,
+    "图 2": true,
+    "图 3": true,
+    "图 4": true
+  },
+  "pdf": {
+    "path": "deliverables/artifacts/GuardFlow_Course_Report.pdf",
+    "pages": 14,
+    "bytes": 943600,
+    "containsFigureCaptions": true,
+    "containsLatestLatency": true
+  },
+  "docx": {
+    "path": "deliverables/artifacts/GuardFlow_Course_Report.docx",
+    "zipTest": true,
+    "paragraphs": 94,
+    "tables": 6,
+    "inlineShapes": 5,
+    "mediaCount": 5,
+    "imageRelationships": 5,
+    "uniqueDocPrIds": true,
+    "containsFigureCaptions": true
+  },
+  "visualRenderCaveat": "Browser screenshot and DOCX page rendering were not regenerated because chromium/playwright, soffice and pdftoppm are unavailable in this environment; PDF rendering and document-structure checks passed."
+}

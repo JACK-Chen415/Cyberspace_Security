@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      GUARDFLOW_ENV: development
+      GUARDFLOW_DATABASE_URL: sqlite:////app/guardflow.db
+      GUARDFLOW_CORS_ORIGINS: http://127.0.0.1:5173,http://localhost:5173
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: http://127.0.0.1:8000
+        VITE_GUARDFLOW_WORKSPACE_ID: default
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy

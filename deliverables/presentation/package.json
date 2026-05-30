@@ -1,0 +1,14 @@
+{
+  "name": "guardflow-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node generate_deck.cjs",
+    "qa": "node qa_deck.cjs",
+    "deck": "node generate_deck.cjs && node qa_deck.cjs"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}

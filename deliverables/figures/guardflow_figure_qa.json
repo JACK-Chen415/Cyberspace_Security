@@ -1,0 +1,149 @@
+{
+  "backend": "Python/matplotlib",
+  "checks": [
+    {
+      "figure": "figure1_guardflow_threat_model",
+      "format": "svg",
+      "path": "deliverables/figures/figure1_guardflow_threat_model.svg",
+      "exists": true,
+      "bytes": 21828,
+      "has_editable_text": true,
+      "xml_parse": true
+    },
+    {
+      "figure": "figure1_guardflow_threat_model",
+      "format": "pdf",
+      "path": "deliverables/figures/figure1_guardflow_threat_model.pdf",
+      "exists": true,
+      "bytes": 26134
+    },
+    {
+      "figure": "figure1_guardflow_threat_model",
+      "format": "tiff",
+      "path": "deliverables/figures/figure1_guardflow_threat_model.tiff",
+      "exists": true,
+      "bytes": 28926126,
+      "width_px": 3470,
+      "height_px": 2084,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure1_guardflow_threat_model",
+      "format": "png",
+      "path": "deliverables/figures/figure1_guardflow_threat_model.png",
+      "exists": true,
+      "bytes": 216017,
+      "width_px": 1735,
+      "height_px": 1042,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure2_policy_flow",
+      "format": "svg",
+      "path": "deliverables/figures/figure2_policy_flow.svg",
+      "exists": true,
+      "bytes": 17664,
+      "has_editable_text": true,
+      "xml_parse": true
+    },
+    {
+      "figure": "figure2_policy_flow",
+      "format": "pdf",
+      "path": "deliverables/figures/figure2_policy_flow.pdf",
+      "exists": true,
+      "bytes": 25886
+    },
+    {
+      "figure": "figure2_policy_flow",
+      "format": "tiff",
+      "path": "deliverables/figures/figure2_policy_flow.tiff",
+      "exists": true,
+      "bytes": 26399966,
+      "width_px": 3470,
+      "height_px": 1902,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure2_policy_flow",
+      "format": "png",
+      "path": "deliverables/figures/figure2_policy_flow.png",
+      "exists": true,
+      "bytes": 125387,
+      "width_px": 1735,
+      "height_px": 951,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure3_detection_blocking_results",
+      "format": "svg",
+      "path": "deliverables/figures/figure3_detection_blocking_results.svg",
+      "exists": true,
+      "bytes": 21779,
+      "has_editable_text": true,
+      "xml_parse": true
+    },
+    {
+      "figure": "figure3_detection_blocking_results",
+      "format": "pdf",
+      "path": "deliverables/figures/figure3_detection_blocking_results.pdf",
+      "exists": true,
+      "bytes": 22433
+    },
+    {
+      "figure": "figure3_detection_blocking_results",
+      "format": "tiff",
+      "path": "deliverables/figures/figure3_detection_blocking_results.tiff",
+      "exists": true,
+      "bytes": 34465406,
+      "width_px": 3730,
+      "height_px": 2310,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure3_detection_blocking_results",
+      "format": "png",
+      "path": "deliverables/figures/figure3_detection_blocking_results.png",
+      "exists": true,
+      "bytes": 129884,
+      "width_px": 1864,
+      "height_px": 1154,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure4_gateway_latency",
+      "format": "svg",
+      "path": "deliverables/figures/figure4_gateway_latency.svg",
+      "exists": true,
+      "bytes": 9997,
+      "has_editable_text": true,
+      "xml_parse": true
+    },
+    {
+      "figure": "figure4_gateway_latency",
+      "format": "pdf",
+      "path": "deliverables/figures/figure4_gateway_latency.pdf",
+      "exists": true,
+      "bytes": 19663
+    },
+    {
+      "figure": "figure4_gateway_latency",
+      "format": "tiff",
+      "path": "deliverables/figures/figure4_gateway_latency.tiff",
+      "exists": true,
+      "bytes": 25324638,
+      "width_px": 2614,
+      "height_px": 2422,
+      "mode": "RGBA"
+    },
+    {
+      "figure": "figure4_gateway_latency",
+      "format": "png",
+      "path": "deliverables/figures/figure4_gateway_latency.png",
+      "exists": true,
+      "bytes": 68313,
+      "width_px": 1307,
+      "height_px": 1211,
+      "mode": "RGBA"
+    }
+  ]
+}
