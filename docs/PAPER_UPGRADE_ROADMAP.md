@@ -90,6 +90,7 @@ Current WP1 status on 2026-06-01:
 
 - Done: reproducible offline secret-scanner baseline, prompt-injection rule baseline, and an offline LLM-judge scaffold with dry-run prompts.
 - Done: generated baseline point estimates in `reports/evaluation_report.md` and machine-readable results in `reports/evaluation_summary.json`.
+- Done: install-free external-baseline environment readiness probe records PATH/version availability for detect-secrets, gitleaks, semgrep, and conservative prompt-guard candidates without claiming any scores.
 - Still pending: real external open-source guardrail tools, a real LLM judge run, and pinned version/adapter notes for future external integrations.
 
 Candidate baseline families:

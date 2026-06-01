@@ -211,6 +211,10 @@ Adapter and artifact risks:
 
 The following tasks are intentionally small enough for independent Codex execution. They list likely future file paths; this document does not implement them.
 
+### Readiness probe completed
+
+An install-free environment/protocol readiness probe now exists for candidate external baselines. It only checks PATH discovery and version strings for a conservative local tool list, and it reports missing candidates as skipped rather than as benchmark results. This is readiness evidence only; it does not substitute for a real external-baseline run or any paper-ready comparison.
+
 ### Task A: Baseline Manifest and Output Schema
 
 Goal: define the contract before integrating tools.
