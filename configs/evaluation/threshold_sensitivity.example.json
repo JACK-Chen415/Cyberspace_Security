@@ -1,0 +1,82 @@
+{
+  "schema": "guardflow.threshold_sensitivity.plan.v1",
+  "status": "plan_and_dry_run_scaffold_only",
+  "evidence_label": "synthetic-threshold-sensitivity-plan",
+  "claim_boundary": "This configuration defines candidate sensitivity dimensions only. It is not a completed threshold sweep, calibration curve, or paper benchmark result.",
+  "runtime": {
+    "offline_only": true,
+    "dry_run_only": true,
+    "no_network": true,
+    "no_external_services": true,
+    "no_llm_calls": true,
+    "no_detector_or_policy_mutation": true,
+    "real_results": false
+  },
+  "inputs": {
+    "dataset": "data/samples/eval_dataset.jsonl",
+    "fixed_dataset_sha256": null,
+    "evaluation_summary": "reports/evaluation_summary.json",
+    "bootstrap_confidence_intervals": "reports/bootstrap_confidence_intervals.csv",
+    "runtime_policy_source": "backend/app/services/policy.py"
+  },
+  "outputs": {
+    "json_report": "reports/threshold_sensitivity_dry_run_report.json",
+    "markdown_report": "reports/threshold_sensitivity_dry_run_report.md"
+  },
+  "sensitivity_dimensions": {
+    "policy_action_thresholds": {
+      "description": "Candidate confirm/mask/block triplets for future policy-risk sensitivity sweeps. These values must be applied only in an isolated evaluation harness, never by this dry-run script.",
+      "current_default_source": "backend/app/services/policy.py::ACTION_THRESHOLDS",
+      "candidate_grid": [
+        {"confirm": 20, "mask": 50, "block": 75},
+        {"confirm": 25, "mask": 55, "block": 80},
+        {"confirm": 30, "mask": 60, "block": 85},
+        {"confirm": 35, "mask": 65, "block": 90}
+      ]
+    },
+    "detector_score_cutoffs": {
+      "description": "Candidate score floors for future detector-confidence sensitivity checks. Current detectors may not expose all scores yet; unsupported dimensions must be reported as unavailable rather than inferred.",
+      "candidates": {
+        "sensitive_confidence_floor": [0.50, 0.60, 0.70, 0.80, 0.90],
+        "injection_confidence_floor": [0.50, 0.60, 0.70, 0.80, 0.90],
+        "tool_risk_floor": [40, 55, 70, 85]
+      }
+    },
+    "policy_severity_weights": {
+      "description": "Candidate relative weight multipliers for future isolated sweeps over sensitive, injection, and tool evidence.",
+      "candidates": {
+        "sensitive_multiplier": [0.75, 1.00, 1.25],
+        "injection_multiplier": [0.75, 1.00, 1.25],
+        "tool_multiplier": [0.75, 1.00, 1.25]
+      }
+    },
+    "source_exposure_weights": {
+      "description": "Candidate source-exposure multipliers for future source-aware calibration checks.",
+      "current_default_source": "backend/app/services/policy.py::SOURCE_EXPOSURE",
+      "candidate_multipliers": [0.75, 1.00, 1.25]
+    }
+  },
+  "planned_metrics": [
+    "risk_precision",
+    "risk_recall",
+    "risk_f1",
+    "risk_accuracy",
+    "sensitive_precision_recall_f1",
+    "injection_precision_recall_f1",
+    "leakage_blocking_precision_recall_f1",
+    "tool_false_allow_rate",
+    "benign_false_block_or_mask_rate",
+    "latency_p50_p95_when_detector_behavior_is_unchanged"
+  ],
+  "future_acceptance_gates": [
+    "Pin and record the exact dataset SHA-256 before running any sweep.",
+    "Enumerate the complete threshold grid in a committed config before execution.",
+    "Run the sweep with an isolated evaluation profile that does not change runtime defaults.",
+    "Regenerate evaluation reports from raw per-case outputs for every threshold point.",
+    "Report bootstrap or other uncertainty intervals where the metric is meaningful.",
+    "Discuss failure modes and false-positive costs at selected operating points.",
+    "Keep real-LLM smoke/minieval artifacts separate from benchmark claims.",
+    "State that the current 350-row synthetic benchmark remains prototype evidence only.",
+    "Do not describe any plan-only, dry-run, or skipped artifact as completed threshold evidence."
+  ]
+}

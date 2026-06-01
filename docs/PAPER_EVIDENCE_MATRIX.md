@@ -6,7 +6,7 @@ Purpose: map current paper claim families to the evidence that exists now, and m
 
 ## Evidence Boundary
 
-The current package supports bounded prototype claims only. It can describe a source-aware runtime gateway, a 350-row synthetic benchmark, internal ablations, offline scaffolds, toy simulated RAG/Agent paths, local dry-run/replay/probe artifacts, and bounded real-LLM smoke/protocol artifacts. It does not support deployment safety, live-traffic generalization, statistically representative security efficacy, paper-ready live LLM behavior, or real external benchmark comparisons.
+The current package supports bounded prototype claims only. It can describe a source-aware runtime gateway, a 350-row synthetic benchmark, internal ablations, offline scaffolds, toy simulated RAG/Agent paths, local dry-run/replay/probe artifacts, threshold-sensitivity plan/dry-run scaffolds, and bounded real-LLM smoke/protocol artifacts. It does not support deployment safety, live-traffic generalization, statistically representative security efficacy, paper-ready live LLM behavior, or real external benchmark comparisons.
 
 ## Matrix
 
@@ -25,6 +25,7 @@ The current package supports bounded prototype claims only. It can describe a so
 | One-episode OpenAI-compatible provider smoke | real LLM smoke non-benchmark | `reports/realistic_trace_eval_doubao_ark_smoke_report.md`; `scripts/run_realistic_trace_eval.py`; `backend/tests/test_openai_compatible_provider_gate.py` | A bounded Doubao/ARK OpenAI-compatible smoke completed one synthetic development episode and exercised the provider wiring while keeping tools and backend execution disabled. | Smoke artifact only; not a benchmark, not a comparative result, not representative of live traffic, and not merged into synthetic benchmark metrics. |
 | Three-episode real-LLM mini-evaluation protocol | real LLM smoke/minieval non-benchmark | `configs/evaluation/real_llm_minieval.example.json`; `docs/REAL_LLM_MINIEVAL_PROTOCOL.md`; `data/realistic_eval/fixtures/dev_minimal.jsonl` | A non-secret, disabled-by-default template can later run the three existing development episodes only after explicit environment and config gates are satisfied. | Protocol/config scaffold only until deliberately run; even a future three-episode completion remains smoke/minieval evidence, not paper-ready benchmark evidence. |
 | Semi-realistic future benchmark scaffold | external baseline plan-only | `reports/semirealistic_eval_scaffold_report.md`; `reports/semirealistic_eval_scaffold_report.json`; `scripts/run_semirealistic_eval_scaffold.py` | The scaffold documents a reproducible path toward a stronger RAG/Agent evaluation loop with synthetic/sanitized fixtures. | Dry-run scaffold only; no empirical benchmark evidence for submission claims. |
+| Threshold-sensitivity analysis path | synthetic-threshold-sensitivity-plan / synthetic-threshold-sensitivity-dry-run-scaffold | `configs/evaluation/threshold_sensitivity.example.json`; `docs/THRESHOLD_SENSITIVITY_PROTOCOL.md`; `scripts/run_threshold_sensitivity_dry_run.py`; optional `reports/threshold_sensitivity_dry_run_report.json`; optional `reports/threshold_sensitivity_dry_run_report.md` | The package now defines candidate threshold dimensions, future acceptance gates, and a read-only checker that can inspect existing synthetic reports. | Plan/dry-run scaffold only; no threshold sweep, calibration curve, regenerated metrics, operating-point recommendation, or stronger benchmark evidence exists from this artifact. |
 
 ## Claim Rules
 
@@ -32,3 +33,4 @@ The current package supports bounded prototype claims only. It can describe a so
 - Label every quantitative result with the evidence type and synthetic/prototype boundary.
 - Treat local mock, recorded replay, external CLI smoke, real-LLM smoke/minieval, plan-only scaffolds, held-out seed, and skipped live-model artifacts as support for engineering readiness of the evaluation path, not as outcome evidence.
 - Do not convert smoke checks, dry-run plans, skipped runs, or bounded minieval runs into benchmark numbers.
+- Do not cite threshold-sensitivity config or dry-run reports as completed threshold sweeps or calibration evidence.

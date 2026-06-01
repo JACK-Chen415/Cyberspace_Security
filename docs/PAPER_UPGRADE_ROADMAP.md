@@ -9,7 +9,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 | Area | Current state | Paper implication |
 |---|---|---|
 | Dataset | 350 synthetic JSONL rows with balanced primary labels, source metadata, obfuscation metadata, language, difficulty, expected action, and ground-truth rationale | Stronger prototype validation, still synthetic and not production-generalizable |
-| Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold` | Useful ablation scaffold; external-baseline and judge claims remain prototype-only, but bootstrap uncertainty is now available |
+| Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold`; threshold-sensitivity protocol/dry-run scaffold added | Useful ablation scaffold; external-baseline, judge, and threshold-sensitivity claims remain prototype-only, but bootstrap uncertainty is now available |
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
 | Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
@@ -21,7 +21,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 2. Human annotation: independent labeling, agreement statistics, and an IRB/ethics decision if any real or semi-realistic data is used.
 3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
 4. Real semi-realistic benchmark execution: open-weight or API-backed evaluation against a public benchmark family remains pending; the new scaffold only prepares that run.
-5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, but threshold-sensitivity analysis around the key metrics is still needed.
+5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, and a threshold-sensitivity plan/dry-run scaffold now exists; actual sweeps and calibration curves are still needed.
 6. Related-work and citation completion: finish the security literature map and align every claim to a defensible source.
 7. Artifact package: locked dependencies, run commands, generated reports, and a reviewer-friendly reproducibility guide.
 8. Reviewer-risk mitigation: explicitly state circularity risks, false-positive costs, and the limits of toy-harness and scaffold evidence.
@@ -116,13 +116,15 @@ Current WP3 status on 2026-06-01:
 
 - Done: deterministic 95% bootstrap confidence intervals are emitted to `reports/bootstrap_confidence_intervals.csv` and embedded in `reports/evaluation_summary.json`.
 - Done: the main report surfaces point estimates alongside bootstrap bands for GuardFlow and the offline baseline scaffolds.
-- Still pending: threshold-sensitivity sweeps, calibration curves, and uncertainty estimates beyond bootstrap resampling on the same synthetic set.
+- Done: `configs/evaluation/threshold_sensitivity.example.json`, `docs/THRESHOLD_SENSITIVITY_PROTOCOL.md`, and `scripts/run_threshold_sensitivity_dry_run.py` define the threshold-sensitivity plan and read-only checker.
+- Still pending: actual threshold-sensitivity sweeps, calibration curves, regenerated per-threshold reports, and uncertainty estimates beyond bootstrap resampling on the same synthetic set.
 
 Acceptance gate:
 
 - Report per-family robustness metrics, not only aggregate scores.
 - Include at least one failure case per family when failures exist.
 - Manuscript distinguishes robustness stress results from the main benchmark.
+- Threshold-sensitivity claims require a fixed dataset hash, an enumerated threshold grid, regenerated reports, uncertainty intervals where meaningful, failure-mode discussion, and an explicit no-claim-inflation boundary.
 
 ## Upgrade track 4: error analysis
 
