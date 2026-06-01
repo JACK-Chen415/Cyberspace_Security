@@ -1094,6 +1094,54 @@
           "description": "Focused tests for the public benchmark family manifest validator."
         }
       ]
+    },
+    {
+      "name": "public_bipia_download_snapshots",
+      "description": "Reviewer-facing pinned BIPIA public source snapshots and checksum/license reports.",
+      "artifacts": [
+        {
+          "path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_ignored",
+          "description": "Pinned BIPIA EmailQA test snapshot used for the selected public benchmark slice."
+        },
+        {
+          "path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_ignored",
+          "description": "Pinned BIPIA text attack test snapshot used for the selected public benchmark slice."
+        },
+        {
+          "path": "data/public_benchmarks/bipia/bipia_LICENSE",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_ignored",
+          "description": "Pinned BIPIA repository license snapshot."
+        },
+        {
+          "path": "data/public_benchmarks/bipia/openai_evals_LICENSE.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_ignored",
+          "description": "Pinned OpenAI Evals license snapshot cited by BIPIA."
+        },
+        {
+          "path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing checksum manifest for the pinned BIPIA snapshot files."
+        },
+        {
+          "path": "reports/public_benchmark_manifest/bipia_license_snapshot.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing license snapshot for the pinned BIPIA source files."
+        }
+      ]
     }
   ]
 }

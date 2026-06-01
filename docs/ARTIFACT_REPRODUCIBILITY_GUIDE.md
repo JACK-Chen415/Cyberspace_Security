@@ -24,6 +24,8 @@ Do not place credentials, private endpoints, personal home-directory paths, or l
 
 Some JSON report files under `reports/` are generated locally and ignored by git. The manifest labels those as `generated_ignored` and does not require them to be present in a clean checkout before the corresponding command is run.
 
+The same manifest now also records the pinned BIPIA public benchmark snapshots under `data/public_benchmarks/bipia/` plus the reviewer-facing checksum and license snapshot reports in `reports/public_benchmark_manifest/`. Those files support download pinning only; they do not add benchmark execution evidence.
+
 ## Clean-Checkout Rehearsal Package
 
 Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.

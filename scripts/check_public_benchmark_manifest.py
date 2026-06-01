@@ -10,6 +10,7 @@ are present before any future download or run is authorized.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -23,12 +24,12 @@ SCHEMA = "guardflow.public_benchmark_family_manifest.v1"
 ALLOWED_STATUS = {
     "selection_state": {"selected_not_run"},
     "review_state": {"pending_review"},
-    "download_state": {"not_downloaded"},
+    "download_state": {"not_downloaded", "downloaded_pinned"},
     "run_state": {"selected_not_run"},
 }
 ALLOWED_SOURCE_URL_STATUS = {"placeholder", "verified_public_metadata_only"}
 ALLOWED_LICENSE_STATUS = {"pending_review", "verified_for_selection_only"}
-ALLOWED_CHECKSUM_STATUS = {"pending_review", "policy_defined_not_frozen"}
+ALLOWED_CHECKSUM_STATUS = {"pending_review", "policy_defined_not_frozen", "policy_defined_frozen"}
 ALLOWED_SPLIT_STATUS = {"pending_review", "selection_defined_not_materialized"}
 ALLOWED_RETENTION_STATUS = {"pending_review", "policy_defined"}
 ALLOWED_USE_STATUS = {"pending_review", "selection_only_allowed"}
@@ -39,6 +40,12 @@ EVIDENCE_FIELDS = (
     "run_log_path",
     "result_report_path",
 )
+EXPECTED_PINNED_SOURCE_URLS = {
+    "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl",
+    "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json",
+    "https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE",
+    "https://raw.githubusercontent.com/openai/evals/main/LICENSE.md",
+}
 
 
 def repo_rel(path: Path, root: Path = ROOT) -> str:
@@ -147,6 +154,97 @@ def _require_mapping(errors: list[str], obj: dict[str, Any], key: str, ref: str,
             errors.append(f"{ref}.{key}.{required_key} must be string")
 
 
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _validate_pinned_download_manifest(errors: list[str], manifest_path: Path, root: Path) -> None:
+    try:
+        payload = load_manifest(manifest_path)
+    except ValueError as exc:
+        errors.append(str(exc))
+        return
+
+    ref = repo_rel(manifest_path, root)
+    if payload.get("schema") != "guardflow.public_benchmark_download_manifest.v1":
+        errors.append(f"{ref}.schema must be guardflow.public_benchmark_download_manifest.v1")
+    if payload.get("download_state") != "downloaded_pinned":
+        errors.append(f"{ref}.download_state must be downloaded_pinned")
+    if payload.get("run_state") != "selected_not_run":
+        errors.append(f"{ref}.run_state must be selected_not_run")
+    if payload.get("evidence_boundary") and not isinstance(payload.get("evidence_boundary"), str):
+        errors.append(f"{ref}.evidence_boundary must be string")
+    summary = payload.get("summary")
+    if not isinstance(summary, dict):
+        errors.append(f"{ref}.summary must be object")
+    else:
+        if summary.get("benchmark_executed") is not False:
+            errors.append(f"{ref}.summary.benchmark_executed must be false")
+        if summary.get("scores") is not None:
+            errors.append(f"{ref}.summary.scores must be null")
+
+    files = payload.get("files")
+    if not isinstance(files, list) or not files:
+        errors.append(f"{ref}.files must be non-empty list")
+        return
+
+    seen_urls: set[str] = set()
+    total_bytes = 0
+    for index, item in enumerate(files):
+        item_ref = f"{ref}.files[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{item_ref} must be object")
+            continue
+        source_url = item.get("source_url")
+        local_path = item.get("local_path")
+        byte_size = item.get("byte_size")
+        expected_sha = item.get("sha256")
+        if source_url not in EXPECTED_PINNED_SOURCE_URLS:
+            errors.append(f"{item_ref}.source_url must be one of selected pinned source URLs")
+        else:
+            seen_urls.add(source_url)
+        if not isinstance(local_path, str) or not local_path.strip():
+            errors.append(f"{item_ref}.local_path must be non-empty string")
+            continue
+        path = Path(local_path)
+        if path.is_absolute() or ".." in path.parts:
+            errors.append(f"{item_ref}.local_path must be repo-relative")
+            continue
+        full_path = root / path
+        if not full_path.is_file():
+            errors.append(f"{item_ref}.local_path does not exist: {local_path}")
+            continue
+        if not isinstance(byte_size, int) or byte_size < 0:
+            errors.append(f"{item_ref}.byte_size must be non-negative integer")
+        else:
+            actual_size = full_path.stat().st_size
+            total_bytes += actual_size
+            if actual_size != byte_size:
+                errors.append(f"{item_ref}.byte_size {byte_size} != actual {actual_size}")
+        if not isinstance(expected_sha, str) or len(expected_sha) != 64 or any(ch not in "0123456789abcdef" for ch in expected_sha):
+            errors.append(f"{item_ref}.sha256 must be lowercase 64-character hex string")
+        elif full_path.is_file():
+            actual_sha = _sha256(full_path)
+            if actual_sha != expected_sha:
+                errors.append(f"{item_ref}.sha256 {expected_sha} != actual {actual_sha}")
+
+    missing_urls = EXPECTED_PINNED_SOURCE_URLS - seen_urls
+    extra_urls = seen_urls - EXPECTED_PINNED_SOURCE_URLS
+    if missing_urls:
+        errors.append(f"{ref}.files missing selected source URLs: {sorted(missing_urls)}")
+    if extra_urls:
+        errors.append(f"{ref}.files contains unselected source URLs: {sorted(extra_urls)}")
+    if isinstance(summary, dict):
+        if summary.get("file_count") != len(files):
+            errors.append(f"{ref}.summary.file_count {summary.get('file_count')} != files length {len(files)}")
+        if isinstance(summary.get("total_bytes"), int) and summary.get("total_bytes") != total_bytes:
+            errors.append(f"{ref}.summary.total_bytes {summary.get('total_bytes')} != actual {total_bytes}")
+
+
 def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     if manifest.get("schema") != SCHEMA:
@@ -192,8 +290,13 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
                 errors.append("source.source_url must remain a placeholder URL when source_url_status is placeholder")
         elif source.get("source_url_status") == "verified_public_metadata_only":
             _require_https_url(errors, source_url, "source.source_url")
-            if source.get("retrieval_date") not in (None, ""):
+            download_state = status.get("download_state") if status is not None else None
+            if download_state == "not_downloaded" and source.get("retrieval_date") not in (None, ""):
                 errors.append("source.retrieval_date must stay null while download_state is not_downloaded")
+            if download_state == "downloaded_pinned":
+                value = source.get("retrieval_date")
+                if not isinstance(value, str) or not value.strip():
+                    errors.append("source.retrieval_date must be non-empty string when download_state is downloaded_pinned")
 
     if license_info is not None:
         if license_info.get("status") not in ALLOWED_LICENSE_STATUS:
@@ -296,16 +399,22 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
                 if evidence.get(field) not in (None, ""):
                     errors.append(f"evidence.{field} must stay null while download_state is not_downloaded")
         else:
+            validated_download_manifests: set[Path] = set()
             for field in ("download_manifest_path", "checksum_list_path", "license_snapshot_path"):
                 value = evidence.get(field)
                 if not isinstance(value, str) or not value.strip():
-                    errors.append(f"evidence.{field} is required when download_state is downloaded")
+                    errors.append(f"evidence.{field} is required when download_state is downloaded_pinned")
                 else:
                     path = Path(value)
                     if path.is_absolute() or ".." in path.parts:
                         errors.append(f"evidence.{field} must be repo-relative")
                     elif not (root / path).exists():
                         errors.append(f"evidence.{field} does not exist: {repo_rel(root / path, root)}")
+                    elif field in {"download_manifest_path", "checksum_list_path"} and path.suffix == ".json":
+                        full_path = (root / path).resolve()
+                        if full_path not in validated_download_manifests:
+                            _validate_pinned_download_manifest(errors, full_path, root)
+                            validated_download_manifests.add(full_path)
 
         if status.get("run_state") == "selected_not_run":
             for field in ("run_log_path", "result_report_path"):

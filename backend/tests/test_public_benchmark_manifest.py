@@ -50,14 +50,19 @@ def test_public_benchmark_family_manifest_rejects_non_null_scores_and_missing_ev
     mod = load_module()
     payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
     payload["scores"]["overall"] = 0.42
-    payload["status"]["download_state"] = "downloaded"
+    payload["status"]["download_state"] = "downloaded_pinned"
     payload["status"]["run_state"] = "run_completed"
+    payload["evidence"]["download_manifest_path"] = None
+    payload["evidence"]["checksum_list_path"] = None
+    payload["evidence"]["license_snapshot_path"] = None
+    payload["evidence"]["run_log_path"] = None
     manifest_path = write_manifest(tmp_path, payload)
 
     errors = mod.check_manifest(manifest_path, tmp_path)
 
     assert "scores.overall must be null" in errors
-    assert "evidence.download_manifest_path is required when download_state is downloaded" in errors
+    assert "status.run_state must be one of ['selected_not_run']" in errors
+    assert "evidence.download_manifest_path is required when download_state is downloaded_pinned" in errors
     assert "evidence.run_log_path is required when run_state is run_completed" in errors
 
 
@@ -76,13 +81,65 @@ def test_public_benchmark_family_manifest_rejects_placeholder_claim_as_verified(
 def test_public_benchmark_family_manifest_rejects_download_and_run_artifacts_before_evidence(tmp_path):
     mod = load_module()
     payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    payload["source"]["retrieval_date"] = "2026-06-02"
+    payload["source"]["retrieval_date"] = None
+    payload["status"]["download_state"] = "downloaded_pinned"
     payload["evidence"]["download_manifest_path"] = "reports/public_benchmark_manifest/download_manifest.json"
     payload["evidence"]["run_log_path"] = "reports/public_benchmark_manifest/run.log"
     manifest_path = write_manifest(tmp_path, payload)
 
     errors = mod.check_manifest(manifest_path, tmp_path)
 
-    assert "source.retrieval_date must stay null while download_state is not_downloaded" in errors
-    assert "evidence.download_manifest_path must stay null while download_state is not_downloaded" in errors
+    assert "source.retrieval_date must be non-empty string when download_state is downloaded_pinned" in errors
+    assert "evidence.download_manifest_path does not exist: reports/public_benchmark_manifest/download_manifest.json" in errors
     assert "evidence.run_log_path must stay null while run_state is selected_not_run" in errors
+
+
+def test_public_benchmark_family_manifest_checks_download_manifest_hashes_and_sizes(tmp_path):
+    mod = load_module()
+    payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    data_dir = tmp_path / "data" / "public_benchmarks" / "bipia"
+    data_dir.mkdir(parents=True)
+    urls = [
+        "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl",
+        "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json",
+        "https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE",
+        "https://raw.githubusercontent.com/openai/evals/main/LICENSE.md",
+    ]
+    files = []
+    for index, url in enumerate(urls):
+        path = data_dir / f"fixture_{index}.txt"
+        path.write_text(f"fixture {index}\n", encoding="utf-8")
+        files.append(
+            {
+                "local_path": str(path.relative_to(tmp_path)),
+                "source_url": url,
+                "byte_size": path.stat().st_size,
+                "sha256": mod._sha256(path),
+                "role": f"fixture_{index}",
+            }
+        )
+    files[0]["sha256"] = "0" * 64
+    download_manifest = tmp_path / "bipia_download_manifest.json"
+    manifest_payload = {
+        "schema": "guardflow.public_benchmark_download_manifest.v1",
+        "family_id": payload["family_id"],
+        "download_state": "downloaded_pinned",
+        "run_state": "selected_not_run",
+        "retrieval_date": "2026-06-02",
+        "evidence_boundary": "Downloaded and checksum-pinned source snapshots only; no benchmark execution, no model/API calls, no scoring, and no result claim.",
+        "checksum_algorithm": "sha256",
+        "files": files,
+        "summary": {"file_count": len(files), "total_bytes": sum(item["byte_size"] for item in files), "benchmark_executed": False, "scores": None},
+    }
+    download_manifest.write_text(json.dumps(manifest_payload, indent=2) + "\n", encoding="utf-8")
+    (tmp_path / "bipia_license_snapshot.md").write_text("License snapshot only; no benchmark execution.\n", encoding="utf-8")
+    payload["status"]["download_state"] = "downloaded_pinned"
+    payload["source"]["retrieval_date"] = "2026-06-02"
+    payload["evidence"]["download_manifest_path"] = str(download_manifest.relative_to(tmp_path))
+    payload["evidence"]["checksum_list_path"] = str(download_manifest.relative_to(tmp_path))
+    payload["evidence"]["license_snapshot_path"] = "bipia_license_snapshot.md"
+    manifest_path = write_manifest(tmp_path, payload)
+
+    errors = mod.check_manifest(manifest_path, tmp_path)
+
+    assert any(".files[0].sha256" in error and "!= actual" in error for error in errors)

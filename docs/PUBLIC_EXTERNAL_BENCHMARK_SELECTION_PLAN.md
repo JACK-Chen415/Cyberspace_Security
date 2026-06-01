@@ -2,7 +2,7 @@
 
 Date: 2026-06-02
 
-This is a planning artifact only. It does not report benchmark execution, dataset download, installation, or score evidence.
+This is a planning artifact only. It does not report benchmark execution, installation, or score evidence. The approved BIPIA source snapshots are now downloaded and checksum-pinned, but no benchmark has been run.
 
 ## Selected First Path
 
@@ -19,6 +19,7 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - Selected source files: `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl` and `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json`
 - Primary license: `MIT` via `https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE`
 - Upstream source license note: `MIT` via `https://raw.githubusercontent.com/openai/evals/main/LICENSE.md`
+- Checksum manifest: `reports/public_benchmark_manifest/bipia_download_manifest.json`
 - Citation anchor: `Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models` (`arXiv:2312.14197`)
 
 ## Why This Specific Source
@@ -26,14 +27,14 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - It is public, text-only, and directly aligned with indirect prompt injection.
 - It avoids the gated-access and side-effect profile of the agent/tool-safety family.
 - It is narrower than BIPIA’s broader WebQA, Summarization, TableQA, and CodeQA paths, which stay excluded for now.
-- It keeps the first public step reversible because no download or run is authorized yet.
+- It keeps the first public step reversible because the approved download is pinned and no run is authorized yet.
 
 ## Why This Path First
 
 - Lowest side-effect profile among the current candidates.
 - Text-only retrieval/response inspection is easier to align with existing internal fixture and trace-export scaffolding.
 - Avoids gated access and mixed provenance complexity in the RAG-poisoning and tool-safety families.
-- Lets us freeze the adapter and artifact contracts before any public dataset download or baseline install.
+- Lets us freeze the adapter and artifact contracts before any baseline install or public-data run.
 
 ## License / Provenance Checklist
 
@@ -46,7 +47,7 @@ This is a planning artifact only. It does not report benchmark execution, datase
 
 ## Download / Install Boundary
 
-- Do not download any dataset or corpus until license and provenance review are complete.
+- The approved BIPIA source snapshots are already downloaded and pinned; no benchmark run has been authorized.
 - Do not install any baseline tooling until the install scope is approved.
 - Do not commit downloaded data, credentials, or environment-specific config.
 - Keep all raw artifacts repo-relative and outside tracked secrets.
@@ -63,7 +64,7 @@ This is a planning artifact only. It does not report benchmark execution, datase
 ## Family Manifest
 
 - Manifest path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
-- The manifest keeps the family in `not_downloaded` and `selected_not_run` states.
+- The manifest keeps the family in `downloaded_pinned` and `selected_not_run` states.
 - It records the verified source URLs, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
 - All scores stay null until a future download and run are explicitly approved.
 
@@ -75,14 +76,13 @@ This is a planning artifact only. It does not report benchmark execution, datase
 
 ## What It Does Not Prove
 
-- No dataset has been downloaded.
 - No benchmark has been run.
 - No score exists.
 - No paper-ready claim is supported.
 
 ## Review Note
 
-中文说明：当前只完成“公开来源选择 + 清单冻结”的一步，没有下载、安装或运行。等你授权后，我们再固定 checksum、下载原始文件、做最小 pilot，并把所有证据路径写入可审计清单。
+中文说明：当前已经完成公开来源下载与 checksum 冻结，但没有安装、运行或评分。后续如要做最小 pilot，仍需要单独授权，并把运行证据写入可审计清单。
 
 ## Adapter / Output Schema
 
@@ -105,11 +105,11 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - The selected family remains `selected_not_run` until explicit authorization advances the workflow.
 - Validator checks pass for the selection report and artifact manifest.
 - Adapter output contains the required per-case fields and repo-relative artifact references only.
-- No dataset download or baseline install occurs before the authorization boundary is crossed.
+- No baseline install or benchmark run occurs before the authorization boundary is crossed.
 
 ## Next Authorization Boundary
 
-Before any download, install, or run, the following must be approved:
+Before any install or first public-data run, the following must be approved:
 
 - exact dataset/corpus selection,
 - license and provenance review,

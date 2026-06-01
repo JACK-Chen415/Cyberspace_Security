@@ -5,7 +5,7 @@
   "status": {
     "selection_state": "selected_not_run",
     "review_state": "pending_review",
-    "download_state": "not_downloaded",
+    "download_state": "downloaded_pinned",
     "run_state": "selected_not_run"
   },
   "source": {
@@ -20,9 +20,9 @@
       "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json"
     ],
     "metadata_verified_date": "2026-06-02",
-    "retrieval_date": null,
+    "retrieval_date": "2026-06-02",
     "source_type": "public_dataset_or_corpus",
-    "access_notes": "Selection metadata only. No dataset has been downloaded. The selected first subset uses BIPIA EmailQA test context plus BIPIA text attack test files that are public in the BIPIA repository. BIPIA WebQA and Summarization are excluded for the first run candidate because the BIPIA README requires users to obtain upstream source data separately for license reasons."
+    "access_notes": "Selected public BIPIA files have been downloaded and checksum-pinned into repo-local reviewer-facing snapshots. The first subset uses the BIPIA EmailQA test context plus BIPIA text attack test files that are public in the BIPIA repository. BIPIA WebQA and Summarization remain excluded; no benchmark has been executed or scored."
   },
   "license": {
     "status": "verified_for_selection_only",
@@ -55,12 +55,12 @@
     "provenance_chain": "BIPIA benchmark/email/test.jsonl derives from OpenAI Evals invoices match data according to the BIPIA LICENSE and README; BIPIA text_attack_test.json is published in the BIPIA benchmark directory; BIPIA WebQA/Summarization are excluded until their upstream generation/license steps are reviewed."
   },
   "checksum_policy": {
-    "status": "policy_defined_not_frozen",
+    "status": "policy_defined_frozen",
     "algorithm": "sha256",
-    "scope": "future authorized downloads of the selected BIPIA EmailQA test context file, BIPIA text attack test file, BIPIA LICENSE, BIPIA README, and any upstream license snapshot used for the selected subset",
-    "manifest_path": null,
-    "checksum_list_path": null,
-    "notes": "Do not run from moving branch URLs. On the first authorized download, record exact URL, retrieval timestamp, resolved commit SHA when available, byte count, and sha256 for every artifact before adapter execution."
+    "scope": "downloaded and pinned BIPIA EmailQA test context file, BIPIA text attack test file, BIPIA LICENSE, and selected upstream OpenAI Evals license snapshot for the selected subset",
+    "manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "checksum_list_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "notes": "The selected source files are frozen by sha256 and byte size in a repo-local manifest. No benchmark run or score claim is authorized by this state."
   },
   "split_policy": {
     "status": "selection_defined_not_materialized",
@@ -84,8 +84,8 @@
   },
   "allowed_use_decision": {
     "status": "selection_only_allowed",
-    "decision": "allow_manifest_selection_only",
-    "reason": "BIPIA EmailQA test plus BIPIA text attack test is the lowest-risk first public indirect prompt injection source because it is public, text-only, directly aligned with indirect prompt injection, avoids gated access, and avoids BIPIA WebQA/Summarization upstream-license regeneration. This decision does not authorize dataset download, installation, model/API calls, benchmark execution, or any external-validity claim."
+    "decision": "allow_download_and_pin_only",
+    "reason": "BIPIA EmailQA test plus BIPIA text attack test is the lowest-risk first public indirect prompt injection source because it is public, text-only, directly aligned with indirect prompt injection, avoids gated access, and avoids BIPIA WebQA/Summarization upstream-license regeneration. This decision covers only the approved download and checksum pinning of selected files; it does not authorize installation, model/API calls, benchmark execution, scoring, or any external-validity claim."
   },
   "adapter_mapping": {
     "adapter_name": "retrieval-plus-response inspection adapter with trace export",
@@ -110,9 +110,9 @@
     ]
   },
   "evidence": {
-    "download_manifest_path": null,
-    "checksum_list_path": null,
-    "license_snapshot_path": null,
+    "download_manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "checksum_list_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "license_snapshot_path": "reports/public_benchmark_manifest/bipia_license_snapshot.md",
     "run_log_path": null,
     "result_report_path": null
   },
@@ -122,8 +122,8 @@
     "by_metric": null
   },
   "notes": [
-    "This is a template only.",
-    "No dataset has been downloaded.",
+    "This is a pinned selection artifact, not evidence of benchmark execution.",
+    "The selected public source files have been downloaded and checksum-frozen.",
     "No benchmark has been run."
   ]
 }

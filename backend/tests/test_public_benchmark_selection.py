@@ -41,6 +41,6 @@ def test_selection_report_keeps_scores_null_and_documents_boundaries():
     assert len(report["data_manifest_requirements"]) == 6
     assert len(report["acceptance_tests"]) == 5
     assert "planning artifact only" in plan.lower()
-    assert "do not download any dataset or corpus until license and provenance review are complete." in plan.lower()
+    assert "the approved bipia source snapshots are already downloaded and pinned" in plan.lower()
     assert "selected_not_run" in plan
-    assert "dataset download" in plan.lower()
+    assert "checksum or manifest policy" in plan.lower()
