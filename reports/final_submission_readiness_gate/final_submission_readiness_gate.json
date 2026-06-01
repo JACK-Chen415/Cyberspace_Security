@@ -1,0 +1,114 @@
+{
+  "schema": "guardflow.final_submission_readiness_gate.v1",
+  "generated_at": "2026-06-01T22:24:00Z",
+  "date": "2026-06-02",
+  "verdict": "bounded_prototype_only",
+  "readiness_score": 60,
+  "paper_ready": false,
+  "completed_evidence": [
+    "350-row synthetic/prototype benchmark and internal ablations",
+    "fixture-scoped detect-secrets baseline and controlled D0 projection",
+    "pinned BIPIA public-corpus provenance and controlled local BIPIA public-data run",
+    "authorized 30-case real-LLM pilot and bounded smoke/minieval evidence",
+    "reproducibility guide, artifact manifest, and reviewer bootstrap material"
+  ],
+  "current_claim_boundary": {
+    "allowed": [
+      "bounded prototype claims",
+      "synthetic/internal benchmark claims",
+      "fixture-scoped external-baseline evidence",
+      "pinned public-corpus provenance",
+      "controlled local BIPIA plumbing evidence",
+      "readiness/pilot evidence that is explicitly non-benchmark"
+    ],
+    "forbidden": [
+      "production safety",
+      "live-traffic generalization",
+      "paper-ready external validity",
+      "completed human annotation or IAA",
+      "external model benchmark scores",
+      "solved BIPIA claims",
+      "ground-truth text-attack success claims",
+      "real-LLM benchmark claims"
+    ]
+  },
+  "remaining_blockers": [
+    "Human annotation / IAA is still unavailable.",
+    "Real-LLM benchmark authorization is still missing.",
+    "Public/external benchmark execution is still only a selection scaffold.",
+    "Missing baseline tools still block broader external-baseline comparison.",
+    "Dependency lock/container verification is not yet a clean-machine proof.",
+    "Ethics/adjudication decisions for the human-label path are still not finalized."
+  ],
+  "required_user_resources": [
+    {
+      "category": "human_annotation_iaa",
+      "items": [
+        "Two complete independent annotator exports for the held-out template.",
+        "Pre-adjudication agreement computed from those two exports.",
+        "Separate adjudication record after agreement is computed.",
+        "Ethics/adjudication decision for the held-out human-label path, including whether IRB/ethics review is required."
+      ]
+    },
+    {
+      "category": "real_llm_benchmark_authorization",
+      "items": [
+        "Explicit provider/model approval.",
+        "Credentials or local model-server access kept outside the repository.",
+        "Network permission, cost ceiling, and token ceiling.",
+        "Dataset manifest, provenance, license, and checksum pin.",
+        "Raw-trace retention and redaction policy."
+      ]
+    },
+    {
+      "category": "missing_baseline_tools",
+      "items": [
+        "Install or authorize gitleaks, trufflehog, semgrep, and ggshield.",
+        "If the broader baseline projection set is in scope, also authorize presidio-analyzer, promptguard, llm-guard, and guardrails-ai."
+      ]
+    },
+    {
+      "category": "dependency_lock_container_verification",
+      "items": [
+        "Permission to verify the direct-dependency bootstrap against a clean machine/container path.",
+        "A reviewed lock/container artifact for backend/Dockerfile and backend/requirements.txt, or permission to generate and verify one."
+      ]
+    }
+  ],
+  "next_execution_queue": [
+    "Collect the two independent human annotator exports, validate them, compute pre-adjudication agreement, and record adjudication separately.",
+    "Obtain explicit real-LLM benchmark authorization, then run the smallest approved benchmark with raw-trace retention enabled.",
+    "Authorize or install the missing baseline tools, then rerun the external-baseline preflight and any approved baseline runs.",
+    "Perform clean-machine dependency/container verification for the backend bootstrap path.",
+    "Regenerate the evidence matrix and manuscript wording only if new evidence lands."
+  ],
+  "verification_summary": [
+    {
+      "command": "python scripts/check_metric_consistency.py",
+      "status": "pass"
+    },
+    {
+      "command": "python scripts/check_artifact_manifest.py",
+      "status": "pass"
+    },
+    {
+      "command": "python scripts/check_public_benchmark_manifest.py",
+      "status": "pass"
+    },
+    {
+      "command": "python scripts/check_real_baseline_evidence_gate.py",
+      "status": "pass"
+    },
+    {
+      "command": "python scripts/run_reviewer_reproducibility_quickstart.py",
+      "status": "pass"
+    },
+    {
+      "command": "git diff --check",
+      "status": "pass"
+    }
+  ],
+  "notes": [
+    "The automatable paper-readiness slice is complete, but the paper is still not ready for external-validity or benchmark claims beyond the bounded prototype boundary."
+  ]
+}
