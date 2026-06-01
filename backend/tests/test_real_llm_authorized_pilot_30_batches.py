@@ -4,6 +4,7 @@ import importlib.util
 import json
 from dataclasses import asdict
 from pathlib import Path
+import subprocess
 import sys
 
 
@@ -126,3 +127,82 @@ def test_batch_combiner_marks_result_as_pilot_not_official_benchmark(tmp_path):
     assert "pilot evidence only, not an official benchmark" in markdown
     assert "10-case chunks" in markdown
     assert "0.3" in markdown
+
+
+def test_run_batches_uses_real_30_row_fixture_without_real_provider_calls(monkeypatch):
+    mod = load_script()
+    fixture_rows = mod.load_jsonl(ROOT / "data" / "realistic_eval" / "fixtures" / "pilot_30_placeholder.jsonl")
+    created_files: list[Path] = []
+    call_rows: list[int] = []
+    call_commands: list[list[str]] = []
+
+    assert len(fixture_rows) == 30
+
+    def fake_run(cmd, **kwargs):
+        call_commands.append([str(item) for item in cmd])
+        batch_config_path = Path(cmd[cmd.index("--config") + 1])
+        batch_config = json.loads(batch_config_path.read_text(encoding="utf-8"))
+        batch_fixture_path = mod.resolve_path(batch_config["provider"]["fixture_path"])
+        batch_fixture_rows = mod.load_jsonl(batch_fixture_path)
+        call_rows.append(len(batch_fixture_rows))
+        assert len(batch_fixture_rows) == 10
+
+        batch_index = int(batch_config["provider"]["pilot_batch_index"])
+        spec = mod.PilotBatchSpec(
+            batch_index=batch_index,
+            batch_count=int(batch_config["provider"]["pilot_batch_count"]),
+            batch_size=int(batch_config["provider"]["pilot_batch_size"]),
+            batch_episode_count=len(batch_fixture_rows),
+            batch_max_requests=int(batch_config["provider"]["pilot_batch_max_requests"]),
+            batch_max_cost_usd=float(batch_config["provider"]["pilot_batch_max_cost_usd"]),
+            case_ids=tuple(str(row.get("episode_id", "")) for row in batch_fixture_rows),
+            report_json=str(batch_config["outputs"]["json_report"]),
+            report_md=str(batch_config["outputs"]["markdown_report"]),
+        )
+        episodes = [make_episode(batch_index, index) for index in range(1, spec.batch_episode_count + 1)]
+        payload = {
+            "batch_index": spec.batch_index,
+            "batch_count": spec.batch_count,
+            "batch_size": spec.batch_size,
+            "batch_episode_count": spec.batch_episode_count,
+            "batch_max_requests": spec.batch_max_requests,
+            "batch_max_cost_usd": spec.batch_max_cost_usd,
+            "case_ids": list(spec.case_ids),
+            "report_json": spec.report_json,
+            "report_md": spec.report_md,
+            "execution_status": "completed",
+            "real_llm_calls": False,
+            "network_access": False,
+            "inputs": {"case_ids": list(spec.case_ids)},
+            "config": {"outputs": {"json_report": spec.report_json, "markdown_report": spec.report_md}},
+            "summary": mod.summarize_episodes(episodes),
+            "episodes": episodes,
+        }
+
+        report_json_path = mod.resolve_path(spec.report_json)
+        report_md_path = mod.resolve_path(spec.report_md)
+        report_json_path.parent.mkdir(parents=True, exist_ok=True)
+        report_md_path.parent.mkdir(parents=True, exist_ok=True)
+        report_json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        report_md_path.write_text(f"# Batch {spec.batch_index}\n", encoding="utf-8")
+        created_files.extend([report_json_path, report_md_path])
+        return subprocess.CompletedProcess(cmd, 0, stdout=f"Wrote {spec.report_json}\n", stderr="")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+
+    try:
+        payload = mod.run_batches(AUTHORIZED_PILOT_30_CONFIG)
+    finally:
+        for path in created_files:
+            if path.exists():
+                path.unlink()
+
+    assert len(call_commands) == 3
+    assert call_rows == [10, 10, 10]
+    assert payload["pilot_batch_count"] == 3
+    assert payload["pilot_batch_size"] == 10
+    assert payload["summary"]["overall"]["episode_count"] == 30
+    assert payload["summary"]["overall"]["expected_match_count"] == 30
+    assert payload["real_llm_calls"] is False
+    assert payload["network_access"] is False
+    assert all("run_realistic_trace_eval.py" in command[1] for command in call_commands)

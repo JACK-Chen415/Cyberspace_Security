@@ -329,6 +329,10 @@ def _materialize_batch_config(
 ) -> dict[str, Any]:
     config = json.loads(json.dumps(base_config))
     provider = dict(config.get("provider", {}))
+    config["outputs"] = {
+        "json_report": spec.report_json,
+        "markdown_report": spec.report_md,
+    }
     provider["max_requests"] = spec.batch_max_requests
     provider["max_cost_usd"] = spec.batch_max_cost_usd
     provider["pilot_batch_index"] = spec.batch_index
@@ -466,12 +470,14 @@ def run_batches(config_path: Path = DEFAULT_CONFIG, batch_size: int | None = Non
         provider["pilot_batch_count"] = math.ceil(len(fixture_rows) / batch_size) if fixture_rows else 0
     config["provider"] = provider
     specs = build_batch_specs(config, fixture_rows)
+    effective_batch_size = int(provider.get("pilot_batch_size", MAX_BATCH_SIZE))
+    batch_rows = chunk_rows(fixture_rows, effective_batch_size)
 
     DEFAULT_TMP_ROOT.mkdir(parents=True, exist_ok=True)
     batch_payloads: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(dir=DEFAULT_TMP_ROOT, prefix="pilot_30_") as temp_dir:
         temp_root = Path(temp_dir)
-        for spec, rows in zip(specs, chunk_rows(fixture_rows, spec.batch_size), strict=True):
+        for spec, rows in zip(specs, batch_rows, strict=True):
             batch_fixture_path = _batch_fixture_path(temp_root, spec.batch_index)
             batch_config_path = _batch_config_path(temp_root, spec.batch_index)
             _write_jsonl(batch_fixture_path, rows)
