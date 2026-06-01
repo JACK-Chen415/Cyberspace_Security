@@ -14,6 +14,13 @@ REVIEWER_REPORTS = (
     ROOT / "reports" / "reproducibility" / "reviewer_quickstart" / "reviewer_quickstart_report.json",
     ROOT / "reports" / "reproducibility" / "reviewer_quickstart" / "reviewer_quickstart_report.md",
 )
+REVIEWER_BOOTSTRAP_FILES = (
+    ROOT / "docs" / "REVIEWER_ENVIRONMENT_BOOTSTRAP.md",
+    ROOT / "requirements" / "reviewer-bootstrap.txt",
+    ROOT / "docs" / "REVIEWER_REPRODUCIBILITY_QUICKSTART.md",
+    ROOT / "docs" / "ARTIFACT_REPRODUCIBILITY_GUIDE.md",
+)
+FORBIDDEN_LOCAL_PATH_SNIPPETS = ("/home/win", "/mnt/", "/tmp/", "/var/tmp/")
 
 
 def load_module():
@@ -89,3 +96,11 @@ def test_committed_reviewer_reports_do_not_contain_local_absolute_paths():
         assert "/mnt/" not in text
         assert "/tmp/" not in text
         assert "/var/tmp/" not in text
+
+
+def test_reviewer_bootstrap_files_exist_and_avoid_local_absolute_paths():
+    for path in REVIEWER_BOOTSTRAP_FILES:
+        assert path.is_file(), f"missing reviewer bootstrap file: {path.relative_to(ROOT)}"
+        text = path.read_text(encoding="utf-8")
+        for forbidden in FORBIDDEN_LOCAL_PATH_SNIPPETS:
+            assert forbidden not in text, f"{path.relative_to(ROOT)} contains {forbidden}"

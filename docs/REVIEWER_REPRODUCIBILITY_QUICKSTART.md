@@ -4,6 +4,18 @@ Date: 2026-06-02
 
 This is a partial reviewer bootstrap path. It exercises the safe no-write or temp-output checks that are already in the repository, but it does not claim full reproduction.
 
+## Environment Bootstrap
+
+Prepare Python in a virtual environment before running the checks. The reviewer bootstrap recipe is documented in `docs/REVIEWER_ENVIRONMENT_BOOTSTRAP.md`, and the direct-dependency seed is `requirements/reviewer-bootstrap.txt`.
+
+```bash
+python3.11 -m venv .venv-reviewer
+source .venv-reviewer/bin/activate
+python -m pip install -r requirements/reviewer-bootstrap.txt
+```
+
+The requirements seed reuses `backend/requirements.txt`. It is not a resolved transitive lockfile and does not prove fresh-machine reproducibility.
+
 ## What It Covers
 
 - committed artifact manifest hygiene
@@ -55,5 +67,5 @@ This quickstart is reviewer bootstrap evidence only. It does not:
 - download data or models
 - call external APIs or LLMs
 - run optional expensive regeneration
-- resolve the dependency-lock/container gap
+- resolve the full dependency-lock/container gap
 - establish full reproducibility or paper-ready external validity

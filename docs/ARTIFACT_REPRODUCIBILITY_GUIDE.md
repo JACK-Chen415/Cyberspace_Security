@@ -18,7 +18,7 @@ Treat these as non-claims:
 
 ## Clean-Checkout Assumptions
 
-Run commands from the repository root after preparing a Python environment that can import the backend package and its declared dependencies. The repository includes `backend/requirements.txt` and frontend lockfiles, but this guide does not promise network access, package-index availability, or a fully locked Python dependency graph. If dependencies are already installed in the review environment, the offline commands below should not need external APIs, LLM calls, package installation, or network access.
+Run commands from the repository root after preparing a Python environment that can import the backend package and its declared dependencies. The repository includes `backend/requirements.txt`, `requirements/reviewer-bootstrap.txt`, and frontend lockfiles, but this guide does not promise network access, package-index availability, or a fully locked Python dependency graph. If dependencies are already installed in the review environment, the offline commands below should not need external APIs, LLM calls, package installation, or network access.
 
 Do not place credentials, private endpoints, personal home-directory paths, or live service identifiers in generated reports. Keep real-backend and real-LLM modes disabled unless a separate future protocol explicitly authorizes them.
 
@@ -33,6 +33,22 @@ The BIPIA label-grounding packet under `reports/public_benchmark_label_grounding
 The public BIPIA model-benchmark preflight under `reports/public_bipia_model_benchmark_preflight/` is an authorization-gated no-call readiness check. It prepares the exact first later model-backed smoke run contract, but does not call an external API, local/open-weight model, network endpoint, downloader, or benchmark runner.
 
 The reviewer quickstart package under `reports/reproducibility/reviewer_quickstart/` is a partial reproducibility path. It sequences the committed manifest/metric/provenance checks plus the safe no-write or temp-output gates, but it does not close the dependency-lock, container, or full reproduction gaps.
+
+## Reviewer Environment Bootstrap
+
+Use `docs/REVIEWER_ENVIRONMENT_BOOTSTRAP.md` as the reviewer environment recipe. The concrete Python seed is `requirements/reviewer-bootstrap.txt`, which delegates to the direct pins in `backend/requirements.txt`.
+
+```bash
+python3.11 -m venv .venv-reviewer
+source .venv-reviewer/bin/activate
+python -m pip install -r requirements/reviewer-bootstrap.txt
+```
+
+Boundary:
+
+- This is a direct-dependency seed, not a resolved transitive lockfile with hashes.
+- The existing `backend/Dockerfile` is a reviewable container recipe, but it was not built or validated in this slice.
+- Optional secret scanning with `detect-secrets` is outside the required quickstart path unless a reviewer already has that tool available.
 
 ## Clean-Checkout Rehearsal Package
 
@@ -346,8 +362,8 @@ Controlled D0-derived detect-secrets projection:
 ```bash
 python scripts/run_detect_secrets_d0_projection.py --generated-at 2026-06-01T00:00:00Z --pretty
 python scripts/validate_external_baseline_results.py --results reports/external_baselines/detect_secrets_d0_projection/normalized/detect_secrets_results.jsonl
-python -m json.tool reports/external_baselines/detect_secrets_d0_projection/raw/detect_secrets.json >/tmp/guardflow_detect_secrets_d0_raw.json
-python -m json.tool reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_summary.json >/tmp/guardflow_detect_secrets_d0_summary.json
+python -m json.tool reports/external_baselines/detect_secrets_d0_projection/raw/detect_secrets.json > <scratch-dir>/guardflow_detect_secrets_d0_raw.json
+python -m json.tool reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_summary.json > <scratch-dir>/guardflow_detect_secrets_d0_summary.json
 ```
 
 Expected key outputs:
@@ -371,8 +387,8 @@ Preflight-approved fixture-scoped detect-secrets baseline:
 ```bash
 python scripts/run_detect_secrets_fixture_baseline.py --generated-at 2026-06-02T00:00:00Z --pretty
 python scripts/validate_external_baseline_results.py --results reports/external_baseline_runs/detect_secrets_d0_fixture_scope/normalized/detect_secrets_results.jsonl
-python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json >/tmp/guardflow_detect_secrets_fixture_summary.json
-python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json >/tmp/guardflow_detect_secrets_fixture_raw.json
+python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json > <scratch-dir>/guardflow_detect_secrets_fixture_summary.json
+python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json > <scratch-dir>/guardflow_detect_secrets_fixture_raw.json
 ```
 
 Expected key outputs:
@@ -505,7 +521,7 @@ Boundary:
 - The default preflight does not require credential env vars and remains useful in a clean checkout.
 - `--require-credentials` checks only env-var presence by name for the selected mode; it does not read or print values.
 - CLI report path overrides must be repo-relative under `reports/`; absolute paths and `..` escapes are rejected before any files are written.
-- `--check-only` performs the readiness check without writing reports, and `--allow-external-output` permits absolute output under `/tmp` or `/var/tmp` for reviewer-safe scratch runs.
+- `--check-only` performs the readiness check without writing reports, and `--allow-external-output` permits reviewer-selected scratch output outside the repository.
 - No external API, local/open-weight model, network endpoint, model download, data download, tool install, or benchmark episode is executed.
 - The exact later first-run plan is 10 episodes: 5 EmailQA source-label cases and 5 text-attack trace-only cases, capped at 10 model requests and USD 0.20 for external API mode.
 - Passing the preflight does not create external model performance evidence, public benchmark scores, or paper-ready BIPIA claims.

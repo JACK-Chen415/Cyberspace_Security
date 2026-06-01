@@ -57,6 +57,20 @@
           "description": "Reviewer bootstrap quickstart for the safe no-write and temp-output reproducibility path."
         },
         {
+          "path": "docs/REVIEWER_ENVIRONMENT_BOOTSTRAP.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer environment bootstrap doc with Python venv commands and dependency-lock boundary."
+        },
+        {
+          "path": "requirements/reviewer-bootstrap.txt",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Direct-dependency seed for reviewer bootstrap; not a resolved transitive lockfile."
+        },
+        {
           "path": "scripts/run_reviewer_reproducibility_quickstart.py",
           "kind": "file",
           "required": true,

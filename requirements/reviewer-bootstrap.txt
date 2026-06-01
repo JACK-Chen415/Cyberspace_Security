@@ -1,0 +1,3 @@
+# Reviewer bootstrap seed derived from backend/requirements.txt on 2026-06-02.
+# This is not a full lockfile; it reuses the direct pins already declared for the backend.
+-r ../backend/requirements.txt
