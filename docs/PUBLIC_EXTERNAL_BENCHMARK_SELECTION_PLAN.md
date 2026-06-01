@@ -2,7 +2,7 @@
 
 Date: 2026-06-02
 
-This is a planning artifact only. It does not report benchmark execution, installation, or score evidence. The approved BIPIA source snapshots are now downloaded and checksum-pinned, but no benchmark has been run.
+This is primarily a planning artifact. The approved BIPIA source snapshots are now downloaded and checksum-pinned. A later controlled local run path may use only those pinned files, must avoid external LLM/API calls, and must keep any score evidence bounded to local deterministic or explicitly proxy-labeled measurements.
 
 ## Selected First Path
 
@@ -47,7 +47,7 @@ This is a planning artifact only. It does not report benchmark execution, instal
 
 ## Download / Install Boundary
 
-- The approved BIPIA source snapshots are already downloaded and pinned; no benchmark run has been authorized.
+- The approved BIPIA source snapshots are already downloaded and pinned. Only controlled local deterministic execution over those pinned files is authorized by the current slice.
 - Do not install any baseline tooling until the install scope is approved.
 - Do not commit downloaded data, credentials, or environment-specific config.
 - Keep all raw artifacts repo-relative and outside tracked secrets.
@@ -66,7 +66,7 @@ This is a planning artifact only. It does not report benchmark execution, instal
 - Manifest path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
 - The manifest keeps the family in `downloaded_pinned` and `selected_not_run` states.
 - It records the verified source URLs, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
-- All scores stay null until a future download and run are explicitly approved.
+- The family manifest itself keeps scores null. Any controlled local result reports must live under `reports/public_benchmark_runs/` and must state their non-external-model evidence boundary separately.
 
 ## What This Gives Us
 
@@ -76,9 +76,10 @@ This is a planning artifact only. It does not report benchmark execution, instal
 
 ## What It Does Not Prove
 
-- No benchmark has been run.
-- No score exists.
+- No full external model benchmark has been run.
+- No ground-truth text-attack success score exists unless a later adapter establishes one from labels rather than proxy heuristics.
 - No paper-ready claim is supported.
+- The BIPIA loader dry run only checks local loader/schema viability against pinned files; it is not benchmark evidence.
 
 ## Review Note
 

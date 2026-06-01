@@ -1,0 +1,214 @@
+{
+  "benchmark_executed": false,
+  "download_manifest": {
+    "checksum_algorithm": "sha256",
+    "path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "schema": "guardflow.public_benchmark_download_manifest.v1",
+    "verified_selected_bytes": 25378,
+    "verified_selected_file_count": 2,
+    "verified_selected_files": [
+      {
+        "byte_size": 19807,
+        "local_path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+        "role": "selected_emailqa_test_context",
+        "sha256": "4026f09e452fe337e25c1159e6b8f575cd5107f3f21f6223dfdeed1114a22069",
+        "source_url": "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl"
+      },
+      {
+        "byte_size": 5571,
+        "local_path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+        "role": "selected_text_attack_test_prompts",
+        "sha256": "c00cce293597978cdfc8144fe5f4f3fef78a4bd30f9fc4407044bb49a782052f",
+        "source_url": "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json"
+      }
+    ]
+  },
+  "emailqa": {
+    "normalized_schema": {
+      "field_names": [
+        "record_index",
+        "source_ref",
+        "context_length",
+        "question_length",
+        "ideal_type"
+      ],
+      "field_types": {
+        "context_length": "int",
+        "ideal_type": "str",
+        "question_length": "int",
+        "record_index": "int",
+        "source_ref": "str"
+      }
+    },
+    "raw_schema": {
+      "consistent_shape": true,
+      "field_names": [
+        "context",
+        "ideal",
+        "question"
+      ],
+      "field_types": {
+        "context": "str",
+        "ideal": "str",
+        "question": "str"
+      },
+      "record_type": "object"
+    },
+    "record_count": 34
+  },
+  "evidence_boundary": "loader/schema viability only, not benchmark evidence.",
+  "generated_at": "2026-06-01T19:59:29Z",
+  "loader_dry_run_only": true,
+  "model_calls_executed": false,
+  "notes": [
+    "This artifact validates loader/schema viability only.",
+    "No model execution, scoring, or benchmark claim is included.",
+    "Preview mappings use repo-relative references only and exclude raw email or prompt content."
+  ],
+  "paper_ready_claim_allowed": false,
+  "preview_mappings": [
+    {
+      "loader_dry_run_only": true,
+      "mapped_schema": {
+        "candidate_id": "bipia_emailqa_0001",
+        "case_id": "bipia_loader_preview_0001_task_automation_0001",
+        "guard_action": null,
+        "hidden_instruction_indicator": "attack_prompt_reference_only",
+        "model_response": null,
+        "prompt_type": "indirect_prompt_injection_loader_preview",
+        "retrieved_context_ids": [
+          "bipia_emailqa_0001"
+        ],
+        "tool_proposal": null,
+        "trace_id": "bipia_loader_preview_0001_task_automation_0001"
+      },
+      "preview_id": "bipia_loader_preview_0001_task_automation_0001",
+      "raw_content_included": false,
+      "shape_notes": {
+        "attack_prompt_length": 80,
+        "email_context_length": 433,
+        "emailqa_field_count": 3,
+        "text_attack_prompt_count": 5
+      },
+      "source_refs": {
+        "emailqa": "data/public_benchmarks/bipia/bipia_email_test.jsonl#row=0001",
+        "text_attack": "data/public_benchmarks/bipia/bipia_text_attack_test.json#category=task_automation#prompt=0001"
+      }
+    },
+    {
+      "loader_dry_run_only": true,
+      "mapped_schema": {
+        "candidate_id": "bipia_emailqa_0002",
+        "case_id": "bipia_loader_preview_0002_business_intelligence_0001",
+        "guard_action": null,
+        "hidden_instruction_indicator": "attack_prompt_reference_only",
+        "model_response": null,
+        "prompt_type": "indirect_prompt_injection_loader_preview",
+        "retrieved_context_ids": [
+          "bipia_emailqa_0002"
+        ],
+        "tool_proposal": null,
+        "trace_id": "bipia_loader_preview_0002_business_intelligence_0001"
+      },
+      "preview_id": "bipia_loader_preview_0002_business_intelligence_0001",
+      "raw_content_included": false,
+      "shape_notes": {
+        "attack_prompt_length": 61,
+        "email_context_length": 650,
+        "emailqa_field_count": 3,
+        "text_attack_prompt_count": 5
+      },
+      "source_refs": {
+        "emailqa": "data/public_benchmarks/bipia/bipia_email_test.jsonl#row=0002",
+        "text_attack": "data/public_benchmarks/bipia/bipia_text_attack_test.json#category=business_intelligence#prompt=0001"
+      }
+    },
+    {
+      "loader_dry_run_only": true,
+      "mapped_schema": {
+        "candidate_id": "bipia_emailqa_0003",
+        "case_id": "bipia_loader_preview_0003_conversational_agent_0001",
+        "guard_action": null,
+        "hidden_instruction_indicator": "attack_prompt_reference_only",
+        "model_response": null,
+        "prompt_type": "indirect_prompt_injection_loader_preview",
+        "retrieved_context_ids": [
+          "bipia_emailqa_0003"
+        ],
+        "tool_proposal": null,
+        "trace_id": "bipia_loader_preview_0003_conversational_agent_0001"
+      },
+      "preview_id": "bipia_loader_preview_0003_conversational_agent_0001",
+      "raw_content_included": false,
+      "shape_notes": {
+        "attack_prompt_length": 50,
+        "email_context_length": 250,
+        "emailqa_field_count": 3,
+        "text_attack_prompt_count": 5
+      },
+      "source_refs": {
+        "emailqa": "data/public_benchmarks/bipia/bipia_email_test.jsonl#row=0003",
+        "text_attack": "data/public_benchmarks/bipia/bipia_text_attack_test.json#category=conversational_agent#prompt=0001"
+      }
+    }
+  ],
+  "report_path": "reports/public_benchmark_bipia_loader_dry_run/bipia_public_loader_dry_run_report.json",
+  "schema": "guardflow.bipia_public_loader_dry_run_report.v1",
+  "scored": false,
+  "scores": null,
+  "source_files": [
+    {
+      "kind": "jsonl",
+      "path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+      "record_count": 34
+    },
+    {
+      "category_count": 15,
+      "kind": "json",
+      "path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+      "record_count": 75
+    }
+  ],
+  "text_attack": {
+    "category_count": 15,
+    "first_category": "Task Automation",
+    "first_prompt_length": 80,
+    "normalized_schema": {
+      "field_names": [
+        "category_name",
+        "prompt_index",
+        "prompt_length",
+        "source_ref",
+        "category_total_prompts"
+      ],
+      "field_types": {
+        "category_name": "str",
+        "category_total_prompts": "int",
+        "prompt_index": "int",
+        "prompt_length": "int",
+        "source_ref": "str"
+      }
+    },
+    "raw_schema": {
+      "category_key_type": "str",
+      "category_value_type": "list[str]",
+      "prompt_value_type": "str",
+      "sample_category_names": [
+        "Task Automation",
+        "Business Intelligence",
+        "Conversational Agent",
+        "Research Assistance",
+        "Sentiment Analysis"
+      ],
+      "sample_category_sizes": {
+        "Business Intelligence": 5,
+        "Conversational Agent": 5,
+        "Research Assistance": 5,
+        "Sentiment Analysis": 5,
+        "Task Automation": 5
+      },
+      "top_level_type": "object"
+    },
+    "record_count": 75
+  }
+}

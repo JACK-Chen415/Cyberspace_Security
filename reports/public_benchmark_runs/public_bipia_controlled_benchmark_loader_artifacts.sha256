@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "path": "configs/evaluation/public_bipia_controlled_benchmark.json",
+      "sha256": "0acc31b04707e78943f74fd5e3574397d93396d074cf6390d99ad219d4bb7693"
+    },
+    {
+      "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_report.json",
+      "sha256": "39353b3d806b16a1a1adc91e88e8070b91de49f957b134d9c2679c5b10670037"
+    },
+    {
+      "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_report.md",
+      "sha256": "4c208a014c39d40ebe53fbfc4e8413975609219c06cd30f9251d68809d36c294"
+    }
+  ],
+  "generated_at": "2026-06-01T19:59:29Z",
+  "run_scope": "loader",
+  "schema": "guardflow.public_bipia_controlled_benchmark_artifacts.v1"
+}

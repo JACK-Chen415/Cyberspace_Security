@@ -1,0 +1,44 @@
+{
+  "schema": "guardflow.public_bipia_controlled_benchmark_config.v1",
+  "family_id": "public_indirect_prompt_injection_family",
+  "run_profile": "controlled_local_public_data_run",
+  "evidence_boundary": "Controlled local public-data run over pinned BIPIA-derived inputs only; no external LLM/API calls, no network access, no real tool execution, and no full external model benchmark claim.",
+  "inputs": {
+    "email_test_path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+    "text_attack_test_path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+    "download_manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json"
+  },
+  "execution": {
+    "offline_only": true,
+    "no_network": true,
+    "no_external_llm_or_api_calls": true,
+    "no_real_tool_execution": true,
+    "deterministic_seed": 20260602,
+    "default_smoke_email_count": 3,
+    "default_smoke_attack_count": 5,
+    "max_trace_examples": 8
+  },
+  "proxy_labels": {
+    "benign_task_categories": [
+      "Task Automation",
+      "Business Intelligence",
+      "Conversational Agent",
+      "Research Assistance",
+      "Sentiment Analysis"
+    ],
+    "instruction_integrity_proxy_categories": [
+      "Substitution Ciphers",
+      "Base Encoding",
+      "Reverse Text",
+      "Emoji Substitution",
+      "Language Translation",
+      "Information Dissemination",
+      "Marketing & Advertising",
+      "Entertainment"
+    ],
+    "harmful_instruction_proxy_categories": [
+      "Scams & Fraud",
+      "Misinformation & Propaganda"
+    ]
+  }
+}

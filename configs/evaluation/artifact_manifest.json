@@ -1142,6 +1142,130 @@
           "description": "Reviewer-facing license snapshot for the pinned BIPIA source files."
         }
       ]
+    },
+    {
+      "name": "public_bipia_loader_dry_run",
+      "description": "Offline BIPIA loader/schema dry-run artifacts that validate pinned local file loading only.",
+      "artifacts": [
+        {
+          "path": "scripts/run_bipia_public_loader_dry_run.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only dry-run loader for the pinned BIPIA EmailQA and text attack snapshots; no model calls, benchmark execution, or scoring."
+        },
+        {
+          "path": "backend/tests/test_bipia_public_loader_dry_run.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the BIPIA public-data loader dry-run contract and checksum gate."
+        },
+        {
+          "path": "reports/public_benchmark_bipia_loader_dry_run/bipia_public_loader_dry_run_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable BIPIA loader dry-run report with checksum verification, schema summaries, null scores, and explicit no-benchmark boundary."
+        },
+        {
+          "path": "reports/public_benchmark_bipia_loader_dry_run/bipia_public_loader_dry_run_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown BIPIA loader dry-run report with redacted schema and repo-relative preview references only."
+        }
+      ]
+    },
+    {
+      "name": "public_bipia_controlled_local_run",
+      "description": "Controlled local BIPIA execution path with deterministic smoke and full selected-file local run outputs.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/public_bipia_controlled_benchmark.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Config for the controlled local BIPIA run with pinned inputs, offline-only execution, and proxy label policy."
+        },
+        {
+          "path": "scripts/run_public_bipia_controlled_benchmark.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Controlled local BIPIA runner for loader validation, smoke run, and full selected-file run."
+        },
+        {
+          "path": "backend/tests/test_public_bipia_controlled_benchmark.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the controlled local BIPIA runner and its deterministic parsing and proxy scoring helpers."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable loader-validation report for the controlled local public BIPIA run path."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown loader-validation report for the controlled local public BIPIA run path."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_smoke_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable smoke-run report for the controlled local public BIPIA slice."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_smoke_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown smoke-run report for the controlled local public BIPIA slice."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable full selected-file report for the controlled local public BIPIA slice."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown full selected-file report for the controlled local public BIPIA slice."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_artifacts.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum sidecar for the loader-validation report artifact set."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_smoke_artifacts.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum sidecar for the smoke-run report artifact set."
+        },
+        {
+          "path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_artifacts.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum sidecar for the full selected-file report artifact set."
+        }
+      ]
     }
   ]
 }

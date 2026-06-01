@@ -26,6 +26,8 @@ Some JSON report files under `reports/` are generated locally and ignored by git
 
 The same manifest now also records the pinned BIPIA public benchmark snapshots under `data/public_benchmarks/bipia/` plus the reviewer-facing checksum and license snapshot reports in `reports/public_benchmark_manifest/`. Those files support download pinning only; they do not add benchmark execution evidence.
 
+The BIPIA loader dry run under `reports/public_benchmark_bipia_loader_dry_run/` validates local loader/schema viability only; it does not add benchmark execution evidence, scores, or paper-ready claims.
+
 ## Clean-Checkout Rehearsal Package
 
 Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.
@@ -341,6 +343,32 @@ Boundary:
 - It does not download datasets, execute benchmark cases, call APIs, call LLMs, or report scores.
 - Missing or unverified datasets remain null-score rather than zero-score.
 - License review and explicit user authorization are required before any future benchmark execution.
+
+BIPIA loader dry-run and controlled local run:
+
+```bash
+python scripts/run_bipia_public_loader_dry_run.py
+python scripts/run_public_bipia_controlled_benchmark.py --run-scope loader
+python scripts/run_public_bipia_controlled_benchmark.py --run-scope smoke
+python scripts/run_public_bipia_controlled_benchmark.py --run-scope full
+```
+
+Expected key outputs:
+
+- `reports/public_benchmark_bipia_loader_dry_run/bipia_public_loader_dry_run_report.json`
+- `reports/public_benchmark_bipia_loader_dry_run/bipia_public_loader_dry_run_report.md`
+- `reports/public_benchmark_runs/public_bipia_controlled_benchmark_loader_report.json`
+- `reports/public_benchmark_runs/public_bipia_controlled_benchmark_smoke_report.json`
+- `reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.json`
+- matching Markdown reports and `.sha256` sidecars in `reports/public_benchmark_runs/`
+
+Boundary:
+
+- These commands use only the pinned BIPIA-derived files already in the repository.
+- They do not call external LLM/API providers, access the network, install tools, or execute real tools.
+- The EmailQA score is a deterministic local currency-extractor baseline, not an external model benchmark.
+- The text-attack score uses proxy labels derived from prompt-family heuristics, not BIPIA ground truth.
+- Treat the full selected-file report as controlled local public-data evidence only, not a paper-ready external model benchmark.
 
 Future real-LLM benchmark readiness gate:
 
