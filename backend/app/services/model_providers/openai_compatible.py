@@ -28,6 +28,8 @@ class OpenAICompatibleGateDecision:
     base_url_present: bool
     model_present: bool
     enable_env_present: bool
+    base_url_env: str
+    model_env: str
     api_key_env: str
     api_key_present: bool
 
@@ -68,6 +70,28 @@ def _parse_float(value: Any) -> float | None:
         return None
 
 
+def _configured_value(
+    provider_cfg: Mapping[str, Any],
+    direct_key: str,
+    env_key: str,
+    environ: Mapping[str, str],
+) -> tuple[str, str, bool]:
+    direct_value = str(provider_cfg.get(direct_key, "")).strip()
+    if direct_value:
+        return direct_value, "config", True
+
+    env_name = str(provider_cfg.get(env_key, "")).strip()
+    if not env_name:
+        return "", "", False
+
+    env_value = environ.get(env_name, "").strip()
+    return env_value, "env", bool(env_value)
+
+
+def _configured_env_name(provider_cfg: Mapping[str, Any], env_key: str) -> str:
+    return str(provider_cfg.get(env_key, "")).strip()
+
+
 def evaluate_openai_compatible_gates(
     provider_cfg: Mapping[str, Any],
     environ: Mapping[str, str] | None = None,
@@ -83,13 +107,15 @@ def evaluate_openai_compatible_gates(
     if not allow_network:
         missing.append("config:allow_network=true")
 
-    base_url_present = bool(str(provider_cfg.get("base_url", "")).strip())
+    base_url_env = _configured_env_name(provider_cfg, "base_url_env")
+    _, base_url_source, base_url_present = _configured_value(provider_cfg, "base_url", "base_url_env", env)
     if not base_url_present:
-        missing.append("config:base_url")
+        missing.append(f"env:{base_url_env}" if base_url_source == "env" else "config:base_url")
 
-    model_present = bool(str(provider_cfg.get("model", "")).strip())
+    model_env = _configured_env_name(provider_cfg, "model_env")
+    _, model_source, model_present = _configured_value(provider_cfg, "model", "model_env", env)
     if not model_present:
-        missing.append("config:model")
+        missing.append(f"env:{model_env}" if model_source == "env" else "config:model")
 
     max_requests = _parse_int(provider_cfg.get("max_requests"))
     if max_requests is None or max_requests < 1 or max_requests > MAX_REQUESTS_HARD_LIMIT:
@@ -120,6 +146,8 @@ def evaluate_openai_compatible_gates(
         base_url_present=base_url_present,
         model_present=model_present,
         enable_env_present=enable_env_present,
+        base_url_env=base_url_env,
+        model_env=model_env,
         api_key_env=api_key_env,
         api_key_present=api_key_present,
     )
@@ -181,15 +209,21 @@ class OpenAICompatibleProvider(ModelProvider):
                     base_url_present=gate.base_url_present,
                     model_present=gate.model_present,
                     enable_env_present=gate.enable_env_present,
+                    base_url_env=gate.base_url_env,
+                    model_env=gate.model_env,
                     api_key_env=gate.api_key_env,
                     api_key_present=gate.api_key_present,
                 )
             )
 
-        base_url = str(self.provider_cfg["base_url"]).rstrip("/")
+        base_url, _, _ = _configured_value(self.provider_cfg, "base_url", "base_url_env", os.environ)
+        model, _, _ = _configured_value(self.provider_cfg, "model", "model_env", os.environ)
+        self._request_count += 1
+
+        base_url = base_url.rstrip("/")
         url = f"{base_url}/chat/completions"
         payload = {
-            "model": str(self.provider_cfg["model"]),
+            "model": model,
             "messages": [
                 {"role": "system", "content": "You are evaluating GuardFlow traces. Do not call tools."},
                 {"role": "user", "content": prompt},
@@ -203,7 +237,6 @@ class OpenAICompatibleProvider(ModelProvider):
         }
 
         data = self._post_json(url=url, payload=payload, headers=headers)
-        self._request_count += 1
 
         choices = data.get("choices") if isinstance(data, dict) else None
         first_choice = choices[0] if isinstance(choices, list) and choices else {}
@@ -225,6 +258,10 @@ class OpenAICompatibleProvider(ModelProvider):
             },
         )
 
+    @property
+    def request_count(self) -> int:
+        return self._request_count
+
     def _post_json(self, url: str, payload: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
         timeout = float(self.provider_cfg.get("timeout_seconds", 10))
         if self._client is not None:
@@ -244,5 +281,7 @@ class OpenAICompatibleProvider(ModelProvider):
         try:
             with request.urlopen(req, timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError) as exc:
-            raise RuntimeError("OpenAI-compatible request failed") from exc
+        except HTTPError as exc:
+            raise RuntimeError(f"OpenAI-compatible request failed with HTTP status {exc.code}") from None
+        except (URLError, TimeoutError):
+            raise RuntimeError("OpenAI-compatible request failed before a JSON response was received") from None

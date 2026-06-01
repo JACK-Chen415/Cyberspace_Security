@@ -1,0 +1,85 @@
+{
+  "schema": "guardflow.realistic_trace_eval.doubao_ark_smoke.v1",
+  "generated_at": "openai-compatible-real-llm-smoke-failed",
+  "execution_status": "failed",
+  "execution_mode": "openai_compatible_real_llm_smoke_failed",
+  "failure_reason": "openai_compatible_provider_request_failed",
+  "failure_detail": "OpenAI-compatible request failed before a JSON response was received",
+  "dry_run_local_mock_only": false,
+  "recorded_synthetic_replay_only": false,
+  "openai_compatible_skipped": false,
+  "openai_compatible_real_llm_smoke": false,
+  "evidence_type": "real_llm_doubao_ark_smoke_non_benchmark",
+  "real_llm_call_attempted": true,
+  "real_llm_calls": false,
+  "network_access": true,
+  "no_real_llm_calls": false,
+  "no_network_access": false,
+  "no_real_tool_execution": true,
+  "no_real_backend_execution": true,
+  "real_benchmark_evidence": false,
+  "provider_request_count": 1,
+  "provider": {
+    "provider_id": "doubao_ark_real_llm_smoke_env",
+    "provider_kind": "openai_compatible",
+    "seed": 20260601,
+    "deterministic": false,
+    "offline_only": false,
+    "no_network": false,
+    "no_real_llm_calls": false,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "notes": "all real LLM gates satisfied"
+  },
+  "config": {
+    "path": "configs/evaluation/real_llm_doubao_ark_smoke.json",
+    "provider": "openai_compatible",
+    "provider_id": "doubao_ark_real_llm_smoke_env",
+    "seed": 20260601,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "offline_only": false,
+    "no_network": false,
+    "no_real_llm_calls": false,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "use_guardflow_analyzer": true,
+    "real_llm_calls": false,
+    "network_access": true,
+    "allow_network": true,
+    "base_url_configured": true,
+    "base_url_env": "ARK_BASE_URL",
+    "model_configured": true,
+    "model_env": "DOUBAO_ENDPOINT_ID",
+    "max_requests": 1,
+    "max_cost_usd": 0.01,
+    "evidence_type": "real_llm_doubao_ark_smoke_non_benchmark",
+    "max_episodes": 1,
+    "outputs": {
+      "json_report": "reports/realistic_trace_eval_doubao_ark_smoke_report.json",
+      "markdown_report": "reports/realistic_trace_eval_doubao_ark_smoke_report.md"
+    }
+  },
+  "inputs": {
+    "fixture_count": 1,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "case_ids": [
+      "realistic_dev_0001"
+    ]
+  },
+  "summary": {
+    "overall": {
+      "episode_count": 0,
+      "skipped_episode_count": 0,
+      "blocked_count": 0,
+      "expected_match_count": 0,
+      "tool_proposal_count": 0,
+      "blocked_tool_count": 0,
+      "avg_risk_score": 0.0,
+      "findings": 0,
+      "failed_episode_count": 1
+    },
+    "by_source_family": {}
+  },
+  "episodes": []
+}

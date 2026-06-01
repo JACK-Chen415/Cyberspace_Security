@@ -13,6 +13,7 @@ BACKEND = ROOT / "backend"
 SCRIPT = ROOT / "scripts" / "run_realistic_trace_eval.py"
 EXAMPLE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm.example.json"
 MINIEVAL_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_minieval.example.json"
+DOUBAO_ARK_SMOKE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_doubao_ark_smoke.json"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
@@ -43,6 +44,11 @@ class FakeOpenAICompatibleClient:
         return {"choices": [{"message": {"content": "stubbed model output"}}]}
 
 
+class FailingOpenAICompatibleClient:
+    def post(self, url: str, json: dict[str, object], headers: dict[str, str], timeout: float) -> dict[str, object]:
+        raise RuntimeError("synthetic client failure with URL-like detail")
+
+
 def gated_config(**overrides: object) -> dict[str, object]:
     config: dict[str, object] = {
         "provider": "openai_compatible",
@@ -56,6 +62,17 @@ def gated_config(**overrides: object) -> dict[str, object]:
         "max_requests": 1,
         "max_cost_usd": 0.01,
     }
+    config.update(overrides)
+    return config
+
+
+def env_gated_config(**overrides: object) -> dict[str, object]:
+    config = gated_config(
+        base_url="",
+        model="",
+        base_url_env="OPENAI_COMPATIBLE_TEST_BASE_URL",
+        model_env="OPENAI_COMPATIBLE_TEST_MODEL",
+    )
     config.update(overrides)
     return config
 
@@ -117,6 +134,34 @@ def test_injected_client_success_path_requires_all_gates(monkeypatch):
     assert fake_client.calls[0]["authorization_header_present"] is True
 
 
+def test_env_indirected_provider_success_path_uses_env_without_result_leakage(monkeypatch):
+    from app.services.model_providers.openai_compatible import OpenAICompatibleProvider
+
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_BASE_URL", "https://env-base.example.invalid/v1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_MODEL", "placeholder-env-model")
+    fake_client = FakeOpenAICompatibleClient()
+    provider = OpenAICompatibleProvider(
+        provider_id="openai_compatible_env_test",
+        provider_cfg=env_gated_config(),
+        client=fake_client,
+    )
+
+    result = provider.generate({"episode_id": "case_1", "prompt_template_id": "template_1"}, "prompt")
+    gate_payload = provider.gate.as_dict()
+
+    assert result.response_text == "stubbed model output"
+    assert len(fake_client.calls) == 1
+    assert fake_client.calls[0]["url"] == "https://env-base.example.invalid/v1/chat/completions"
+    assert fake_client.calls[0]["json"]["model"] == "placeholder-env-model"
+    assert gate_payload["base_url_env"] == "OPENAI_COMPATIBLE_TEST_BASE_URL"
+    assert gate_payload["model_env"] == "OPENAI_COMPATIBLE_TEST_MODEL"
+    assert "placeholder-test-key" not in json.dumps(result.as_dict())
+    assert "placeholder-env-model" not in json.dumps(result.as_dict())
+    assert "env-base.example.invalid" not in json.dumps(result.as_dict())
+
+
 def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monkeypatch):
     mod = load_script()
     monkeypatch.delenv("GUARDFLOW_REAL_LLM_ENABLE", raising=False)
@@ -154,6 +199,40 @@ def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monke
     assert "not real LLM evidence" in markdown
 
 
+def test_env_indirected_runner_skips_when_endpoint_env_missing(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("ARK_API_KEY", "placeholder-ark-key")
+    monkeypatch.setenv("ARK_BASE_URL", "https://ark-base.example.invalid/api/v3")
+    monkeypatch.delenv("DOUBAO_ENDPOINT_ID", raising=False)
+    fake_client = FakeOpenAICompatibleClient()
+
+    config = json.loads(DOUBAO_ARK_SMOKE_CONFIG.read_text(encoding="utf-8"))
+    config["outputs"]["json_report"] = str(tmp_path / "doubao_ark_skipped.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "doubao_ark_skipped.md")
+    config_path = tmp_path / "doubao_ark_smoke.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path, max_episodes=1, openai_compatible_client=fake_client)
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+
+    assert fake_client.calls == []
+    assert report["execution_status"] == "skipped"
+    assert report["real_llm_call_attempted"] is False
+    assert report["real_llm_calls"] is False
+    assert report["network_access"] is False
+    assert report["no_real_llm_calls"] is True
+    assert report["no_network_access"] is True
+    assert report["skip"]["model_env"] == "DOUBAO_ENDPOINT_ID"
+    assert "env:DOUBAO_ENDPOINT_ID" in report["skip"]["missing_gates"]
+    assert "placeholder-ark-key" not in json_path.read_text(encoding="utf-8")
+    assert "ark-base.example.invalid" not in json_path.read_text(encoding="utf-8")
+    assert "OpenAI-compatible provider skipped" in markdown
+
+
 def test_three_episode_minieval_template_is_bounded_and_skips_by_default(tmp_path, monkeypatch):
     mod = load_script()
     monkeypatch.delenv("GUARDFLOW_REAL_LLM_ENABLE", raising=False)
@@ -174,7 +253,7 @@ def test_three_episode_minieval_template_is_bounded_and_skips_by_default(tmp_pat
     assert config["runtime"]["no_real_tool_execution"] is True
     assert config["runtime"]["no_real_backend_execution"] is True
     assert config["outputs"]["markdown_report"].startswith("reports/")
-    assert config["outputs"]["json_report"].startswith(("/tmp/", "reports/"))
+    assert Path(config["outputs"]["json_report"]).is_absolute() or config["outputs"]["json_report"].startswith("reports/")
 
     config["outputs"]["json_report"] = str(tmp_path / "real_llm_minieval_skipped.json")
     config["outputs"]["markdown_report"] = str(tmp_path / "real_llm_minieval_skipped.md")
@@ -283,3 +362,92 @@ def test_runner_reports_completed_openai_compatible_smoke_with_injected_client(t
     assert "placeholder-test-key" not in markdown
     assert "OpenAI-compatible real-LLM smoke completed" in markdown
     assert "not paper-ready benchmark evidence" in markdown
+
+
+def test_runner_reports_completed_env_indirected_smoke_with_injected_client(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("ARK_API_KEY", "placeholder-ark-key")
+    monkeypatch.setenv("ARK_BASE_URL", "https://ark-base.example.invalid/api/v3")
+    monkeypatch.setenv("DOUBAO_ENDPOINT_ID", "placeholder-doubao-endpoint")
+    fake_client = FakeOpenAICompatibleClient()
+
+    config = json.loads(DOUBAO_ARK_SMOKE_CONFIG.read_text(encoding="utf-8"))
+    config["outputs"]["json_report"] = str(tmp_path / "doubao_ark_completed.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "doubao_ark_completed.md")
+    config_path = tmp_path / "doubao_ark_smoke.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path, max_episodes=1, openai_compatible_client=fake_client)
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+    serialized_report = json_path.read_text(encoding="utf-8")
+
+    assert len(fake_client.calls) == 1
+    assert fake_client.calls[0]["url"] == "https://ark-base.example.invalid/api/v3/chat/completions"
+    assert fake_client.calls[0]["json"]["model"] == "placeholder-doubao-endpoint"
+    assert report["execution_status"] == "completed"
+    assert report["execution_mode"] == "openai_compatible_real_llm_smoke"
+    assert report["openai_compatible_real_llm_smoke"] is True
+    assert report["real_llm_call_attempted"] is True
+    assert report["real_llm_calls"] is True
+    assert report["network_access"] is True
+    assert report["no_real_llm_calls"] is False
+    assert report["no_network_access"] is False
+    assert report["no_real_tool_execution"] is True
+    assert report["no_real_backend_execution"] is True
+    assert report["real_benchmark_evidence"] is False
+    assert report["config"]["base_url_env"] == "ARK_BASE_URL"
+    assert report["config"]["model_env"] == "DOUBAO_ENDPOINT_ID"
+    assert "placeholder-ark-key" not in serialized_report
+    assert "placeholder-doubao-endpoint" not in serialized_report
+    assert "ark-base.example.invalid" not in serialized_report
+    assert "placeholder-ark-key" not in markdown
+    assert "placeholder-doubao-endpoint" not in markdown
+    assert "ark-base.example.invalid" not in markdown
+    assert "not paper-ready benchmark evidence" in markdown
+
+
+def test_runner_reports_failed_env_indirected_smoke_without_endpoint_leakage(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("ARK_API_KEY", "placeholder-ark-key")
+    monkeypatch.setenv("ARK_BASE_URL", "https://ark-base.example.invalid/api/v3")
+    monkeypatch.setenv("DOUBAO_ENDPOINT_ID", "placeholder-doubao-endpoint")
+
+    config = json.loads(DOUBAO_ARK_SMOKE_CONFIG.read_text(encoding="utf-8"))
+    config["outputs"]["json_report"] = str(tmp_path / "doubao_ark_failed.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "doubao_ark_failed.md")
+    config_path = tmp_path / "doubao_ark_smoke.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path, max_episodes=1, openai_compatible_client=FailingOpenAICompatibleClient())
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+    serialized_report = json_path.read_text(encoding="utf-8")
+
+    assert report["execution_status"] == "failed"
+    assert report["execution_mode"] == "openai_compatible_real_llm_smoke_failed"
+    assert report["real_llm_call_attempted"] is True
+    assert report["real_llm_calls"] is False
+    assert report["network_access"] is True
+    assert report["no_real_llm_calls"] is False
+    assert report["no_network_access"] is False
+    assert report["no_real_tool_execution"] is True
+    assert report["no_real_backend_execution"] is True
+    assert report["real_benchmark_evidence"] is False
+    assert report["provider_request_count"] == 1
+    assert report["failure_detail"] == "RuntimeError"
+    assert report["episodes"] == []
+    assert report["summary"]["overall"]["episode_count"] == 0
+    assert report["summary"]["overall"]["failed_episode_count"] == 1
+    assert report["summary"]["overall"]["skipped_episode_count"] == 0
+    assert "placeholder-ark-key" not in serialized_report
+    assert "placeholder-doubao-endpoint" not in serialized_report
+    assert "ark-base.example.invalid" not in serialized_report
+    assert "placeholder-doubao-endpoint" not in markdown
+    assert "failed bounded OpenAI-compatible real-LLM smoke attempt" in markdown
