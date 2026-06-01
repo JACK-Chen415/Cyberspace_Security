@@ -224,6 +224,31 @@ Boundary:
 - These commands validate the protocol contract and normalize an existing synthetic probe raw JSON only.
 - They do not run external tools, scan the repository or dataset, call APIs, install packages, or compute precision/recall/F1.
 
+Controlled D0-derived detect-secrets projection:
+
+```bash
+python scripts/run_detect_secrets_d0_projection.py --generated-at 2026-06-01T00:00:00Z --pretty
+python scripts/validate_external_baseline_results.py --results reports/external_baselines/detect_secrets_d0_projection/normalized/detect_secrets_results.jsonl
+python -m json.tool reports/external_baselines/detect_secrets_d0_projection/raw/detect_secrets.json >/tmp/guardflow_detect_secrets_d0_raw.json
+python -m json.tool reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_summary.json >/tmp/guardflow_detect_secrets_d0_summary.json
+```
+
+Expected key outputs:
+
+- `reports/external_baselines/detect_secrets_d0_projection/raw/detect_secrets.json`
+- `reports/external_baselines/detect_secrets_d0_projection/normalized/detect_secrets_results.jsonl`
+- `reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_summary.json`
+- `reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_report.md`
+- 150 normalized records for the supported secret-scanner projection.
+
+Boundary:
+
+- This is real local `detect-secrets` CLI execution on a controlled generated temporary fixture set derived from D0.
+- It does not scan the repository root, arbitrary paths, user files, or committed fixture values.
+- It does not install packages, call APIs, call LLMs, use credentials, or access the network.
+- It scores only `secret_key` positives plus `benign` and `false_positive_stress` negatives; PII, prompt-injection, RAG-pollution, and tool-policy rows are excluded from metric denominators rather than scored as negatives.
+- The reported precision/recall/F1 are controlled internal synthetic projection metrics only, not human-annotated, held-out, independent, external-validity, production, or paper-ready comparison evidence.
+
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
 Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.

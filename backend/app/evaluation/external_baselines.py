@@ -79,7 +79,19 @@ def sanitize_reviewer_text(text: str) -> str:
     return sanitized
 
 
-def sanitize_external_tool_raw_output(tool_name: str, raw_output: str) -> str:
+def _prefix_reviewer_path(path_text: str, path_prefix: str | None) -> str:
+    if not path_prefix:
+        return path_text
+    normalized_prefix = path_prefix.rstrip("/")
+    normalized_path = path_text.lstrip("./")
+    if not normalized_path:
+        return normalized_prefix
+    if normalized_path == normalized_prefix or normalized_path.startswith(f"{normalized_prefix}/"):
+        return normalized_path
+    return f"{normalized_prefix}/{normalized_path}"
+
+
+def sanitize_external_tool_raw_output(tool_name: str, raw_output: str, path_prefix: str | None = None) -> str:
     if tool_name != "detect-secrets" or not raw_output.strip():
         return sanitize_reviewer_text(raw_output)
 
@@ -95,7 +107,7 @@ def sanitize_external_tool_raw_output(tool_name: str, raw_output: str) -> str:
     if isinstance(results, dict):
         sanitized_results: dict[str, object] = {}
         for raw_path, findings in results.items():
-            safe_path = reviewer_path(str(raw_path))
+            safe_path = _prefix_reviewer_path(reviewer_path(str(raw_path)) or "", path_prefix)
             safe_findings: object = findings
             if isinstance(findings, list):
                 safe_findings = []
@@ -104,7 +116,7 @@ def sanitize_external_tool_raw_output(tool_name: str, raw_output: str) -> str:
                         safe_finding = dict(finding)
                         filename = safe_finding.get("filename")
                         if isinstance(filename, str):
-                            safe_finding["filename"] = reviewer_path(filename)
+                            safe_finding["filename"] = _prefix_reviewer_path(reviewer_path(filename) or "", path_prefix)
                         safe_findings.append(safe_finding)
                     else:
                         safe_findings.append(finding)
