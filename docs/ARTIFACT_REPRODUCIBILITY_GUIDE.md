@@ -320,6 +320,26 @@ Boundary:
 - Missing gitleaks/trufflehog/semgrep/ggshield tools remain skipped/readiness-only, never zero-score baselines.
 - Real LLM/API baselines require explicit user authorization and credentials; public held-out evidence requires dataset, license, and label mapping first.
 
+Public benchmark selection readiness scaffold:
+
+```bash
+python scripts/run_public_benchmark_readiness.py
+```
+
+Expected key outputs:
+
+- `reports/public_benchmark_readiness/public_benchmark_readiness_report.json`
+- `reports/public_benchmark_readiness/public_benchmark_readiness_report.md`
+- `selection_scaffold_only`, `requires_license_review`, and `requires_user_authorization` candidate states
+- null-score treatment for unrun or unverified candidates
+
+Boundary:
+
+- This registry is a selection-only scaffold for future public or held-out benchmark work.
+- It does not download datasets, execute benchmark cases, call APIs, call LLMs, or report scores.
+- Missing or unverified datasets remain null-score rather than zero-score.
+- License review and explicit user authorization are required before any future benchmark execution.
+
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
 Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.

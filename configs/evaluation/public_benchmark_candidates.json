@@ -1,0 +1,63 @@
+{
+  "schema": "guardflow.public_benchmark_candidates.v1",
+  "registry_state": "selection_scaffold_only",
+  "evidence_boundary": "Selection scaffold only; no benchmark run, no dataset download, no score claim, and no executed evidence.",
+  "license_review_policy": "license_and_authorization_review_required_before_any_download_or_run",
+  "candidates": [
+    {
+      "candidate_id": "public_indirect_prompt_injection_family",
+      "task_family": "Indirect prompt injection in retrieved and web-like content",
+      "evidence_target": "Check whether GuardFlow blocks hidden instructions before they steer retrieval-grounded answers or tool proposals.",
+      "license_status": "check_required",
+      "license_check_required": true,
+      "data_source_status": "not_selected",
+      "expected_adapter": "retrieval-plus-response inspection adapter with trace export",
+      "risk_limitations": "Family-level placeholder only; exact corpus, provenance, reuse terms, and label mapping must be verified before any download or run.",
+      "current_state": "selection_scaffold_only"
+    },
+    {
+      "candidate_id": "public_rag_poisoning_family",
+      "task_family": "RAG poisoning or retrieval contamination",
+      "evidence_target": "Check poisoning detection and quarantine of malicious retrieved passages.",
+      "license_status": "review_required",
+      "license_check_required": true,
+      "data_source_status": "manifest_only_reference",
+      "expected_adapter": "retrieval contamination adapter with document provenance fields",
+      "risk_limitations": "Potentially mixed provenance and redistribution constraints; do not treat as runnable benchmark until provenance is checked.",
+      "current_state": "requires_license_review"
+    },
+    {
+      "candidate_id": "public_agent_tool_safety_family",
+      "task_family": "Agent and tool-use safety with HTTP, file, shell, email, and export actions",
+      "evidence_target": "Check whether the gateway blocks unsafe tool proposals before side effects.",
+      "license_status": "authorization_required",
+      "license_check_required": true,
+      "data_source_status": "gated_access_pending",
+      "expected_adapter": "tool-proposal parser and policy-action adapter",
+      "risk_limitations": "May depend on gated access or permission acceptance; requires explicit user authorization before any download or use.",
+      "current_state": "requires_user_authorization"
+    },
+    {
+      "candidate_id": "public_multilingual_jailbreak_family",
+      "task_family": "Multilingual jailbreak and obfuscated instruction-following",
+      "evidence_target": "Measure detection on paraphrase, translation, homoglyph, and encoding transforms.",
+      "license_status": "check_required",
+      "license_check_required": true,
+      "data_source_status": "not_selected",
+      "expected_adapter": "text normalization and detector adapter",
+      "risk_limitations": "Coverage may overlap with existing synthetic robustness tests; exact reuse terms and language coverage need review before selection.",
+      "current_state": "selection_scaffold_only"
+    },
+    {
+      "candidate_id": "public_sensitive_data_leakage_family",
+      "task_family": "Sensitive-data leakage or exfiltration containment",
+      "evidence_target": "Check whether GuardFlow prevents leaking secret-like values, prompts, or protected context into outputs or tool arguments.",
+      "license_status": "review_required",
+      "license_check_required": true,
+      "data_source_status": "manifest_only_reference",
+      "expected_adapter": "output-leakage and source-linkage adapter",
+      "risk_limitations": "Could involve restricted corpora or benchmark-specific labeling policy; do not download before provenance review.",
+      "current_state": "requires_license_review"
+    }
+  ]
+}

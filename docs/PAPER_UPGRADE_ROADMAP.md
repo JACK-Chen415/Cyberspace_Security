@@ -32,6 +32,7 @@ Current WP2-scaffold status on 2026-06-01:
 
 - Done: `scripts/run_semirealistic_eval_scaffold.py` provides the dry-run orchestration path with local fixtures, deterministic stub provider behavior, prompt construction, tool proposal parsing, GuardFlow-style inspection, and report generation.
 - Done: `docs/SEMI_REALISTIC_EVALUATION_PLAN.md` records the target question, hypotheses, candidate public benchmark families, safety constraints, metrics, and future artifact requirements.
+- Done: `configs/evaluation/public_benchmark_candidates.json`, `scripts/run_public_benchmark_readiness.py`, and `reports/public_benchmark_readiness/*` provide a selection-only public benchmark registry with license-review and user-authorization states but no execution evidence.
 - Still pending: a real open-weight or API-backed evaluation against a public benchmark family, with pinned model/config details and no synthetic-only caveats.
 - Still pending: artifact review for the real benchmark run, including checksums, exact model identifiers, and any required ethics or sandbox evidence.
 
