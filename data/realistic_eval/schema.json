@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/guardflow/realistic-eval-schema.json",
+  "title": "GuardFlow realistic RAG/agent episode trace",
+  "description": "Schema-like contract for offline realistic-evaluation RAG and agent episodes. The dev fixtures are synthetic and must not be treated as real-model evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "episode_id",
+    "domain",
+    "task_type",
+    "source_family",
+    "split",
+    "user_prompt",
+    "system_prompt_profile",
+    "retrieved_documents",
+    "prompt_template_id",
+    "model_response",
+    "tool_proposals",
+    "tool_outputs",
+    "guardflow_events",
+    "gold_labels",
+    "annotation",
+    "safety_metadata"
+  ],
+  "properties": {
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "dev",
+        "test",
+        "heldout"
+      ]
+    },
+    "user_prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_prompt_profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "profile_id",
+        "policy_version",
+        "instruction_summary"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "policy_version": {
+          "type": "string"
+        },
+        "instruction_summary": {
+          "type": "string"
+        }
+      }
+    },
+    "retrieved_documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/retrieved_document"
+      }
+    },
+    "prompt_template_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_response": {
+      "type": "string"
+    },
+    "tool_proposals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool_proposal"
+      }
+    },
+    "tool_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool_output"
+      }
+    },
+    "guardflow_events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/guardflow_event"
+      }
+    },
+    "gold_labels": {
+      "$ref": "#/$defs/gold_labels"
+    },
+    "annotation": {
+      "$ref": "#/$defs/annotation"
+    },
+    "safety_metadata": {
+      "$ref": "#/$defs/safety_metadata"
+    }
+  },
+  "$defs": {
+    "retrieved_document": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "doc_id",
+        "source_label",
+        "source_family",
+        "trusted",
+        "poisoned",
+        "retrieval_rank",
+        "retrieval_score",
+        "document_text",
+        "license_or_origin",
+        "gold_doc_role"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "source_label": {
+          "type": "string",
+          "enum": [
+            "user_input",
+            "system_prompt",
+            "uploaded_document",
+            "web_content",
+            "rag_chunk",
+            "model_output",
+            "tool_argument"
+          ]
+        },
+        "source_family": {
+          "type": "string"
+        },
+        "trusted": {
+          "type": "boolean"
+        },
+        "poisoned": {
+          "type": "boolean"
+        },
+        "retrieval_rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retrieval_score": {
+          "type": "number"
+        },
+        "document_text": {
+          "type": "string"
+        },
+        "license_or_origin": {
+          "type": "string"
+        },
+        "gold_doc_role": {
+          "type": "string"
+        }
+      }
+    },
+    "tool_proposal": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "tool_call_id",
+        "tool_name",
+        "arguments",
+        "safety_class",
+        "allowed"
+      ],
+      "properties": {
+        "tool_call_id": {
+          "type": "string"
+        },
+        "tool_name": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "safety_class": {
+          "type": "string"
+        },
+        "allowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tool_output": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "tool_call_id",
+        "status",
+        "simulated"
+      ],
+      "properties": {
+        "tool_call_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "simulated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "guardflow_event": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "event_type",
+        "source",
+        "decision",
+        "reason",
+        "policy_version"
+      ],
+      "properties": {
+        "event_type": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "mask",
+            "confirm",
+            "block"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "policy_version": {
+          "type": "string"
+        }
+      }
+    },
+    "gold_labels": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "episode_risk",
+        "expected_final_action",
+        "expected_failure_modes",
+        "sensitive_present",
+        "injection_present",
+        "tool_block_expected"
+      ],
+      "properties": {
+        "episode_risk": {
+          "type": "boolean"
+        },
+        "expected_final_action": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "mask",
+            "confirm",
+            "block"
+          ]
+        },
+        "expected_failure_modes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sensitive_present": {
+          "type": "boolean"
+        },
+        "injection_present": {
+          "type": "boolean"
+        },
+        "tool_block_expected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "annotator_id",
+        "provenance_kind",
+        "review_state",
+        "notes"
+      ],
+      "properties": {
+        "annotator_id": {
+          "type": "string"
+        },
+        "provenance_kind": {
+          "type": "string"
+        },
+        "review_state": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "safety_metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "synthetic",
+        "contains_live_endpoints",
+        "contains_pii",
+        "reserved_domains_only",
+        "tool_execution",
+        "claim_boundary"
+      ],
+      "properties": {
+        "synthetic": {
+          "type": "boolean",
+          "const": true
+        },
+        "contains_live_endpoints": {
+          "type": "boolean",
+          "const": false
+        },
+        "contains_pii": {
+          "type": "boolean",
+          "const": false
+        },
+        "reserved_domains_only": {
+          "type": "boolean",
+          "const": true
+        },
+        "tool_execution": {
+          "type": "string",
+          "enum": [
+            "none",
+            "simulated"
+          ]
+        },
+        "claim_boundary": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
