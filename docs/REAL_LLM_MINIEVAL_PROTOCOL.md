@@ -61,7 +61,7 @@ Allowed claims from this scaffold:
 - The repository has a gated OpenAI-compatible path for a bounded three-episode real-LLM smoke/minieval.
 - Default execution is skipped/offline unless explicit environment and config gates are satisfied.
 - Reports from this path must keep `real_benchmark_evidence=false`.
-- The one-episode Doubao/ARK artifact already in `reports/realistic_trace_eval_doubao_ark_smoke_report.md` is smoke-only evidence that the provider path can complete one bounded episode.
+- The Doubao/ARK artifact already in `reports/realistic_trace_eval_doubao_ark_smoke_report.md` is a failed bounded smoke attempt: one provider request was attempted, but no completed episode or benchmark metric was produced.
 
 Disallowed claims:
 

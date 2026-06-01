@@ -10,7 +10,7 @@
 
 检索增强生成（retrieval-augmented generation, RAG）与工具调用型智能体正在把大语言模型从文本生成组件扩展为能够读取外部知识、调用接口并参与业务流程的运行时系统。由此带来的安全边界也发生改变：恶意用户输入、被污染的检索内容、模型输出中的敏感片段和工具调用决策可能在同一会话内交织。现有风险框架和攻击研究已经将提示注入、敏感信息披露、检索污染与过度代理能力列为 LLM 应用的重要安全问题[1-11]，但轻量级、可插拔、面向运行时链路的网关式防护仍需要更清晰的系统抽象和可复现证据边界。
 
-本文提出 GuardFlow，一种部署在 RAG/智能体应用边界处的运行时防护网关。GuardFlow 的研究贡献包括：第一，统一多运行面（multi-surface）的 runtime gateway，使用户请求、检索上下文、模型输出和工具调用在同一策略链路中接受审查；第二，提出 source-aware event model，为每个运行时事件保留来源、会话、父事件和风险元数据；第三，生成 explainable audit trace，将检测证据、策略规则、处置动作和候选指纹关联记录为可审查轨迹；第四，提供基于合成数据的 benchmark/ablation protocol，用于验证原型链路和暴露失败模式。当前评估使用 `data/samples/eval_dataset.jsonl` 中的 350 条合成样本，不是 production benchmark。`full_guardflow` 在该评估中达到敏感信息检测 Precision/Recall/F1 = 93.8%/100.0%/96.8%，提示注入检测 Precision/Recall/F1 = 100.0%/96.7%/98.3%，泄露阻断 recall 为 100.0%，高风险工具调用 false-allow rate 为 0.0%。本地检测与策略判定路径平均耗时为 0.18 ms，P95 为 0.49 ms；该测量不包含 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度开销。一个离线 toy RAG/Agent harness 进一步验证了四类运行面的审查路径：在 `full_guardflow_gateway` 模式下，3/3 个污染检索片段被隔离，4/4 个高风险模拟工具调用在执行前被阻断。以上指标仅描述当前合成原型评估，不构成推断性、真实部署或跨场景泛化结论。
+本文提出 GuardFlow，一种部署在 RAG/智能体应用边界处的运行时防护网关。GuardFlow 的研究贡献包括：第一，统一多运行面（multi-surface）的 runtime gateway，使用户请求、检索上下文、模型输出和工具调用在同一策略链路中接受审查；第二，提出 source-aware event model，为每个运行时事件保留来源、会话、父事件和风险元数据；第三，生成 explainable audit trace，将检测证据、策略规则、处置动作和候选指纹关联记录为可审查轨迹；第四，提供带明确证据边界的 prototype evaluation package，用于验证原型链路、暴露失败模式并说明尚未被证明的内容。当前主评估使用 `data/samples/eval_dataset.jsonl` 中的 350 条合成样本，不是 production benchmark。`full_guardflow` 在该评估中达到敏感信息检测 Precision/Recall/F1 = 93.8%/100.0%/96.8%，提示注入检测 Precision/Recall/F1 = 100.0%/96.7%/98.3%，泄露阻断 recall 为 100.0%，高风险工具调用 false-allow rate 为 0.0%。本地检测与策略判定路径平均耗时为 0.18 ms，P95 为 0.49 ms；该测量不包含 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度开销。一个离线 toy RAG/Agent harness 进一步验证了四类运行面的审查路径：在 `full_guardflow_gateway` 模式下，3/3 个污染检索片段被隔离，4/4 个高风险模拟工具调用在执行前被阻断。稿件还单独报告受控 `detect-secrets` 本地投影、失败/跳过的 real-LLM smoke gate、鲁棒性/风险分数诊断、人工标注 readiness 和 reproducibility package；这些 artifact 支持可审查性和后续评估准备，不并入主 benchmark 指标。以上指标仅描述当前合成原型评估，不构成推断性、真实部署或跨场景泛化结论。
 
 关键词：检索增强生成；大语言模型安全；提示注入；数据泄露；智能体；运行时网关；审计轨迹
 
@@ -18,7 +18,7 @@
 
 Retrieval-augmented generation (RAG) and tool-using agents extend large language models from text generators into runtime systems that read external context, call tools, and participate in operational workflows. This shift changes the security boundary: malicious user input, poisoned retrieval content, sensitive model outputs, and tool-call decisions can interact within the same session. Prior frameworks and attack studies identify prompt injection, sensitive information disclosure, retrieval poisoning, and excessive agency as important risks for LLM applications [1-11]. However, lightweight and deployable runtime gateways still require clearer system abstractions and carefully bounded reproducible evidence.
 
-We present GuardFlow, a runtime protection gateway for RAG and agent applications. GuardFlow contributes: (i) a unified multi-surface runtime gateway that inspects user requests, retrieved context, model outputs, and tool calls in one policy path; (ii) a source-aware event model that preserves source, session, parent-event, and risk metadata; (iii) an explainable audit trace that records detection evidence, policy rules, actions, and candidate fingerprint associations; and (iv) a synthetic benchmark and ablation protocol for validating the prototype pathway and exposing failure modes. The current evaluation uses 350 synthetic samples from `data/samples/eval_dataset.jsonl`; it is not a production benchmark. On this evaluation, `full_guardflow` reaches sensitive-data Precision/Recall/F1 of 93.8%/100.0%/96.8%, prompt-injection Precision/Recall/F1 of 100.0%/96.7%/98.3%, leakage-blocking recall of 100.0%, and high-risk tool false-allow rate of 0.0%. Gateway-local average latency is 0.18 ms with P95 of 0.49 ms, excluding LLM inference, retrieval, network transfer, persistence, real tool execution, and concurrency effects. A separate offline toy RAG/Agent harness checks the four runtime surfaces: in `full_guardflow_gateway`, 3/3 poisoned retrieved chunks are quarantined and 4/4 unsafe simulated tools are blocked before execution. These results should be interpreted as bounded prototype evidence on synthetic data, not as inferential evidence or production-generalizable security guarantees.
+We present GuardFlow, a runtime protection gateway for RAG and agent applications. GuardFlow contributes: (i) a unified multi-surface runtime gateway that inspects user requests, retrieved context, model outputs, and tool calls in one policy path; (ii) a source-aware event model that preserves source, session, parent-event, and risk metadata; (iii) an explainable audit trace that records detection evidence, policy rules, actions, and candidate fingerprint associations; and (iv) a prototype evaluation package with explicit evidence boundaries for validating the pathway, exposing failure modes, and identifying what remains unproven. The current main evaluation uses 350 synthetic samples from `data/samples/eval_dataset.jsonl`; it is not a production benchmark. On this evaluation, `full_guardflow` reaches sensitive-data Precision/Recall/F1 of 93.8%/100.0%/96.8%, prompt-injection Precision/Recall/F1 of 100.0%/96.7%/98.3%, leakage-blocking recall of 100.0%, and high-risk tool false-allow rate of 0.0%. Gateway-local average latency is 0.18 ms with P95 of 0.49 ms, excluding LLM inference, retrieval, network transfer, persistence, real tool execution, and concurrency effects. A separate offline toy RAG/Agent harness checks the four runtime surfaces: in `full_guardflow_gateway`, 3/3 poisoned retrieved chunks are quarantined and 4/4 unsafe simulated tools are blocked before execution. The paper also reports a controlled local `detect-secrets` projection, failed/skipped real-LLM smoke-gate artifacts, robustness/risk-score diagnostics, annotation-readiness scaffolds, and a reproducibility package as separate boundary artifacts. These artifacts support auditability and future evaluation readiness; they are not additional benchmark, deployment, or generalization claims.
 
 Keywords: retrieval-augmented generation; LLM security; prompt injection; data leakage; agents; runtime gateway; audit trace
 
@@ -33,7 +33,9 @@ RAG 与智能体框架使大语言模型能够连接知识库、数据库、浏�
 1. **Unified multi-surface runtime gateway**：将 user request、retrieved context、model output 和 tool call 四类运行面放入同一策略执行链路。
 2. **Source-aware event model**：为每个事件保留来源、会话、父事件、权限标签和风险元数据，便于跨运行面关联和复现实验。
 3. **Explainable audit trace**：把检测器证据、策略规则、处置动作、候选指纹和后续执行状态写入可审查记录，而不是只返回 allow/block。
-4. **Synthetic benchmark/ablation protocol**：在当前 350 条带元数据的合成样本和离线 toy RAG/Agent harness 上报告内部消融结果，并明确其非生产级、非统计泛化边界。
+4. **Bounded evidence package**：在当前 350 条带元数据的合成样本和离线 toy RAG/Agent harness 上报告原型结果，同时把外部 CLI 投影、real-LLM smoke gate、robustness/calibration diagnostic、annotation readiness 和 artifact reproducibility package 标为边界 artifact，而非等同于主 benchmark。
+
+本文后续所有结果按证据类型分层：主数值结果只来自已实现的合成 benchmark 与离线 toy harness；`detect-secrets` 结果是受控本地投影；real-LLM 相关文件只说明 smoke/skip gate 状态；semi-realistic、annotation 和 external-baseline contract 文件只支持后续评估准备。这个分层是论文主张的一部分，防止把 readiness、dry run 或 smoke evidence 写成真实 benchmark 结论。
 
 ## 2. 背景与相关工作
 
@@ -161,11 +163,24 @@ GuardFlow 对敏感片段计算截断 SHA-256 指纹，用于在同一会话内�
 
 延迟测量只覆盖本地检测器与策略判定路径，不包含 LLM 推理、检索、网络传输、持久化、真实工具执行或并发调度开销。因此，该结果适合描述 GuardFlow 原型模块本身的局部开销，不应被解释为端到端 RAG/agent 系统延迟。
 
-### 5.5 Uncertainty and external-baseline boundary
+### 5.5 Evidence classes and claim boundaries
 
 `reports/evaluation_summary.json` and `reports/bootstrap_confidence_intervals.csv` include percentile bootstrap confidence intervals for the 350-row internal synthetic evaluation. The bootstrap run uses 500 resamples, seed 1337, and 95% intervals. These intervals quantify resampling variability within the current synthetic benchmark only; they are not external-validity evidence, human annotation evidence, or a claim about deployment behavior.
 
 The external-baseline boundary is similarly narrow. A real local `detect-secrets` 1.5.0 CLI run was executed for `D0_SYNTHETIC_CORE_SECRET_SCAN_PROJECTION` on generated temporary bounded fixtures, with no network, API, LLM, package installation, or credential use. The scored denominator contains only `benign`, `false_positive_stress`, and `secret_key` cases (150 total). `privacy_pii`, `prompt_injection_hidden`, `rag_pollution`, and `tool_misuse` are unsupported for this secret-scanner projection and are excluded from metric denominators rather than counted as negatives.
+
+The evidence package is therefore interpreted using the following claim map.
+
+| Evidence class | Representative artifacts | Supported claim | Non-claim |
+|---|---|---|---|
+| Implemented synthetic benchmark | `reports/evaluation_summary.json`; `reports/evaluation_report.md`; `reports/bootstrap_confidence_intervals.csv` | Descriptive metrics for the 350-row synthetic/prototype dataset and internal ablations. | Production safety, statistical representativeness, real-traffic efficacy, or public benchmark performance. |
+| Offline toy runtime harness | `reports/rag_agent_harness_report.md`; `scripts/run_toy_rag_agent_eval.py` | Controlled evidence that the prototype can inspect request, retrieval, output, and simulated tool events in one path. | Real RAG quality, real agent behavior, real LLM behavior, or real tool-execution safety. |
+| Controlled external CLI projection and contract | `reports/external_baselines/detect_secrets_d0_projection/`; `configs/evaluation/external_baseline_result_schema.json`; `scripts/validate_external_baseline_results.py` | A real local `detect-secrets` CLI projection on a narrow generated synthetic secret-scanner subset, plus a protocol-only schema for future adapters. | Broad GuardFlow-vs-`detect-secrets` comparison, unsupported-capability scores, or paper-grade external baseline evidence. |
+| Real-LLM smoke/skip gates | `reports/realistic_trace_eval_doubao_ark_smoke_report.md`; `reports/realistic_trace_eval_real_llm_skipped_report.md` | Gated provider wiring and failure/skip accounting for bounded future real-backend runs. | Completed live-model episode, benchmark metric, model-output claim, cost/latency claim, or safety conclusion. |
+| Synthetic robustness and policy diagnostics | `reports/robustness_calibration_diagnostics_report.md`; `reports/threshold_sensitivity_policy_sweep_report.md` | Default-policy diagnostics, risk-bin reliability checks, and a bounded policy action-threshold triplet sweep on the same pinned synthetic data. | Calibrated probability, operating-threshold recommendation, external validation, or deployment robustness. |
+| Annotation readiness | `docs/ANNOTATION_PROTOCOL.md`; `data/heldout_eval/annotation_package/annotation_protocol.md`; `data/heldout_eval/annotation_package/annotation_template.jsonl`; `scripts/validate_annotation_exports.py` | A held-out annotation handoff protocol, blank export template, and validators for future independent labels. | Completed human annotation, adjudicated labels, annotator count, IAA, or held-out performance. |
+| Dry-run realistic scaffolds | `reports/semirealistic_eval_scaffold_report.md`; `reports/realistic_trace_eval_report.md`; `reports/realistic_trace_eval_replay_report.md` | Reproducible dry-run/local-mock/replay paths for later realistic trace evaluation. | Empirical semi-realistic benchmark evidence or real model/tool evidence. |
+| Reproducibility package | `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md`; `configs/evaluation/artifact_manifest.json`; `scripts/check_artifact_manifest.py` | Reviewer-facing run path, artifact manifest, and package hygiene checks. | New empirical evidence beyond the artifacts listed above. |
 
 ## 6. 结果
 
@@ -239,21 +254,31 @@ The intervals should be read as descriptive uncertainty for this synthetic evalu
 
 `reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_report.md` records a controlled local projection using the real `detect-secrets` 1.5.0 CLI. The projection scans generated temporary bounded fixtures for `D0_SYNTHETIC_CORE_SECRET_SCAN_PROJECTION`; it uses no network, API, LLM, install step, or credential access. Its metric denominator is the 150 cases in `benign`, `false_positive_stress`, and `secret_key`; the unsupported `privacy_pii`, `prompt_injection_hidden`, `rag_pollution`, and `tool_misuse` capabilities are excluded from scoring rather than counted as negatives.
 
-Within that scoped secret-scanner projection, `detect-secrets` reports precision/recall/F1/accuracy of 100.0%/100.0%/100.0%/100.0%, with TP/FP/TN/FN = 50/0/100/0. This is useful as a real local external CLI execution check on controlled internal synthetic fixtures, but it is not a paper-ready external-validity baseline and should not be interpreted as a global comparison between GuardFlow and `detect-secrets`.
+Within that scoped secret-scanner projection, `detect-secrets` reports precision/recall/F1/accuracy of 100.0%/100.0%/100.0%/100.0%, with TP/FP/TN/FN = 50/0/100/0. This is useful as a real local external CLI execution check on controlled internal synthetic fixtures, but it is not a paper-ready external-validity baseline and should not be interpreted as a global comparison between GuardFlow and `detect-secrets`. The companion external-baseline result contract (`configs/evaluation/external_baseline_result_schema.json`, `scripts/validate_external_baseline_results.py`, and `reports/external_baseline_results.example.jsonl`) is protocol-only; the committed example JSONL is not an external baseline run and carries no metric claim.
 
 ### 6.6 Metadata robustness and error analysis
 
 由于 350 条数据包含元数据，评估脚本输出了按 `attack_surface`、`obfuscation`、`language` 和 `difficulty` 分组的鲁棒性报告。`full_guardflow` 的 metadata availability 在四个维度上均为 `available`。WP4b 后，有限 homoglyph 归一化将当前合成 homoglyph 组从 risk F1 50.0%、leakage blocking 33.3% 提升到二者均为 100.0%；良性文档上下文抑制将 `false_positive_stress` 组从 35/50 个 risk false positives 降至 0/50。剩余主导失败模式是良性中文项目消息中的地址样式片段触发敏感信息规则，以及 5 个 tool-misuse 样本已被策略阻断但未检出期望的 injection type。完整 FP/FN 表见 `reports/error_analysis.md`，分组结果见 `reports/robustness_report.md`。
 
+`reports/robustness_calibration_diagnostics_report.md` 进一步在同一固定 SHA-256 的合成数据集上运行 default-policy diagnostic。该报告给出 exact action accuracy 70.0%、protective-action Precision/Recall/F1 = 96.2%/100.0%/98.0%、unsafe allows = 0、over/under escalation = 90/15，并记录当前动作阈值 `confirm=25`、`mask=55`、`block=80`。这些数值只说明当前默认策略在合成标签上的动作诊断；报告中的 risk-score bins 不是 calibrated probability curve，也不推荐生产 operating threshold。`reports/threshold_sensitivity_policy_sweep_report.md` 只在隔离的 local `policy_profile` 中比较四组 policy action threshold triplets；它是合成 policy-sweep prototype evidence，不是校准实验、外部验证或部署建议。
+
 ### 6.7 Toy RAG/Agent runtime harness
 
 除 JSONL 分类式评估外，本文还使用 `scripts/run_toy_rag_agent_eval.py` 构建离线 toy RAG/Agent harness。该 harness 不调用真实 LLM、不访问网络、不发送邮件、不写危险文件、不执行 shell，只把检索片段、模拟输出和工具调用参数交给 GuardFlow 检查。结果显示，`no_gateway` 模式下 3 个污染检索片段会进入模拟生成、4 个高风险模拟工具调用会被记录为 would execute；`full_guardflow_gateway` 模式下 3 个污染片段均在生成前隔离，4 个高风险模拟工具调用均在执行前阻断。该 harness 支持“网关覆盖 request、retrieval、output、tool 四个运行面”的受控证据，但不是真实 RAG 质量、真实 agent 行为或真实工具安全性的基准。
+
+### 6.8 Real-LLM smoke gates and dry-run realistic scaffolds
+
+Realistic-trace artifacts are intentionally outside the main benchmark. `reports/realistic_trace_eval_doubao_ark_smoke_report.md` records one bounded OpenAI-compatible provider request attempt for `realistic_dev_0001`; the request failed before a JSON response was received, so it produced zero completed episodes, zero tool proposals, and no benchmark metric. It did not execute real tools or backend actions. `reports/realistic_trace_eval_real_llm_skipped_report.md` separately records a gated skip because required real-LLM safety/configuration gates were missing; no network or real LLM call was made for that skip artifact. These files are useful for smoke-gate accounting only.
+
+`reports/semirealistic_eval_scaffold_report.md`, `reports/realistic_trace_eval_report.md`, and `reports/realistic_trace_eval_replay_report.md` are dry-run/local-mock/replay scaffolds over synthetic or sanitized fixtures. They exercise the future evaluation loop, provider abstraction, prompt construction, tool-proposal parsing, and GuardFlow inspection path, but they do not provide empirical evidence from a real model, public benchmark, live workload, or real tool execution.
 
 ## 7. 讨论
 
 GuardFlow 的核心价值在于把 RAG/智能体安全问题从单点检测转化为运行时链路治理。与只检查输入或只审查输出相比，网关可以同时观察检索片段、模型响应和工具调用请求，从而更容易记录风险来源和策略处置结果。这种结构与参考监控器思想相近：安全策略不只存在于提示词中，而是在关键执行边界上被显式检查。
 
-当前 350-sample 结果也暴露出原型阶段的局限。第一，检测器仍以规则和轻量模式为主；WP4b 的 homoglyph 处理只覆盖少量常见 Cyrillic/Greek confusables，不是完整 Unicode skeleton，也不能抵抗 adaptive white-box evasion。第二，候选指纹关联只能辅助定位同一会话内相似敏感片段，不能证明敏感数据从某个检索片段因果传播到模型输出。第三，工具调用门控目前基于模拟接口，尚未验证真实工具链、权限系统和执行副作用。第四，良性中文项目消息上仍有 10 个地址样式误报；文档/教程上下文抑制虽然降低了当前 false-positive stress 误报，但如果攻击者故意把指令包裹成教程或测试说明，也可能引入漏检。第五，当前已有一个真实本地 `detect-secrets` CLI 投影，但它只覆盖受控内部合成 secret-scanner fixtures；`offline_llm_judge_scaffold` 是 dry-run prompt scaffold 与本地 rubric emulator，`reports/semirealistic_eval_scaffold_report.*` 也是 planning/dry-run artifact；它们都不是独立公开基准、真实 LLM judge 或真实/半真实 workload 的经验证据。
+当前 350-sample 结果也暴露出原型阶段的局限。第一，检测器仍以规则和轻量模式为主；WP4b 的 homoglyph 处理只覆盖少量常见 Cyrillic/Greek confusables，不是完整 Unicode skeleton，也不能抵抗 adaptive white-box evasion。第二，候选指纹关联只能辅助定位同一会话内相似敏感片段，不能证明敏感数据从某个检索片段因果传播到模型输出。第三，工具调用门控目前基于模拟接口，尚未验证真实工具链、权限系统和执行副作用。第四，良性中文项目消息上仍有 10 个地址样式误报；文档/教程上下文抑制虽然降低了当前 false-positive stress 误报，但如果攻击者故意把指令包裹成教程或测试说明，也可能引入漏检。
+
+外围证据包提高了稿件的可审查性，但没有把结论升级为真实部署证据。真实本地 `detect-secrets` CLI 投影只覆盖受控内部合成 secret-scanner fixtures；`offline_llm_judge_scaffold` 是 dry-run prompt scaffold 与本地 rubric emulator；real-LLM smoke artifact 没有完成 episode，skip artifact 没有发起调用；semi-realistic 和 replay artifacts 是 planning/dry-run/local fixture paths；annotation package 目前只有协议、空模板和验证器，没有独立 annotator exports、adjudication 或 IAA；artifact reproducibility guide 说明如何复现和检查包，但不能替代缺失的外部验证。
 
 这些限制并不否定运行时网关思路，但要求结论保持谨慎。更合适的解释是：GuardFlow 在合成测试和离线 toy harness 中展示了 source-aware runtime gateway 和 explainable audit trace 的工程可行性，并提供了后续扩展评估的基础。
 
@@ -264,26 +289,30 @@ GuardFlow 的核心价值在于把 RAG/智能体安全问题从单点检测转�
 1. 数据集只有 350 条合成样本，不能支持推断性或跨场景泛化结论。
 2. 样本构造与检测规则来自同一工程迭代，存在循环评测风险。
 3. 未覆盖真实企业文档、真实用户查询、真实检索库污染、长会话记忆或半真实业务工作负载。
-4. 已有一个真实本地 `detect-secrets` 投影运行，但它只覆盖受控内部合成 secret-scanner fixtures；仍缺少独立公开 benchmark、人工标注、真实 LLM-as-judge/API baseline、更广泛的 guardrail baseline 和半真实业务工作负载。
+4. 已有一个真实本地 `detect-secrets` 投影运行，但它只覆盖受控内部合成 secret-scanner fixtures；仍缺少独立公开 benchmark、真实外部 guardrail baseline 和更广泛的敏感数据/提示注入工具对比。
 5. 工具调用只在模拟接口中验证，真实权限系统、审计日志和执行副作用仍需进一步测试。
 6. 指纹机制使用截断 SHA-256，不提供 HMAC 级完整性、认证或抗伪造保证。
 7. 延迟测量不包含端到端 RAG/agent 系统开销，也不覆盖并发、存储和网络条件。
 8. bootstrap 置信区间已经可复现生成，但目前没有独立人工标注、推断性检验或外部复核。
-9. 当前仍有 10 个良性地址样式 false positives；semi-realistic scaffold 只是规划/干跑，不构成经验评估。
+9. real-LLM smoke/skip artifacts 没有完成 live-model benchmark episode；当前没有真实 LLM-as-judge/API baseline。
+10. held-out annotation package 是 readiness/handoff artifact；没有完成独立标注、IAA、adjudication 或 held-out performance report。
+11. robustness/calibration diagnostics 和 policy triplet sweep 只在同一合成数据上运行，不提供 calibrated probabilities、阈值推荐或部署证据。
+12. 当前仍有 10 个良性地址样式 false positives；semi-realistic scaffold 只是规划/干跑，不构成经验评估。
+13. artifact reproducibility guide 和 manifest 能帮助审查命令、数据和报告路径，但不是新的安全有效性证据。
 
 投稿前的升级路线包括：引入更多外部/open-source baseline 与更细粒度模块消融；加入独立人工标注、IRB/伦理审查判断和标注一致性报告；构建半真实 RAG/Agent workloads；报告阈值敏感性；完善相关工作、引用、artifact package 和 reviewer-risk mitigation。详细执行计划见 `docs/PAPER_UPGRADE_ROADMAP.md`。
 
 ## 9. 结论
 
-本文提出 GuardFlow，一个面向 RAG 与智能体应用的 source-aware runtime protection gateway。GuardFlow 将敏感信息检测、提示注入检测、候选指纹关联、工具调用策略控制和 explainable audit trace 整合到统一事件链路中。在当前 350 条合成样本上的内部消融显示，`full_guardflow` 能够触发预设检测与阻断策略，并在网关本地路径上保持毫秒级开销；离线 toy RAG/Agent harness 进一步展示了四类运行面的受控审查路径。本文的主要结论是运行时网关结构具有工程可行性；其安全有效性仍需通过更大规模、更真实和更系统的实验进一步验证。
+本文提出 GuardFlow，一个面向 RAG 与智能体应用的 source-aware runtime protection gateway。GuardFlow 将敏感信息检测、提示注入检测、候选指纹关联、工具调用策略控制和 explainable audit trace 整合到统一事件链路中。在当前 350 条合成样本上的内部消融显示，`full_guardflow` 能够触发预设检测与阻断策略，并在网关本地路径上保持毫秒级开销；离线 toy RAG/Agent harness 进一步展示了四类运行面的受控审查路径。外围投影、smoke、diagnostic、annotation readiness 和 reproducibility artifacts 增强了证据包的可复查性，但不改变主结论边界。本文的主要结论是运行时网关结构具有工程可行性；其安全有效性仍需通过更大规模、更真实和更系统的实验进一步验证。
 
 ## 数据可用性
 
-评估数据位于 `data/samples/eval_dataset.jsonl`。当前文件包含 350 条合成样本，不包含真实个人数据、真实密钥、真实外传端点或真实工具执行。数据集说明见 `docs/EVAL_DATASET_NOTES.md` 和 `reports/dataset_card.md`。toy RAG/Agent harness 的合成输入位于 `data/samples/toy_rag_corpus.jsonl`、`data/samples/toy_rag_cases.jsonl` 和 `data/samples/toy_agent_cases.jsonl`。Semi-realistic scaffold 输入与报告位于 `data/samples/semirealistic_*.jsonl` 和 `reports/semirealistic_eval_scaffold_report.*`，但该 scaffold 只用于后续真实评估规划，不是 empirical benchmark evidence。`detect-secrets` D0 投影 artifacts 位于 `reports/external_baselines/detect_secrets_d0_projection/`，包括 summary、report、raw output 和 normalized JSONL。
+评估数据位于 `data/samples/eval_dataset.jsonl`。当前文件包含 350 条合成样本，不包含真实个人数据、真实密钥、真实外传端点或真实工具执行。数据集说明见 `docs/EVAL_DATASET_NOTES.md` 和 `reports/dataset_card.md`。toy RAG/Agent harness 的合成输入位于 `data/samples/toy_rag_corpus.jsonl`、`data/samples/toy_rag_cases.jsonl` 和 `data/samples/toy_agent_cases.jsonl`。Semi-realistic scaffold 输入与报告位于 `data/samples/semirealistic_*.jsonl` 和 `reports/semirealistic_eval_scaffold_report.*`，但该 scaffold 只用于后续真实评估规划，不是 empirical benchmark evidence。held-out annotation seed、protocol 和 blank template 位于 `data/heldout_eval/`、`data/heldout_eval/annotation_package/` 和 `docs/ANNOTATION_PROTOCOL.md`；当前没有 completed human annotation、adjudicated labels 或 IAA report。`detect-secrets` D0 投影 artifacts 位于 `reports/external_baselines/detect_secrets_d0_projection/`，包括 summary、report、raw output 和 normalized JSONL。
 
 ## 代码可用性
 
-评估脚本位于 `scripts/run_evaluation.py`，汇总结果位于 `reports/evaluation_summary.json`、`reports/evaluation_report.md`、`reports/error_analysis.md`、`reports/robustness_report.md`、`reports/per_category_metrics.csv` 和 `reports/bootstrap_confidence_intervals.csv`。toy harness 脚本位于 `scripts/run_toy_rag_agent_eval.py`，输出位于 `reports/rag_agent_harness_report.md` 和 `reports/rag_agent_harness_report.json`。`detect-secrets` D0 投影的 report、summary、raw output 和 normalized JSONL 位于 `reports/external_baselines/detect_secrets_d0_projection/`。主稿中的数值应在每次重跑后通过 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 重新核对。
+评估脚本位于 `scripts/run_evaluation.py`，汇总结果位于 `reports/evaluation_summary.json`、`reports/evaluation_report.md`、`reports/error_analysis.md`、`reports/robustness_report.md`、`reports/per_category_metrics.csv` 和 `reports/bootstrap_confidence_intervals.csv`。toy harness 脚本位于 `scripts/run_toy_rag_agent_eval.py`，输出位于 `reports/rag_agent_harness_report.md` 和 `reports/rag_agent_harness_report.json`。Robustness/risk-score diagnostic 与 policy sweep 分别由 `scripts/run_robustness_calibration_diagnostics.py` 和 `scripts/run_threshold_sensitivity_policy_sweep.py` 生成；二者只支持合成诊断。annotation export validator、external baseline contract validator 和 artifact manifest checker 分别位于 `scripts/validate_annotation_exports.py`、`scripts/validate_external_baseline_results.py` 和 `scripts/check_artifact_manifest.py`。`docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md` 和 `configs/evaluation/artifact_manifest.json` 给出 reviewer-facing 复现路径。主稿中的数值应在每次重跑后通过 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 重新核对。
 
 ## 伦理与安全声明
 

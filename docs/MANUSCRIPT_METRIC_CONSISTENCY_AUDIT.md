@@ -16,6 +16,10 @@ The manuscript must not claim journal readiness, production safety, live LLM jud
 - offline/internal ablations;
 - offline rule baselines;
 - one real local `detect-secrets` 1.5.0 CLI projection on controlled internal synthetic secret-scanner fixtures only;
+- a failed bounded OpenAI-compatible real-LLM smoke attempt plus a separate gated skip report, both without completed benchmark episodes;
+- a robustness/risk-score diagnostic and a bounded policy-action-threshold triplet sweep on the same synthetic dataset;
+- a held-out annotation readiness package with a blank template, validators, and no completed IAA;
+- a reproducibility package with an artifact manifest and clean-checkout guide;
 - an `offline_llm_judge_scaffold` dry-run prompt artifact plus deterministic local rubric emulator;
 - an offline toy RAG/Agent harness with no real LLM, network, or tool execution;
 - a semi-realistic planning scaffold that is dry-run only and not empirical benchmark evidence.
@@ -66,8 +70,12 @@ These intervals are internal synthetic bootstrap evidence only. They should not 
 | `detect_secrets_d0_projection` | Real local `detect-secrets` 1.5.0 CLI projection on generated temporary bounded fixtures | Controlled internal synthetic secret-scanner projection only; not paper-ready external validity |
 | `prompt_injection_rule_baseline` | Offline regex/rule baseline | Not a real external guardrail project run |
 | `offline_llm_judge_scaffold` | Dry-run prompt scaffold plus local rubric emulator | No live LLM/API/model call; not external LLM evidence |
+| `realistic_trace_eval_doubao_ark_smoke_report.md` | Failed bounded real-LLM smoke attempt | No completed episode, no benchmark metric, no model-output claim, no safety conclusion |
+| `realistic_trace_eval_real_llm_skipped_report.md` | Gated skip report | No network or real LLM call; no episode and no benchmark metric |
 | `reports/rag_agent_harness_report.*` | Offline toy harness | Simulated generation/tool pathways only; no real LLM/network/tool execution |
 | `reports/semirealistic_eval_scaffold_report.*` | Dry-run semi-realistic planning scaffold | Not empirical benchmark evidence |
+| `docs/ANNOTATION_PROTOCOL.md` and held-out annotation template | Annotation readiness scaffold | No completed human annotation, adjudication, or IAA |
+| `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md` and manifest/check scripts | Reproducibility/readiness package | Reviewer-facing run path and package hygiene only |
 | `docs/GUARDFLOW_THREAT_MODEL.md` and SVG diagram | Documentation/design artifact | Not deployed proof or security validation |
 
 ## detect-secrets D0 Projection Evidence Mapping
