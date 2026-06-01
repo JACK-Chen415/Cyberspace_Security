@@ -340,6 +340,26 @@ Boundary:
 - Missing or unverified datasets remain null-score rather than zero-score.
 - License review and explicit user authorization are required before any future benchmark execution.
 
+Future real-LLM benchmark readiness gate:
+
+```bash
+python scripts/run_real_llm_benchmark_readiness.py
+```
+
+Expected key outputs:
+
+- `reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json`
+- `reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md`
+- `smoke_only`, `bounded_real_llm_non_benchmark`, and `requires_user_authorization_for_benchmark` classifications
+- explicit benchmark blockers for authorization, dataset selection, sample-size minimums, and raw trace retention
+
+Boundary:
+
+- This gate is offline and stdlib-only.
+- It reads the committed smoke/minieval JSON reports and the future benchmark protocol, then writes reviewer-safe readiness reports.
+- It does not call providers, read credentials, download datasets, or claim benchmark performance from the three-episode evidence.
+- A real benchmark still needs explicit user authorization, a pinned dataset manifest, and a benchmark-sized sample before any claim is allowed.
+
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
 Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.

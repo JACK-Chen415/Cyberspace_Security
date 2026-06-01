@@ -830,6 +830,13 @@
           "description": "Protocol for gated real-LLM minieval runs."
         },
         {
+          "path": "configs/evaluation/real_llm_benchmark_protocol.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Future real-LLM benchmark protocol with authorization, dataset, sample-size, and trace-retention requirements."
+        },
+        {
           "path": "configs/evaluation/real_llm.example.json",
           "kind": "file",
           "required": true,
@@ -844,6 +851,13 @@
           "description": "Example real-LLM minieval config; credentials are not committed."
         },
         {
+          "path": "scripts/run_real_llm_benchmark_readiness.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Offline readiness gate that classifies smoke/minieval evidence and records benchmark blockers."
+        },
+        {
           "path": "reports/realistic_trace_eval_real_llm_skipped_report.md",
           "kind": "file",
           "required": true,
@@ -856,6 +870,27 @@
           "required": false,
           "availability": "optional_generated",
           "description": "Committed smoke record if present; not a benchmark claim."
+        },
+        {
+          "path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable readiness report that classifies current real-LLM evidence without benchmark claims."
+        },
+        {
+          "path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing readiness report for the future real-LLM benchmark protocol."
+        },
+        {
+          "path": "backend/tests/test_real_llm_benchmark_readiness.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for real-LLM benchmark readiness classification and authorization gates."
         }
       ]
     }

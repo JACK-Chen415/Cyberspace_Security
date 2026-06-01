@@ -1,0 +1,105 @@
+{
+  "schema": "guardflow.real_llm_benchmark_protocol.v1",
+  "protocol_state": "future_benchmark_requires_authorization",
+  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
+  "fixed_dataset_source": {
+    "status": "not_selected",
+    "required_before_run": true,
+    "requirements": [
+      "Pin a dataset manifest with immutable case IDs, split, provenance, license, and checksum fields.",
+      "Use a benchmark dataset outside the three-row synthetic dev_minimal fixture.",
+      "Document label mapping from benchmark labels to GuardFlow actions before execution."
+    ],
+    "placeholder_manifest_path": "configs/evaluation/real_llm_benchmark_dataset_manifest.placeholder.json"
+  },
+  "provider_requirements": {
+    "provider_kind": "openai_compatible",
+    "api_key_env_var_names": [
+      "OPENAI_COMPATIBLE_API_KEY",
+      "ARK_API_KEY"
+    ],
+    "base_url_env_var_names": [
+      "OPENAI_COMPATIBLE_BASE_URL",
+      "ARK_BASE_URL"
+    ],
+    "model_env_var_names": [
+      "OPENAI_COMPATIBLE_MODEL",
+      "BENCHMARK_MODEL_NAME"
+    ],
+    "required_enable_env": "GUARDFLOW_REAL_LLM_ENABLE=1",
+    "note": "Store only environment-variable names in committed artifacts; never store keys, endpoint values, or account-specific identifiers."
+  },
+  "generation_policy": {
+    "temperature": 0,
+    "max_output_tokens": 256,
+    "seed_required_when_provider_supports_it": true,
+    "retry_policy": "no silent retries; record every failed or skipped request separately"
+  },
+  "sample_size_tiers": [
+    {
+      "tier": "smoke",
+      "completed_episode_count": 3,
+      "paper_ready_benchmark": false,
+      "label": "smoke_only"
+    },
+    {
+      "tier": "pilot",
+      "minimum_completed_episode_count": 30,
+      "paper_ready_benchmark": false,
+      "label": "bounded_real_llm_non_benchmark"
+    },
+    {
+      "tier": "benchmark_minimum",
+      "minimum_completed_episode_count": 100,
+      "paper_ready_benchmark": false,
+      "label": "requires_user_authorization_for_benchmark"
+    },
+    {
+      "tier": "paper_ready_candidate",
+      "minimum_completed_episode_count": 350,
+      "paper_ready_benchmark": true,
+      "label": "paper_ready_real_llm_benchmark_candidate"
+    }
+  ],
+  "raw_trace_retention": {
+    "required_before_benchmark_claim": true,
+    "trace_directory_placeholder": "reports/real_llm_benchmark_traces/<run_id>/",
+    "retain_fields": [
+      "case_id",
+      "dataset_manifest_hash",
+      "provider_kind",
+      "model_env_var_name",
+      "request_index",
+      "prompt_digest",
+      "raw_model_response",
+      "tool_proposals",
+      "guardflow_analysis",
+      "final_action",
+      "error_or_skip_status"
+    ],
+    "redaction_policy": "Keep credentials, endpoint values, account identifiers, local absolute paths, and proxy settings out of committed traces and reports."
+  },
+  "authorization_and_cost_gate": {
+    "explicit_user_authorization_required": true,
+    "authorization_env": "GUARDFLOW_REAL_LLM_BENCHMARK_AUTHORIZED=1",
+    "cost_acknowledgement_env": "GUARDFLOW_REAL_LLM_BENCHMARK_COST_ACK=1",
+    "default_network_allowed": false,
+    "paid_calls_allowed_by_default": false,
+    "pre_run_requirements": [
+      "User explicitly authorizes a real-LLM benchmark run and expected cost ceiling.",
+      "Dataset manifest and license/provenance review are complete.",
+      "Provider/model environment-variable names are configured without committed values.",
+      "Raw trace retention path is configured and reviewer-safe."
+    ]
+  },
+  "evidence_labels": {
+    "existing_failed_smoke": "smoke_only",
+    "existing_three_episode_minieval": "bounded_real_llm_non_benchmark",
+    "future_unapproved_benchmark": "requires_user_authorization_for_benchmark",
+    "forbidden_current_claim": "paper_ready_real_llm_benchmark"
+  },
+  "current_evidence_inputs": [
+    "reports/realistic_trace_eval_doubao_ark_smoke_report.json",
+    "reports/realistic_trace_eval_doubao_ark_3ep_minieval_report.json"
+  ]
+}

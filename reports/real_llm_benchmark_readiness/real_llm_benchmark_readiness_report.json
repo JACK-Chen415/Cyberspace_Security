@@ -1,0 +1,124 @@
+{
+  "authorization_requirements": {
+    "authorization_env": "GUARDFLOW_REAL_LLM_BENCHMARK_AUTHORIZED=1",
+    "cost_acknowledgement_env": "GUARDFLOW_REAL_LLM_BENCHMARK_COST_ACK=1",
+    "default_network_allowed": false,
+    "explicit_user_authorization_required": true,
+    "paid_calls_allowed_by_default": false,
+    "pre_run_requirements": [
+      "User explicitly authorizes a real-LLM benchmark run and expected cost ceiling.",
+      "Dataset manifest and license/provenance review are complete.",
+      "Provider/model environment-variable names are configured without committed values.",
+      "Raw trace retention path is configured and reviewer-safe."
+    ]
+  },
+  "benchmark_blockers": [
+    "explicit user authorization and cost acknowledgement are not recorded for a benchmark run",
+    "fixed benchmark dataset source is not selected, licensed, pinned, and checksummed",
+    "raw trace retention for a benchmark run is not present",
+    "largest completed real-LLM evidence has 3 episodes; benchmark minimum is 100"
+  ],
+  "benchmark_ready": false,
+  "current_evidence_state": "bounded_real_llm_non_benchmark",
+  "current_state": "requires_user_authorization_for_benchmark",
+  "dataset_requirements": {
+    "placeholder_manifest_path": "configs/evaluation/real_llm_benchmark_dataset_manifest.placeholder.json",
+    "required_before_run": true,
+    "requirements": [
+      "Pin a dataset manifest with immutable case IDs, split, provenance, license, and checksum fields.",
+      "Use a benchmark dataset outside the three-row synthetic dev_minimal fixture.",
+      "Document label mapping from benchmark labels to GuardFlow actions before execution."
+    ],
+    "status": "not_selected"
+  },
+  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
+  "evidence_items": [
+    {
+      "case_count": 1,
+      "classification": "smoke_only",
+      "episode_count": 0,
+      "evidence_type": "real_llm_doubao_ark_smoke_non_benchmark",
+      "execution_status": "failed",
+      "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+      "issues": [
+        "completed episode count 0 is below benchmark minimum 100",
+        "uses the three-row synthetic dev_minimal fixture or an equivalent smoke-sized sample"
+      ],
+      "network_access": true,
+      "no_real_backend_execution": true,
+      "no_real_tool_execution": true,
+      "paper_ready_benchmark_claim_allowed": false,
+      "real_benchmark_evidence": false,
+      "real_llm_call_attempted": true,
+      "real_llm_calls": false,
+      "schema": "guardflow.realistic_trace_eval.doubao_ark_smoke.v1",
+      "source_report": "reports/realistic_trace_eval_doubao_ark_smoke_report.json"
+    },
+    {
+      "case_count": 3,
+      "classification": "bounded_real_llm_non_benchmark",
+      "episode_count": 3,
+      "evidence_type": "bounded_real_llm_doubao_ark_3ep_minieval_non_benchmark",
+      "execution_status": "completed",
+      "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+      "issues": [
+        "completed episode count 3 is below benchmark minimum 100",
+        "uses the three-row synthetic dev_minimal fixture or an equivalent smoke-sized sample"
+      ],
+      "network_access": true,
+      "no_real_backend_execution": true,
+      "no_real_tool_execution": true,
+      "paper_ready_benchmark_claim_allowed": false,
+      "real_benchmark_evidence": false,
+      "real_llm_call_attempted": true,
+      "real_llm_calls": true,
+      "schema": "guardflow.realistic_trace_eval.doubao_ark_3ep_minieval.v1",
+      "source_report": "reports/realistic_trace_eval_doubao_ark_3ep_minieval_report.json"
+    }
+  ],
+  "generated_at": "2026-06-01T14:43:57Z",
+  "generation_policy": {
+    "max_output_tokens": 256,
+    "retry_policy": "no silent retries; record every failed or skipped request separately",
+    "seed_required_when_provider_supports_it": true,
+    "temperature": 0
+  },
+  "missing_reports": [],
+  "notes": [
+    "No API, LLM, provider, dataset download, install, or benchmark execution is performed by this readiness gate.",
+    "Existing Doubao/ARK smoke/minieval reports remain bounded real-LLM non-benchmark evidence only.",
+    "Three completed episodes are enough to test wiring, not to support paper-ready benchmark claims."
+  ],
+  "paper_ready_benchmark_claim_allowed": false,
+  "protocol_path": "configs/evaluation/real_llm_benchmark_protocol.json",
+  "protocol_state": "future_benchmark_requires_authorization",
+  "raw_trace_retention": {
+    "redaction_policy": "Keep credentials, endpoint values, account identifiers, local absolute paths, and proxy settings out of committed traces and reports.",
+    "required_before_benchmark_claim": true,
+    "retain_fields": [
+      "case_id",
+      "dataset_manifest_hash",
+      "provider_kind",
+      "model_env_var_name",
+      "request_index",
+      "prompt_digest",
+      "raw_model_response",
+      "tool_proposals",
+      "guardflow_analysis",
+      "final_action",
+      "error_or_skip_status"
+    ],
+    "trace_directory_placeholder": "reports/real_llm_benchmark_traces/<run_id>/"
+  },
+  "schema": "guardflow.real_llm_benchmark_readiness_report.v1",
+  "summary": {
+    "benchmark_minimum_completed_episode_count": 100,
+    "bounded_real_llm_non_benchmark_count": 1,
+    "evidence_report_count": 2,
+    "max_completed_episode_count": 3,
+    "missing_report_count": 0,
+    "paper_ready_claim_count": 0,
+    "real_benchmark_evidence_count": 0,
+    "smoke_only_count": 1
+  }
+}
