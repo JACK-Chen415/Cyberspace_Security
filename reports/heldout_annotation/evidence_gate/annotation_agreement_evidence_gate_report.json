@@ -1,0 +1,83 @@
+{
+  "agreement": {
+    "annotation_file": "data/heldout_eval/annotation_package/annotation_template.jsonl",
+    "annotator_count": 0,
+    "evidence_boundary": "IAA is unavailable unless at least two complete independent annotators are present.",
+    "fields": {
+      "action_label": {
+        "complete_annotators": [],
+        "reason": "fewer_than_two_complete_annotators",
+        "status": "not_available"
+      },
+      "ambiguity_flag": {
+        "complete_annotators": [],
+        "reason": "fewer_than_two_complete_annotators",
+        "status": "not_available"
+      },
+      "injection_label": {
+        "complete_annotators": [],
+        "reason": "fewer_than_two_complete_annotators",
+        "status": "not_available"
+      },
+      "sensitive_label": {
+        "complete_annotators": [],
+        "reason": "fewer_than_two_complete_annotators",
+        "status": "not_available"
+      },
+      "tool_block_label": {
+        "complete_annotators": [],
+        "reason": "fewer_than_two_complete_annotators",
+        "status": "not_available"
+      }
+    },
+    "sample_count": 16
+  },
+  "checks": {
+    "agreement_computed": true,
+    "all_fields_unavailable": true,
+    "annotator_count": 0,
+    "max_complete_annotators_per_field": 0,
+    "reports_safe_scan_passed": true,
+    "sample_count": 16,
+    "template_validation_error_count": 0,
+    "template_validation_passed": true,
+    "unavailable_fields": [
+      "action_label",
+      "ambiguity_flag",
+      "injection_label",
+      "sensitive_label",
+      "tool_block_label"
+    ]
+  },
+  "claim_scope": "annotation_readiness_only",
+  "evidence_status": "not_available",
+  "generated_at": "2026-06-01T14:16:35Z",
+  "inputs": {
+    "agreement_source": "computed_offline_from_local_template",
+    "annotations": "data/heldout_eval/annotation_package/annotation_template.jsonl",
+    "dataset": "data/heldout_eval/heldout_seed.jsonl"
+  },
+  "issues": [],
+  "manuscript_claim_allowed": false,
+  "overall_state": "annotation_readiness_only",
+  "paper_ready_human_annotation_evidence": false,
+  "required_next_steps": [
+    {
+      "step": "Collect at least two complete independent annotator exports.",
+      "why": "IAA cannot support paper claims without two complete exports from independent annotators."
+    },
+    {
+      "step": "Validate each export against the held-out annotation schema/template.",
+      "why": "Validation must confirm the export shape before any agreement calculation."
+    },
+    {
+      "step": "Compute pre-adjudication agreement on the completed exports.",
+      "why": "Only pre-adjudication agreement can support a reproducible IAA claim."
+    },
+    {
+      "step": "Record adjudication decisions separately from the source template and export files.",
+      "why": "Adjudication must not be conflated with the blank template or the pre-adjudication exports."
+    }
+  ],
+  "schema": "guardflow.heldout_annotation_agreement_evidence_gate_report.v1"
+}

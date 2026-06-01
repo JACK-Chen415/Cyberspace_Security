@@ -115,6 +115,26 @@ Expected key output on the committed blank template:
 - IAA unavailable for each annotation field.
 - No raw agreement or Cohen's kappa value is reported as held-out evidence.
 
+Held-out annotation agreement evidence gate:
+
+```bash
+python scripts/check_annotation_agreement_evidence_gate.py
+```
+
+Expected key outputs:
+
+- `reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.json`
+- `reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md`
+- `annotation_readiness_only` gate state with `not_available` IAA status
+
+Boundary:
+
+- The gate only reads the committed blank annotation template and the local agreement helper output or recomputation.
+- It does not call network services, LLMs, APIs, or credentials.
+- It does not alter labels or templates.
+- It does not convert readiness scaffolds into paper-ready human annotation evidence.
+- Before paper claims, the held-out annotation path still requires at least two complete independent annotator exports, export validation, pre-adjudication agreement, and adjudication records.
+
 ## Synthetic Evaluation
 
 Purpose: regenerate the main synthetic benchmark and internal/offline scaffold summaries.

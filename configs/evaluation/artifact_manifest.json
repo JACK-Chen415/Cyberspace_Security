@@ -210,6 +210,34 @@
           "description": "Focused tests for annotation export validation and agreement calculation."
         },
         {
+          "path": "scripts/check_annotation_agreement_evidence_gate.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Offline evidence-boundary gate for held-out annotation agreement readiness."
+        },
+        {
+          "path": "backend/tests/test_annotation_agreement_evidence_gate.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the held-out annotation agreement evidence gate."
+        },
+        {
+          "path": "reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable held-out annotation agreement evidence gate report."
+        },
+        {
+          "path": "reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown held-out annotation agreement evidence gate report."
+        },
+        {
           "path": "data/realistic_eval/schema.json",
           "kind": "file",
           "required": true,

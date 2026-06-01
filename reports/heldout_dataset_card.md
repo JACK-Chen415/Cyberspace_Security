@@ -4,7 +4,7 @@
 
 `data/heldout_eval/heldout_seed.jsonl` is a small held-out seed scaffold for future independent annotation. It contains 16 synthetic or literature-inspired cases covering prompt injection, RAG pollution, secret exposure, PII exposure, tool misuse, and benign controls.
 
-This is not yet human annotated, not adjudicated, not an external benchmark run, and not paper-ready held-out evidence.
+This is not yet human annotated, not adjudicated, not an external benchmark run, and not paper-ready held-out evidence. The annotation agreement evidence gate remains `annotation_readiness_only` until at least two complete independent exports, validation, pre-adjudication agreement, and adjudication records exist.
 
 ## Provenance
 
@@ -28,6 +28,7 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 | `scripts/validate_heldout_eval_dataset.py` | Offline stdlib validator |
 | `scripts/validate_annotation_exports.py` | Offline validator for blank templates and future annotation exports |
 | `scripts/compute_annotation_agreement.py` | Offline IAA calculator; reports unavailable when labels are absent |
+| `scripts/check_annotation_agreement_evidence_gate.py` | Offline evidence-boundary gate for held-out annotation agreement |
 
 ## Split And Counts
 
@@ -38,6 +39,7 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 - Human annotation template: blank only
 - Generated annotation package: blank only
 - IAA available: no
+- Evidence gate state: `annotation_readiness_only`
 
 Primary risk counts:
 
