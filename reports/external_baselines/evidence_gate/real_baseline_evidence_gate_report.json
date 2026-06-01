@@ -178,7 +178,7 @@
       "subject": "gitleaks/trufflehog/semgrep/ggshield benchmark comparison"
     }
   ],
-  "generated_at": "2026-06-01T14:04:42Z",
+  "generated_at": "2026-06-01T14:24:52Z",
   "hard_errors": [],
   "manuscript_support_boundary": "Only the detect-secrets D0 projection may support a controlled internal synthetic secret-scanner projection claim. It does not support broad external comparison, external validity, production safety, or superiority claims.",
   "next_action_checklist": [

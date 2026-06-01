@@ -125,6 +125,14 @@ def command_display(executable_name: str, version_args: tuple[str, ...]) -> str:
     return " ".join([executable_name, *version_args]).strip()
 
 
+def readiness_state(installed: bool, version_probe_executed: bool, version_returncode: int | None) -> str:
+    if not installed:
+        return "skipped_missing_tool"
+    if version_probe_executed and version_returncode not in (None, 0):
+        return "version_probe_failed"
+    return "readiness_only"
+
+
 def run_candidate_probe(
     spec: CandidateSpec,
     *,
@@ -141,6 +149,8 @@ def run_candidate_probe(
         "installed": installed,
         "executable_path": safe_display_path(executable_path),
         "status": "pending",
+        "state": "pending",
+        "score": None,
         "version": "",
         "version_probe_executed": False,
         "execution_status": "pending",
@@ -150,6 +160,7 @@ def run_candidate_probe(
 
     if not installed:
         record["status"] = "skipped_missing_tool"
+        record["state"] = "skipped_missing_tool"
         record["execution_status"] = "skipped_missing_tool"
         record["skip_reason"] = spec.missing_reason
         return record
@@ -166,6 +177,7 @@ def run_candidate_probe(
         )
     except (OSError, subprocess.SubprocessError) as exc:
         record["status"] = "version_probe_failed"
+        record["state"] = "version_probe_failed"
         record["execution_status"] = "version_probe_failed"
         record["skip_reason"] = sanitize_local_paths(f"safe version/help probe failed: {exc}")
         return record
@@ -173,10 +185,12 @@ def run_candidate_probe(
     record["version"] = first_nonempty_line(completed.stdout, completed.stderr)
     if completed.returncode == 0:
         record["status"] = "version_checked"
+        record["state"] = readiness_state(True, True, completed.returncode)
         record["execution_status"] = "version_checked"
         record["skip_reason"] = ""
     else:
         record["status"] = "version_probe_failed"
+        record["state"] = readiness_state(True, True, completed.returncode)
         record["execution_status"] = "version_probe_failed"
         failure_detail = record["version"] or f"return code {completed.returncode}"
         record["skip_reason"] = sanitize_local_paths(
@@ -205,6 +219,9 @@ def build_report(
         "candidate_count": len(candidates),
         "installed_count": sum(1 for item in candidates if item["installed"] is True),
         "executed_count": sum(1 for item in candidates if item["version_probe_executed"] is True),
+        "readiness_only_count": sum(1 for item in candidates if item.get("state") == "readiness_only"),
+        "skipped_missing_tool_count": sum(1 for item in candidates if item.get("state") == "skipped_missing_tool"),
+        "score_policy": "null_for_all_candidates",
         "external_tools_executed": False,
         "no_installs": True,
         "no_network": True,
@@ -231,6 +248,9 @@ def render_markdown(report: dict[str, object]) -> str:
         f"- `candidate_count`: `{summary['candidate_count']}`",
         f"- `installed_count`: `{summary['installed_count']}`",
         f"- `executed_count` (version checks only): `{summary['executed_count']}`",
+        f"- `readiness_only_count`: `{summary['readiness_only_count']}`",
+        f"- `skipped_missing_tool_count`: `{summary['skipped_missing_tool_count']}`",
+        f"- `score_policy`: `{summary['score_policy']}`",
         f"- `external_tools_executed`: `{str(summary['external_tools_executed']).lower()}`",
         f"- `no_installs`: `{str(summary['no_installs']).lower()}`",
         f"- `no_network`: `{str(summary['no_network']).lower()}`",
@@ -242,21 +262,24 @@ def render_markdown(report: dict[str, object]) -> str:
         "This report is readiness-only. It does not claim external-baseline scores, "
         "comparative performance, benchmark evidence, or any scan of repository, user, "
         "dataset, or secret-bearing files.",
+        "The score policy is null for every candidate so missing tools cannot collapse into a zero-score baseline.",
         "",
         "## Candidate Table",
         "",
-        "| Tool | Family | Command | Installed | Executable Path | Status | Version | Version Probe Executed | Skip Reason | External Tools Executed |",
-        "|---|---|---|---:|---|---|---|---:|---|---:|",
+        "| Tool | Family | Command | Installed | Executable Path | State | Status | Score | Version | Version Probe Executed | Skip Reason | External Tools Executed |",
+        "|---|---|---|---:|---|---|---|---|---|---:|---|---:|",
     ]
     for candidate in candidates:
         lines.append(
-            "| {tool_name} | {candidate_family} | {command} | {installed} | {executable_path} | {status} | {version} | {version_probe_executed} | {skip_reason} | {external_tools_executed} |".format(
+            "| {tool_name} | {candidate_family} | {command} | {installed} | {executable_path} | {state} | {status} | {score} | {version} | {version_probe_executed} | {skip_reason} | {external_tools_executed} |".format(
                 tool_name=markdown_cell(candidate["tool_name"]),
                 candidate_family=markdown_cell(candidate["candidate_family"]),
                 command=markdown_cell(candidate["command"]),
                 installed=str(candidate["installed"]).lower(),
                 executable_path=markdown_cell(candidate["executable_path"] or ""),
+                state=markdown_cell(candidate.get("state", "")),
                 status=markdown_cell(candidate["status"]),
+                score=markdown_cell(candidate["score"] if candidate.get("score") is not None else "null"),
                 version=markdown_cell(candidate["version"] or ""),
                 version_probe_executed=str(candidate["version_probe_executed"]).lower(),
                 skip_reason=markdown_cell(candidate["skip_reason"] or ""),
@@ -269,6 +292,7 @@ def render_markdown(report: dict[str, object]) -> str:
             "## Notes",
             "",
             "- Missing tools are reported as skipped, not as zero-result baselines.",
+            "- Readiness-only rows and skipped-missing-tool rows always carry a null score.",
             "- `executed_count` counts version-check commands only; no benchmark scan or comparison run is performed here.",
             "- Executable paths are redacted to the binary name so the committed report does not expose local machine paths.",
             "- Version output and error text are sanitized for local user paths before being written.",

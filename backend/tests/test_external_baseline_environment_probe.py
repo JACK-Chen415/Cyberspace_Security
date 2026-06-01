@@ -33,17 +33,21 @@ def test_missing_tools_are_skipped_without_scores():
     assert summary["candidate_count"] == len(mod.CANDIDATE_SPECS)
     assert summary["installed_count"] == 0
     assert summary["executed_count"] == 0
+    assert summary["readiness_only_count"] == 0
+    assert summary["skipped_missing_tool_count"] == len(mod.CANDIDATE_SPECS)
+    assert summary["score_policy"] == "null_for_all_candidates"
     assert summary["external_tools_executed"] is False
     assert "environment readiness probe only" in summary["evidence_boundary"].lower()
 
     for candidate in report["candidates"]:
         assert candidate["status"] == "skipped_missing_tool"
+        assert candidate["state"] == "skipped_missing_tool"
         assert candidate["execution_status"] == "skipped_missing_tool"
         assert candidate["skip_reason"]
         assert "not found on PATH" in candidate["skip_reason"]
         assert candidate["version_probe_executed"] is False
         assert candidate["external_tools_executed"] is False
-        assert "score" not in candidate
+        assert candidate["score"] is None
 
 
 def test_installed_tool_version_is_captured_without_scanning_data(tmp_path):
@@ -68,10 +72,14 @@ def test_installed_tool_version_is_captured_without_scanning_data(tmp_path):
 
     assert report["summary"]["installed_count"] == 1
     assert report["summary"]["executed_count"] == 1
+    assert report["summary"]["readiness_only_count"] == 1
+    assert report["summary"]["skipped_missing_tool_count"] == 0
     assert report["summary"]["external_tools_executed"] is False
     assert candidate["installed"] is True
     assert candidate["executable_path"] == "detect-secrets"
     assert candidate["version"] == "detect-secrets 1.5.0"
+    assert candidate["state"] == "readiness_only"
+    assert candidate["score"] is None
     assert candidate["status"] == "version_checked"
     assert candidate["execution_status"] == "version_checked"
     assert candidate["skip_reason"] == ""
@@ -101,6 +109,9 @@ def test_main_writes_reports_and_keeps_paths_sanitized(tmp_path, monkeypatch):
             "candidate_count": 0,
             "installed_count": 0,
             "executed_count": 0,
+            "readiness_only_count": 0,
+            "skipped_missing_tool_count": 0,
+            "score_policy": "null_for_all_candidates",
             "external_tools_executed": False,
             "no_installs": True,
             "no_network": True,
@@ -119,6 +130,7 @@ def test_main_writes_reports_and_keeps_paths_sanitized(tmp_path, monkeypatch):
     assert json_path.exists()
     assert md_path.exists()
     assert "".join(["/", "home", "/"]) not in json_path.read_text(encoding="utf-8")
+    assert json.loads(json_path.read_text(encoding="utf-8"))["summary"]["score_policy"] == "null_for_all_candidates"
 
 
 def test_local_paths_are_redacted_from_version_and_error_text():
