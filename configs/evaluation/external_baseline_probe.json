@@ -1,0 +1,13 @@
+{
+  "schema": "guardflow.external_baseline_probe.config.v1",
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "scan_scope": "synthetic_fixture_only",
+    "install_dependencies": false
+  },
+  "outputs": {
+    "artifact_root": "/tmp/guardflow_external_baseline_probe",
+    "markdown_report": "reports/external_baseline_probe_report.md"
+  }
+}

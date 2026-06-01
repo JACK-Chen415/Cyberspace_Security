@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "run_external_baselines.py"
+PROBE_SCRIPT = ROOT / "scripts" / "run_external_baseline_probe.py"
 MODULE_PATH = ROOT / "backend" / "app" / "evaluation" / "external_baselines.py"
 
 
@@ -165,3 +167,136 @@ def test_markdown_report_is_plan_only_and_claims_no_external_execution(tmp_path)
     assert "`external_tools_executed`: `false`" in report
     assert "`real_results`: `false`" in report
     assert "gitleaks_like_external_planned" in report
+
+
+def test_probe_parsers_normalize_supported_tool_outputs():
+    mod = load_module()
+
+    assert mod.normalize_gitleaks_output('[{"RuleID": "generic-api-key"}]') == {
+        "parser": "gitleaks_json_list",
+        "parse_ok": True,
+        "findings_count": 1,
+    }
+    assert mod.normalize_detect_secrets_output(
+        json.dumps({"results": {"synthetic.txt": [{"type": "AWS Access Key"}, {"type": "Secret Keyword"}]}})
+    ) == {
+        "parser": "detect_secrets_baseline_json",
+        "parse_ok": True,
+        "findings_count": 2,
+    }
+    trufflehog_status = mod.normalize_trufflehog_output('{"DetectorName":"AWS"}\nnot-json\n{"DetectorName":"Slack"}\n')
+    assert trufflehog_status["parser"] == "trufflehog_json_lines"
+    assert trufflehog_status["parse_ok"] is False
+    assert trufflehog_status["findings_count"] == 2
+    assert trufflehog_status["invalid_json_lines"] == 1
+
+
+def test_probe_marks_missing_tools_as_skipped_without_execution(tmp_path):
+    mod = load_module()
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("no subprocess calls expected when no tools are installed")
+
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        which_func=lambda executable: None,
+        run_func=fail_if_called,
+    )
+
+    assert payload["external_tools_executed"] is False
+    assert payload["real_external_baseline_executed"] is False
+    assert payload["paper_ready_external_metrics"] is False
+    assert payload["installed_count"] == 0
+    assert payload["executed_count"] == 0
+    assert payload["fixture_manifest"] is None
+    assert {item["execution_status"] for item in payload["results"]} == {"skipped"}
+    assert all("not found on PATH" in item["skip_reason"] for item in payload["results"])
+
+
+def test_probe_executes_installed_tool_only_on_synthetic_fixture_with_injected_runner(tmp_path):
+    mod = load_module()
+    detect_secrets_spec = tuple(spec for spec in mod.EXTERNAL_TOOL_PROBE_SPECS if spec.tool_name == "detect-secrets")
+    commands: list[list[str]] = []
+
+    def fake_run(command, check, capture_output, text, timeout):
+        commands.append(command)
+        assert check is False
+        assert capture_output is True
+        assert text is True
+        assert timeout == 30
+        if command[1] == "--version":
+            return subprocess.CompletedProcess(command, 0, stdout="detect-secrets 1.5.0\n", stderr="")
+        assert command[1:3] == ["scan", "--all-files"]
+        fixture_dir = Path(command[-1])
+        assert fixture_dir.name == "synthetic_fixture"
+        assert (fixture_dir / "synthetic_app" / "synthetic_decoys.txt").exists()
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            stdout=json.dumps({"results": {"synthetic_app/synthetic_decoys.txt": [{"type": "AWS Access Key"}]}}),
+            stderr="",
+        )
+
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        specs=detect_secrets_spec,
+        which_func=lambda executable: f"/usr/local/bin/{executable}",
+        run_func=fake_run,
+    )
+
+    result = payload["results"][0]
+    assert payload["external_tools_executed"] is True
+    assert payload["real_external_baseline_executed"] is True
+    assert payload["scope"] == "synthetic_fixture_only"
+    assert result["tool_name"] == "detect-secrets"
+    assert result["installed"] is True
+    assert result["runnable_offline"] is True
+    assert result["execution_status"] == "executed"
+    assert result["skip_reason"] == ""
+    assert result["version_stdout"] == "detect-secrets 1.5.0"
+    assert result["normalized_status"]["parse_ok"] is True
+    assert result["normalized_status"]["findings_count"] == 1
+    assert Path(result["raw_output_path"]).exists()
+    assert len(commands) == 2
+
+
+def test_probe_markdown_states_no_result_when_all_tools_missing(tmp_path):
+    mod = load_module()
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        which_func=lambda executable: None,
+        run_func=lambda *args, **kwargs: None,
+    )
+
+    report = mod.render_external_tool_probe_markdown(payload)
+
+    assert "No external baseline result exists yet" in report
+    assert "`external_tools_executed`: `false`" in report
+    assert "Missing tools are reported as skipped, not as zero-result baselines." in report
+
+
+def test_probe_cli_can_emit_skipped_markdown_report_with_empty_path(tmp_path):
+    report_path = tmp_path / "external_baseline_probe_report.md"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(PROBE_SCRIPT),
+            "--write-report",
+            "--report-md",
+            str(report_path),
+            "--artifact-root",
+            str(tmp_path / "artifacts"),
+            "--pretty",
+        ],
+        cwd=ROOT,
+        env={**os.environ, "PATH": ""},
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    payload = json.loads(completed.stdout)
+    assert payload["external_tools_executed"] is False
+    assert payload["installed_count"] == 0
+    assert payload["markdown_report"] == str(report_path)
+    assert "No external baseline result exists yet" in report_path.read_text(encoding="utf-8")
