@@ -44,6 +44,26 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - Checksums or immutable hashes for every downloaded artifact.
 - Explicit exclusions for unsupported or gated rows.
 
+## Family Manifest Template
+
+- Template path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
+- The template keeps the family in `not_downloaded`, `pending_review`, and `selected_not_run` states.
+- It records the source URL placeholder, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
+- All scores stay null until a future download and run are explicitly approved.
+
+## What This Gives Us
+
+- A single offline record for the dataset metadata we still need to verify.
+- A stable adapter map before any corpus arrives.
+- A clear place to freeze checksum and retention rules later.
+
+## What It Does Not Prove
+
+- No dataset has been downloaded.
+- No license or provenance review is complete.
+- No benchmark has been run.
+- No score exists.
+
 ## Adapter / Output Schema
 
 - Adapter: retrieval-plus-response inspection adapter with trace export.

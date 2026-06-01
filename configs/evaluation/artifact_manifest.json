@@ -444,6 +444,13 @@
           "required": false,
           "availability": "generated_ignored",
           "description": "Realistic trace replay JSON report when generated; ignored by git."
+        },
+        {
+          "path": "scripts/run_real_llm_authorized_pilot_30_batches.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Safe 30-episode authorized real-LLM pilot batch launcher that chunks live requests to 10 cases each and writes a combined non-benchmark summary."
         }
       ]
     },
@@ -1023,6 +1030,40 @@
           "required": true,
           "availability": "committed",
           "description": "Focused tests for the authorization-aware benchmark preflight and report sanitization."
+        }
+      ]
+    },
+    {
+      "name": "public_benchmark_family_manifest",
+      "description": "Offline manifest template and validator for the selected public indirect prompt injection family.",
+      "artifacts": [
+        {
+          "path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable manifest template with placeholder source URL, pending-review license/provenance fields, null scores, and selected_not_run status."
+        },
+        {
+          "path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown explanation of the offline manifest template and its evidence boundary."
+        },
+        {
+          "path": "scripts/check_public_benchmark_manifest.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only validator for the offline public benchmark family manifest template."
+        },
+        {
+          "path": "backend/tests/test_public_benchmark_manifest.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the public benchmark family manifest validator."
         }
       ]
     }

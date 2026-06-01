@@ -82,7 +82,7 @@
     }
   ],
   "evidence_boundary": "Selection scaffold only; no benchmark run, no dataset download, no score claim, and no executed evidence.",
-  "generated_at": "2026-06-01T18:00:37Z",
+  "generated_at": "2026-06-01T18:17:48Z",
   "registry_path": "configs/evaluation/public_benchmark_candidates.json",
   "registry_state": "selection_scaffold_only",
   "schema": "guardflow.public_benchmark_readiness_report.v1",

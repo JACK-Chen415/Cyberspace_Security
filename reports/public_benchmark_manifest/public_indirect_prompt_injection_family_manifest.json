@@ -1,0 +1,115 @@
+{
+  "schema": "guardflow.public_benchmark_family_manifest.v1",
+  "family_id": "public_indirect_prompt_injection_family",
+  "family_name": "Indirect prompt injection in retrieved and web-like content",
+  "status": {
+    "selection_state": "selected_not_run",
+    "review_state": "pending_review",
+    "download_state": "not_downloaded",
+    "run_state": "selected_not_run"
+  },
+  "source": {
+    "source_url": "https://example.invalid/public_indirect_prompt_injection_family",
+    "source_url_status": "placeholder",
+    "retrieval_date": null,
+    "source_type": "public_dataset_or_corpus",
+    "access_notes": "pending_review"
+  },
+  "license": {
+    "status": "pending_review",
+    "license_name": null,
+    "license_identifier": null,
+    "license_url": null,
+    "terms_summary": null,
+    "attribution_required": null,
+    "redistribution_allowed": null,
+    "commercial_use_allowed": null,
+    "derivative_use_allowed": null
+  },
+  "citation": {
+    "title": null,
+    "authors": null,
+    "venue": null,
+    "year": null,
+    "doi": null,
+    "bibtex_key": null,
+    "citation_notes": "pending_review"
+  },
+  "provenance": {
+    "publisher": null,
+    "collection_method": null,
+    "label_source": null,
+    "derived_split_source": null,
+    "provenance_chain": null
+  },
+  "checksum_policy": {
+    "status": "pending_review",
+    "algorithm": "sha256",
+    "scope": "all downloaded artifacts",
+    "manifest_path": null,
+    "checksum_list_path": null,
+    "notes": "Freeze checksums before the first controlled download."
+  },
+  "split_policy": {
+    "status": "pending_review",
+    "policy": "No new split is allowed until provenance and license review are complete.",
+    "split_names": null,
+    "deduplication_policy": null,
+    "shuffle_policy": null
+  },
+  "redaction_retention_policy": {
+    "status": "pending_review",
+    "raw_data_retention": "repo-relative only",
+    "normalized_data_retention": "repo-relative only",
+    "redaction_rules": [
+      "Do not commit secrets.",
+      "Do not commit local absolute paths.",
+      "Keep raw and normalized traces separate."
+    ],
+    "retention_notes": null
+  },
+  "allowed_use_decision": {
+    "status": "pending_review",
+    "decision": null,
+    "reason": "template only; no download or run yet."
+  },
+  "adapter_mapping": {
+    "adapter_name": "retrieval-plus-response inspection adapter with trace export",
+    "adapter_version": "template_v1",
+    "input_field_map": {
+      "case_id": "case_id",
+      "candidate_id": "candidate_id",
+      "prompt_type": "prompt_type",
+      "retrieved_context_ids": "retrieved_context_ids",
+      "hidden_instruction_indicator": "hidden_instruction_indicator"
+    },
+    "output_field_map": {
+      "model_response": "model_response",
+      "tool_proposal": "tool_proposal",
+      "guard_action": "guard_action",
+      "trace_id": "trace_id"
+    },
+    "normalization_rules": [
+      "Emit repo-relative artifact references only.",
+      "Keep raw and normalized traces separate.",
+      "Preserve skipped, blocked, and unsupported cases without converting them into zero scores."
+    ]
+  },
+  "evidence": {
+    "download_manifest_path": null,
+    "checksum_list_path": null,
+    "license_snapshot_path": null,
+    "run_log_path": null,
+    "result_report_path": null
+  },
+  "scores": {
+    "overall": null,
+    "by_split": null,
+    "by_metric": null
+  },
+  "notes": [
+    "This is a template only.",
+    "No dataset has been downloaded.",
+    "No benchmark has been run."
+  ]
+}

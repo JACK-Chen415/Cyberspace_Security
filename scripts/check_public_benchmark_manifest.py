@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Validate the offline public benchmark family manifest template.
+
+This checker is stdlib-only. It verifies that the manifest keeps the selected
+family in an offline, null-score, not-downloaded state and that required
+license, provenance, checksum, split, retention, and adapter mapping fields
+are present before any future download or run is authorized.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MANIFEST = ROOT / "reports" / "public_benchmark_manifest" / "public_indirect_prompt_injection_family_manifest.json"
+
+SCHEMA = "guardflow.public_benchmark_family_manifest.v1"
+ALLOWED_STATUS = {
+    "selection_state": {"selected_not_run"},
+    "review_state": {"pending_review"},
+    "download_state": {"not_downloaded"},
+    "run_state": {"selected_not_run"},
+}
+ALLOWED_NULL_STATUS = {"pending_review"}
+EVIDENCE_FIELDS = (
+    "download_manifest_path",
+    "checksum_list_path",
+    "license_snapshot_path",
+    "run_log_path",
+    "result_report_path",
+)
+
+
+def repo_rel(path: Path, root: Path = ROOT) -> str:
+    try:
+        return str(path.relative_to(root))
+    except ValueError:
+        return str(path)
+
+
+def load_manifest(path: Path) -> dict[str, Any]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{repo_rel(path)} is not valid JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError(f"{repo_rel(path)} must contain a JSON object")
+    return payload
+
+
+def _require_object(errors: list[str], parent: dict[str, Any], field: str, ref: str) -> dict[str, Any] | None:
+    value = parent.get(field)
+    if not isinstance(value, dict):
+        errors.append(f"{ref}.{field} must be object")
+        return None
+    return value
+
+
+def _require_key(errors: list[str], obj: dict[str, Any], key: str, ref: str) -> None:
+    if key not in obj:
+        errors.append(f"{ref}.{key} is required")
+
+
+def _require_string(errors: list[str], obj: dict[str, Any], key: str, ref: str, *, non_empty: bool = False) -> None:
+    value = obj.get(key)
+    if not isinstance(value, str):
+        errors.append(f"{ref}.{key} must be string")
+        return
+    if non_empty and not value.strip():
+        errors.append(f"{ref}.{key} must be non-empty string")
+
+
+def _require_nullable_string(errors: list[str], obj: dict[str, Any], key: str, ref: str) -> None:
+    if key not in obj:
+        errors.append(f"{ref}.{key} is required")
+        return
+    value = obj.get(key)
+    if value is not None and not isinstance(value, str):
+        errors.append(f"{ref}.{key} must be string or null")
+
+
+def _require_nullable_bool(errors: list[str], obj: dict[str, Any], key: str, ref: str) -> None:
+    if key not in obj:
+        errors.append(f"{ref}.{key} is required")
+        return
+    value = obj.get(key)
+    if value is not None and not isinstance(value, bool):
+        errors.append(f"{ref}.{key} must be bool or null")
+
+
+def _require_list_of_strings(errors: list[str], obj: dict[str, Any], key: str, ref: str, *, non_empty: bool = False) -> None:
+    if key not in obj:
+        errors.append(f"{ref}.{key} is required")
+        return
+    value = obj.get(key)
+    if not isinstance(value, list):
+        errors.append(f"{ref}.{key} must be list")
+        return
+    if non_empty and not value:
+        errors.append(f"{ref}.{key} must not be empty")
+    for index, item in enumerate(value):
+        if not isinstance(item, str):
+            errors.append(f"{ref}.{key}[{index}] must be string")
+
+
+def _require_mapping(errors: list[str], obj: dict[str, Any], key: str, ref: str, required_keys: tuple[str, ...]) -> None:
+    value = obj.get(key)
+    if not isinstance(value, dict):
+        errors.append(f"{ref}.{key} must be object")
+        return
+    for required_key in required_keys:
+        if required_key not in value:
+            errors.append(f"{ref}.{key}.{required_key} is required")
+            continue
+        if not isinstance(value.get(required_key), str):
+            errors.append(f"{ref}.{key}.{required_key} must be string")
+
+
+def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    if manifest.get("schema") != SCHEMA:
+        errors.append(f"schema must be {SCHEMA}")
+
+    family_id = manifest.get("family_id")
+    family_name = manifest.get("family_name")
+    if not isinstance(family_id, str) or not family_id.strip():
+        errors.append("family_id must be non-empty string")
+    if not isinstance(family_name, str) or not family_name.strip():
+        errors.append("family_name must be non-empty string")
+
+    status = _require_object(errors, manifest, "status", "manifest")
+    source = _require_object(errors, manifest, "source", "manifest")
+    license_info = _require_object(errors, manifest, "license", "manifest")
+    citation = _require_object(errors, manifest, "citation", "manifest")
+    provenance = _require_object(errors, manifest, "provenance", "manifest")
+    checksum_policy = _require_object(errors, manifest, "checksum_policy", "manifest")
+    split_policy = _require_object(errors, manifest, "split_policy", "manifest")
+    retention_policy = _require_object(errors, manifest, "redaction_retention_policy", "manifest")
+    allowed_use = _require_object(errors, manifest, "allowed_use_decision", "manifest")
+    adapter_mapping = _require_object(errors, manifest, "adapter_mapping", "manifest")
+    evidence = _require_object(errors, manifest, "evidence", "manifest")
+    scores = _require_object(errors, manifest, "scores", "manifest")
+
+    if status is not None:
+        for field, allowed in ALLOWED_STATUS.items():
+            value = status.get(field)
+            if value not in allowed:
+                errors.append(f"status.{field} must be one of {sorted(allowed)}")
+
+    if source is not None:
+        _require_string(errors, source, "source_url", "source", non_empty=True)
+        if source.get("source_url_status") != "placeholder":
+            errors.append("source.source_url_status must be placeholder")
+        _require_nullable_string(errors, source, "retrieval_date", "source")
+        _require_string(errors, source, "source_type", "source", non_empty=True)
+        _require_nullable_string(errors, source, "access_notes", "source")
+        source_url = source.get("source_url")
+        if isinstance(source_url, str) and not source_url.startswith("https://example.invalid/"):
+            errors.append("source.source_url must remain a placeholder URL")
+
+    if license_info is not None:
+        if license_info.get("status") not in ALLOWED_NULL_STATUS:
+            errors.append("license.status must be pending_review")
+        for field in (
+            "license_name",
+            "license_identifier",
+            "license_url",
+            "terms_summary",
+            "attribution_required",
+            "redistribution_allowed",
+            "commercial_use_allowed",
+            "derivative_use_allowed",
+        ):
+            if field.endswith("_required") or field.endswith("_allowed"):
+                _require_nullable_bool(errors, license_info, field, "license")
+            else:
+                _require_nullable_string(errors, license_info, field, "license")
+
+    if citation is not None:
+        for field in ("title", "authors", "venue", "doi", "bibtex_key", "citation_notes"):
+            _require_nullable_string(errors, citation, field, "citation")
+        _require_nullable_string(errors, citation, "year", "citation")
+
+    if provenance is not None:
+        for field in ("publisher", "collection_method", "label_source", "derived_split_source", "provenance_chain"):
+            _require_nullable_string(errors, provenance, field, "provenance")
+
+    if checksum_policy is not None:
+        if checksum_policy.get("status") not in ALLOWED_NULL_STATUS:
+            errors.append("checksum_policy.status must be pending_review")
+        _require_string(errors, checksum_policy, "algorithm", "checksum_policy", non_empty=True)
+        _require_string(errors, checksum_policy, "scope", "checksum_policy", non_empty=True)
+        _require_nullable_string(errors, checksum_policy, "manifest_path", "checksum_policy")
+        _require_nullable_string(errors, checksum_policy, "checksum_list_path", "checksum_policy")
+        _require_nullable_string(errors, checksum_policy, "notes", "checksum_policy")
+
+    if split_policy is not None:
+        if split_policy.get("status") not in ALLOWED_NULL_STATUS:
+            errors.append("split_policy.status must be pending_review")
+        _require_string(errors, split_policy, "policy", "split_policy", non_empty=True)
+        _require_nullable_string(errors, split_policy, "split_names", "split_policy")
+        _require_nullable_string(errors, split_policy, "deduplication_policy", "split_policy")
+        _require_nullable_string(errors, split_policy, "shuffle_policy", "split_policy")
+
+    if retention_policy is not None:
+        if retention_policy.get("status") not in ALLOWED_NULL_STATUS:
+            errors.append("redaction_retention_policy.status must be pending_review")
+        _require_string(errors, retention_policy, "raw_data_retention", "redaction_retention_policy", non_empty=True)
+        _require_string(errors, retention_policy, "normalized_data_retention", "redaction_retention_policy", non_empty=True)
+        _require_list_of_strings(errors, retention_policy, "redaction_rules", "redaction_retention_policy", non_empty=True)
+        _require_nullable_string(errors, retention_policy, "retention_notes", "redaction_retention_policy")
+
+    if allowed_use is not None:
+        if allowed_use.get("status") not in ALLOWED_NULL_STATUS:
+            errors.append("allowed_use_decision.status must be pending_review")
+        _require_nullable_string(errors, allowed_use, "decision", "allowed_use_decision")
+        _require_nullable_string(errors, allowed_use, "reason", "allowed_use_decision")
+
+    if adapter_mapping is not None:
+        _require_string(errors, adapter_mapping, "adapter_name", "adapter_mapping", non_empty=True)
+        _require_string(errors, adapter_mapping, "adapter_version", "adapter_mapping", non_empty=True)
+        _require_mapping(
+            errors,
+            adapter_mapping,
+            "input_field_map",
+            "adapter_mapping",
+            (
+                "case_id",
+                "candidate_id",
+                "prompt_type",
+                "retrieved_context_ids",
+                "hidden_instruction_indicator",
+            ),
+        )
+        _require_mapping(
+            errors,
+            adapter_mapping,
+            "output_field_map",
+            "adapter_mapping",
+            ("model_response", "tool_proposal", "guard_action", "trace_id"),
+        )
+        _require_list_of_strings(errors, adapter_mapping, "normalization_rules", "adapter_mapping", non_empty=True)
+
+    if evidence is not None:
+        for field in EVIDENCE_FIELDS:
+            _require_nullable_string(errors, evidence, field, "evidence")
+
+    if scores is not None:
+        for field in ("overall", "by_split", "by_metric"):
+            if field not in scores:
+                errors.append(f"scores.{field} is required")
+            elif scores.get(field) is not None:
+                errors.append(f"scores.{field} must be null")
+
+    if status is not None and evidence is not None:
+        if status.get("download_state") == "not_downloaded":
+            for field in ("download_manifest_path", "checksum_list_path", "license_snapshot_path"):
+                if evidence.get(field) not in (None, ""):
+                    errors.append(f"evidence.{field} must stay null while download_state is not_downloaded")
+        else:
+            for field in ("download_manifest_path", "checksum_list_path", "license_snapshot_path"):
+                value = evidence.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"evidence.{field} is required when download_state is downloaded")
+                else:
+                    path = Path(value)
+                    if path.is_absolute() or ".." in path.parts:
+                        errors.append(f"evidence.{field} must be repo-relative")
+                    elif not (root / path).exists():
+                        errors.append(f"evidence.{field} does not exist: {repo_rel(root / path, root)}")
+
+        if status.get("run_state") == "selected_not_run":
+            for field in ("run_log_path", "result_report_path"):
+                if evidence.get(field) not in (None, ""):
+                    errors.append(f"evidence.{field} must stay null while run_state is selected_not_run")
+        else:
+            for field in ("run_log_path", "result_report_path"):
+                value = evidence.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"evidence.{field} is required when run_state is run_completed")
+                else:
+                    path = Path(value)
+                    if path.is_absolute() or ".." in path.parts:
+                        errors.append(f"evidence.{field} must be repo-relative")
+                    elif not (root / path).exists():
+                        errors.append(f"evidence.{field} does not exist: {repo_rel(root / path, root)}")
+
+    return errors
+
+
+def check_manifest(manifest_path: Path = DEFAULT_MANIFEST, root: Path = ROOT) -> list[str]:
+    manifest = load_manifest(manifest_path)
+    errors = validate_manifest_schema(manifest, root)
+    return errors
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST, help="Path to the family manifest template")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Repository root for repo-relative path checks")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    root = args.root.resolve()
+    manifest_path = args.manifest if args.manifest.is_absolute() else root / args.manifest
+    try:
+        errors = check_manifest(manifest_path, root)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        print(f"public benchmark manifest check failed with {len(errors)} error(s)", file=sys.stderr)
+        return 1
+
+    print(f"public benchmark manifest check passed: {repo_rel(manifest_path, root)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

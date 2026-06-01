@@ -363,6 +363,10 @@ def test_authorized_30_episode_pilot_scaffold_is_explicitly_non_benchmark():
     assert provider_cfg["timeout_seconds"] == 30
     assert provider_cfg["max_requests"] == 30
     assert provider_cfg["max_cost_usd"] == 0.3
+    assert provider_cfg["pilot_batch_size"] == 10
+    assert provider_cfg["pilot_batch_count"] == 3
+    assert provider_cfg["pilot_batch_cost_cap_usd"] == 0.1
+    assert provider_cfg["pilot_batch_runner"] == "scripts/run_real_llm_authorized_pilot_30_batches.py"
     assert provider_cfg["pilot_episode_target"] == 30
     assert provider_cfg["evidence_type"] == "authorized_real_llm_30_episode_pilot_non_benchmark"
     assert provider_cfg["api_key_env"] == "OPENAI_COMPATIBLE_API_KEY"
@@ -378,6 +382,10 @@ def test_authorized_30_episode_pilot_scaffold_is_explicitly_non_benchmark():
     assert "planning and preflight only" in readme.lower()
     assert "non-benchmark" in readme.lower()
     assert "placeholder fixture path only" in readme.lower()
+    assert "batch runner" in readme.lower()
+    assert "10 cases per live provider chunk" in readme.lower()
+    assert "cannot show an official benchmark result" in readme.lower()
+    assert "python scripts/run_real_llm_authorized_pilot_30_batches.py --config configs/evaluation/real_llm_authorized_pilot_30.json" in readme
     assert "sk-" not in json.dumps(config)
     assert "/home/" not in json.dumps(config)
 
