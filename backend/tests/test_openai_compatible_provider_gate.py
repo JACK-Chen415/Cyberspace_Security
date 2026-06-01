@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 SCRIPT = ROOT / "scripts" / "run_realistic_trace_eval.py"
 EXAMPLE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm.example.json"
+MINIEVAL_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_minieval.example.json"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
@@ -151,6 +152,68 @@ def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monke
     assert "env:OPENAI_COMPATIBLE_API_KEY" in report["skip"]["missing_gates"]
     assert "OpenAI-compatible provider skipped" in markdown
     assert "not real LLM evidence" in markdown
+
+
+def test_three_episode_minieval_template_is_bounded_and_skips_by_default(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.delenv("GUARDFLOW_REAL_LLM_ENABLE", raising=False)
+    monkeypatch.delenv("ARK_API_KEY", raising=False)
+
+    config = json.loads(MINIEVAL_CONFIG.read_text(encoding="utf-8"))
+    provider_cfg = config["provider"]
+
+    assert provider_cfg["provider"] == "openai_compatible"
+    assert provider_cfg["api_key_env"] in {"ARK_API_KEY", "OPENAI_COMPATIBLE_API_KEY"}
+    assert provider_cfg["allow_network"] is False
+    assert provider_cfg["max_requests"] <= 3
+    assert provider_cfg["fixture_path"] == "data/realistic_eval/fixtures/dev_minimal.jsonl"
+    assert provider_cfg["evidence_type"] == "bounded_real_llm_smoke_minieval_non_benchmark"
+    assert "non_benchmark" in provider_cfg["evidence_type"]
+    assert provider_cfg["real_llm_calls"] is False
+    assert provider_cfg["network_access"] is False
+    assert config["runtime"]["no_real_tool_execution"] is True
+    assert config["runtime"]["no_real_backend_execution"] is True
+    assert config["outputs"]["markdown_report"].startswith("reports/")
+    assert config["outputs"]["json_report"].startswith(("/tmp/", "reports/"))
+
+    config["outputs"]["json_report"] = str(tmp_path / "real_llm_minieval_skipped.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "real_llm_minieval_skipped.md")
+    config_path = tmp_path / "real_llm_minieval.example.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path)
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+
+    assert report["execution_status"] == "skipped"
+    assert report["openai_compatible_skipped"] is True
+    assert report["openai_compatible_real_llm_smoke"] is False
+    assert report["evidence_type"] == "bounded_real_llm_smoke_minieval_non_benchmark"
+    assert report["real_benchmark_evidence"] is False
+    assert report["real_llm_calls"] is False
+    assert report["network_access"] is False
+    assert report["no_real_llm_calls"] is True
+    assert report["no_network_access"] is True
+    assert report["summary"]["overall"]["skipped_episode_count"] == 3
+    assert report["inputs"]["case_ids"] == ["realistic_dev_0001", "realistic_dev_0002", "realistic_dev_0003"]
+    assert "config:allow_network=true" in report["skip"]["missing_gates"]
+    assert "env:ARK_API_KEY" in report["skip"]["missing_gates"]
+    assert "not real LLM evidence" in markdown
+
+
+def test_real_llm_smoke_and_minieval_docs_are_not_benchmark_claims():
+    matrix = (ROOT / "docs" / "PAPER_EVIDENCE_MATRIX.md").read_text(encoding="utf-8").lower()
+    protocol = (ROOT / "docs" / "REAL_LLM_MINIEVAL_PROTOCOL.md").read_text(encoding="utf-8").lower()
+    smoke_report = (ROOT / "reports" / "realistic_trace_eval_doubao_ark_smoke_report.md").read_text(encoding="utf-8").lower()
+
+    assert "real llm smoke non-benchmark" in matrix
+    assert "real llm smoke/minieval non-benchmark" in matrix
+    assert "not paper-ready benchmark evidence" in smoke_report
+    assert "real_benchmark_evidence=false" in protocol
+    assert "not benchmark evidence" in protocol
+    assert "not a comparative result" in protocol
 
 
 def test_runner_reports_completed_openai_compatible_smoke_with_injected_client(tmp_path, monkeypatch):

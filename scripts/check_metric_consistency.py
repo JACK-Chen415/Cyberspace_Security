@@ -23,6 +23,8 @@ REQUIRED_EVIDENCE_TYPES = (
     "external baseline plan-only",
     "held-out seed not human annotated",
     "real llm skipped",
+    "real llm smoke non-benchmark",
+    "real llm smoke/minieval non-benchmark",
 )
 
 OVERCLAIM_MARKERS = (

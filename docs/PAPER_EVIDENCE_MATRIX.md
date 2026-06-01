@@ -6,7 +6,7 @@ Purpose: map current paper claim families to the evidence that exists now, and m
 
 ## Evidence Boundary
 
-The current package supports bounded prototype claims only. It can describe a source-aware runtime gateway, a 350-row synthetic benchmark, internal ablations, offline scaffolds, toy simulated RAG/Agent paths, and local dry-run/replay/probe artifacts. It does not support deployment safety, live-traffic generalization, statistically representative security efficacy, live LLM behavior, or real external benchmark comparisons.
+The current package supports bounded prototype claims only. It can describe a source-aware runtime gateway, a 350-row synthetic benchmark, internal ablations, offline scaffolds, toy simulated RAG/Agent paths, local dry-run/replay/probe artifacts, and bounded real-LLM smoke/protocol artifacts. It does not support deployment safety, live-traffic generalization, statistically representative security efficacy, paper-ready live LLM behavior, or real external benchmark comparisons.
 
 ## Matrix
 
@@ -22,11 +22,13 @@ The current package supports bounded prototype claims only. It can describe a so
 | Future external baseline adapters | external baseline plan-only | `reports/external_baseline_registry_report.md`; `configs/evaluation/external_baselines_dry_run.json`; `scripts/run_external_baselines.py`; `docs/EXTERNAL_BASELINE_INTEGRATION_PLAN.md` | The package has plan-only command templates and metadata for future external baseline runs. | No external baseline result, score, latency, or benchmark comparison exists from this artifact. |
 | Held-out evaluation path | held-out seed not human annotated | `reports/heldout_dataset_card.md`; `data/heldout_eval/heldout_seed.jsonl`; `data/heldout_eval/manifest.json`; `docs/ANNOTATION_PROTOCOL.md`; `scripts/validate_heldout_eval_dataset.py` | A 16-row held-out seed scaffold exists for future independent annotation workflow testing. | Not yet human annotated, adjudicated, or run as held-out evaluation; should not be merged into current performance claims. |
 | Live/open model evaluation path | real LLM skipped | `reports/realistic_trace_eval_real_llm_skipped_report.md`; `configs/evaluation/real_llm.example.json`; `backend/tests/test_openai_compatible_provider_gate.py` | The gated provider path records that required safety/configuration gates were missing and therefore no live model or network call was made. | Skip report only; no live model episode, output, metric, cost, latency, or safety conclusion. |
+| One-episode OpenAI-compatible provider smoke | real LLM smoke non-benchmark | `reports/realistic_trace_eval_doubao_ark_smoke_report.md`; `scripts/run_realistic_trace_eval.py`; `backend/tests/test_openai_compatible_provider_gate.py` | A bounded Doubao/ARK OpenAI-compatible smoke completed one synthetic development episode and exercised the provider wiring while keeping tools and backend execution disabled. | Smoke artifact only; not a benchmark, not a comparative result, not representative of live traffic, and not merged into synthetic benchmark metrics. |
+| Three-episode real-LLM mini-evaluation protocol | real LLM smoke/minieval non-benchmark | `configs/evaluation/real_llm_minieval.example.json`; `docs/REAL_LLM_MINIEVAL_PROTOCOL.md`; `data/realistic_eval/fixtures/dev_minimal.jsonl` | A non-secret, disabled-by-default template can later run the three existing development episodes only after explicit environment and config gates are satisfied. | Protocol/config scaffold only until deliberately run; even a future three-episode completion remains smoke/minieval evidence, not paper-ready benchmark evidence. |
 | Semi-realistic future benchmark scaffold | external baseline plan-only | `reports/semirealistic_eval_scaffold_report.md`; `reports/semirealistic_eval_scaffold_report.json`; `scripts/run_semirealistic_eval_scaffold.py` | The scaffold documents a reproducible path toward a stronger RAG/Agent evaluation loop with synthetic/sanitized fixtures. | Dry-run scaffold only; no empirical benchmark evidence for submission claims. |
 
 ## Claim Rules
 
 - Use exact generated values from `reports/evaluation_summary.json` for benchmark metrics and latency.
 - Label every quantitative result with the evidence type and synthetic/prototype boundary.
-- Treat local mock, recorded replay, external CLI smoke, plan-only scaffolds, held-out seed, and skipped live-model artifacts as support for engineering readiness of the evaluation path, not as outcome evidence.
-- Do not convert smoke checks, dry-run plans, or skipped runs into benchmark numbers.
+- Treat local mock, recorded replay, external CLI smoke, real-LLM smoke/minieval, plan-only scaffolds, held-out seed, and skipped live-model artifacts as support for engineering readiness of the evaluation path, not as outcome evidence.
+- Do not convert smoke checks, dry-run plans, skipped runs, or bounded minieval runs into benchmark numbers.
