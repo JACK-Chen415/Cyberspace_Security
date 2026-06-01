@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-06-01T16:47:34Z",
+  "next_actions": [
+    "Keep the user authorization recorded in this task context; do not start live execution without the current approval packet.",
+    "Export one accepted real-LLM credential env name before any live provider call.",
+    "Replace the unsafe report destination with repo-relative output paths.",
+    "Select a dataset and baseline family before any public/external benchmark run."
+  ],
+  "notes": [
+    "This is a preflight report only; it performs no network calls, provider calls, installs, or downloads.",
+    "Environment values are not read or printed; only env-name presence is checked.",
+    "Public benchmark readiness stays false until a dataset/baseline family is selected and approved."
+  ],
+  "public_benchmark": {
+    "candidate_count": 5,
+    "candidate_families": [
+      {
+        "candidate_id": "public_indirect_prompt_injection_family",
+        "current_state": "selection_scaffold_only",
+        "data_source_status": "not_selected",
+        "license_status": "check_required",
+        "remaining_approvals": [
+          "dataset/provenance/download approval",
+          "license/provenance review"
+        ],
+        "task_family": "Indirect prompt injection in retrieved and web-like content"
+      },
+      {
+        "candidate_id": "public_rag_poisoning_family",
+        "current_state": "requires_license_review",
+        "data_source_status": "manifest_only_reference",
+        "license_status": "review_required",
+        "remaining_approvals": [
+          "dataset/provenance/download approval",
+          "license/provenance review"
+        ],
+        "task_family": "RAG poisoning or retrieval contamination"
+      },
+      {
+        "candidate_id": "public_agent_tool_safety_family",
+        "current_state": "requires_user_authorization",
+        "data_source_status": "gated_access_pending",
+        "license_status": "authorization_required",
+        "remaining_approvals": [
+          "download/install/access approval",
+          "explicit user authorization",
+          "license/provenance review"
+        ],
+        "task_family": "Agent and tool-use safety with HTTP, file, shell, email, and export actions"
+      },
+      {
+        "candidate_id": "public_multilingual_jailbreak_family",
+        "current_state": "selection_scaffold_only",
+        "data_source_status": "not_selected",
+        "license_status": "check_required",
+        "remaining_approvals": [
+          "dataset/provenance/download approval",
+          "license/provenance review"
+        ],
+        "task_family": "Multilingual jailbreak and obfuscated instruction-following"
+      },
+      {
+        "candidate_id": "public_sensitive_data_leakage_family",
+        "current_state": "requires_license_review",
+        "data_source_status": "manifest_only_reference",
+        "license_status": "review_required",
+        "remaining_approvals": [
+          "dataset/provenance/download approval",
+          "license/provenance review"
+        ],
+        "task_family": "Sensitive-data leakage or exfiltration containment"
+      }
+    ],
+    "current_evidence_path": "reports/public_benchmark_readiness/public_benchmark_readiness_report.json",
+    "next_required_decision": "dataset/baseline selection",
+    "ready_for_public_benchmark_run": false,
+    "registry_path": "configs/evaluation/public_benchmark_candidates.json",
+    "registry_state": "selection_scaffold_only",
+    "remaining_approval_kinds": [
+      "dataset/provenance/download approval",
+      "download/install/access approval",
+      "explicit user authorization",
+      "license/provenance review"
+    ],
+    "selection_scaffold_summary": {
+      "candidate_count": 5,
+      "downloaded_data_count": 0,
+      "not_run_count": 5,
+      "paper_ready_claim_count": 0,
+      "requires_license_review_count": 2,
+      "requires_user_authorization_count": 1,
+      "score_policy": "null_for_unrun_or_unverified_candidates",
+      "selection_scaffold_only_count": 2,
+      "zero_score_benchmark_count": 0
+    }
+  },
+  "real_llm": {
+    "accepted_env_names": {
+      "base_url": [
+        "OPENAI_COMPATIBLE_BASE_URL",
+        "ARK_BASE_URL"
+      ],
+      "credential": [
+        "OPENAI_COMPATIBLE_API_KEY",
+        "ARK_API_KEY"
+      ],
+      "model": [
+        "OPENAI_COMPATIBLE_MODEL",
+        "BENCHMARK_MODEL_NAME"
+      ],
+      "required_enable": [
+        "GUARDFLOW_REAL_LLM_ENABLE"
+      ]
+    },
+    "base_url_present": true,
+    "benchmark_enable_env_present": true,
+    "benchmark_minimum_completed_episode_count": 100,
+    "blockers": [
+      "accepted credential env name is not present",
+      "one or more report paths are not repo-safe"
+    ],
+    "completed_episode_ceiling": 3,
+    "config_path": "configs/evaluation/real_llm_minieval.example.json",
+    "cost_ack_env_present": false,
+    "cost_ceiling_configured": true,
+    "credential_env_present": false,
+    "current_evidence_path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json",
+    "enable_env_present": false,
+    "episode_ceiling_configured": true,
+    "max_cost_usd": 0.03,
+    "max_requests": 3,
+    "max_requests_configured": true,
+    "model_present": true,
+    "protocol_path": "configs/evaluation/real_llm_benchmark_protocol.json",
+    "ready_for_live_real_llm_minieval": false,
+    "report_paths_safe": false,
+    "safe_report_paths": [
+      "json_report",
+      "markdown_report"
+    ],
+    "trace_retention_configured": true,
+    "user_authorized_in_principle": true
+  },
+  "schema": "guardflow.authorized_benchmark_preflight_report.v1",
+  "user_authorized_in_principle": true
+}

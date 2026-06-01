@@ -899,6 +899,13 @@
           "description": "Offline readiness gate that classifies smoke/minieval evidence and records benchmark blockers."
         },
         {
+          "path": "scripts/check_authorized_benchmark_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only authorization-aware preflight for real-LLM and public benchmark execution."
+        },
+        {
           "path": "reports/realistic_trace_eval_real_llm_skipped_report.md",
           "kind": "file",
           "required": true,
@@ -927,11 +934,32 @@
           "description": "Reviewer-facing readiness report for the future real-LLM benchmark protocol."
         },
         {
+          "path": "reports/authorized_benchmark_preflight/authorized_benchmark_preflight_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable authorization-aware preflight report for live real-LLM and public benchmark execution."
+        },
+        {
+          "path": "reports/authorized_benchmark_preflight/authorized_benchmark_preflight_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing authorization-aware preflight report for live real-LLM and public benchmark execution."
+        },
+        {
           "path": "backend/tests/test_real_llm_benchmark_readiness.py",
           "kind": "file",
           "required": true,
           "availability": "committed",
           "description": "Focused tests for real-LLM benchmark readiness classification and authorization gates."
+        },
+        {
+          "path": "backend/tests/test_authorized_benchmark_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the authorization-aware benchmark preflight and report sanitization."
         }
       ]
     }
