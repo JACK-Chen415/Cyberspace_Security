@@ -1,0 +1,36 @@
+{
+  "current_state": "label_grounding_package_prepared",
+  "human_labeling_path": {
+    "minimum_independent_annotators": 2,
+    "must_not_claim_until_complete": [
+      "human-labeled BIPIA text-attack accuracy",
+      "IAA",
+      "adjudicated labels",
+      "ground-truth text-attack success metrics"
+    ],
+    "required_inputs": [
+      "text_attack_annotation_packet.jsonl",
+      "text_attack_annotation_schema.json",
+      "text_attack_annotation_instructions.md"
+    ],
+    "required_outputs_before_claims": [
+      "completed annotator exports",
+      "validation logs",
+      "pre-adjudication agreement statistics",
+      "adjudication record for disagreements"
+    ],
+    "status": "requires_authorization"
+  },
+  "model_backed_benchmark_path": {
+    "currently_authorized": false,
+    "requires": [
+      "explicit model/provider selection",
+      "credential handling outside the repository",
+      "network/API approval",
+      "raw trace retention/redaction policy",
+      "confirmation that text-attack ground truth source is human/adjudicated or source-provided"
+    ],
+    "status": "requires_separate_authorization"
+  },
+  "schema": "guardflow.bipia_next_step_authorization_packet.v1"
+}

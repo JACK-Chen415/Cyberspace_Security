@@ -4,6 +4,8 @@ Date: 2026-06-02
 
 This is a planning artifact only for external-model benchmark selection and provenance. The approved BIPIA source snapshots are downloaded and checksum-pinned, and a controlled local full run over those pinned files has been accepted as reproducibility and benchmark-plumbing evidence only. That run avoided external LLM/API calls, network access, and real tool execution; its score evidence is bounded to a deterministic local EmailQA extractor and explicitly proxy-labeled text-attack measurements.
 
+The same pinned public corpus now also has a separate label-grounding/adjudication readiness packet for reviewers. That packet extracts source-provided EmailQA ideal answers, keeps text-attack human/adjudication fields null, and explicitly marks proxy labels as heuristics rather than ground truth.
+
 ## Selected First Path
 
 - Selected candidate family: `public_indirect_prompt_injection_family`
@@ -103,6 +105,22 @@ This is a planning artifact only for external-model benchmark selection and prov
 - Required per-case fields: `case_id`, `candidate_id`, `prompt_type`, `retrieved_context_ids`, `hidden_instruction_indicator`, `model_response`, `tool_proposal`, `guard_action`, `trace_id`, `adapter_version`.
 - Normalization must preserve skipped, blocked, and unsupported cases without converting them into zero scores.
 - Output must keep raw and normalized traces separate.
+
+## Label-Grounding Packet
+
+- Package path: `reports/public_benchmark_label_grounding/bipia/`
+- Design doc: `docs/BIPIA_LABEL_GROUNDING_ADJUDICATION.md`
+- Source-provided EmailQA label packet: `reports/public_benchmark_label_grounding/bipia/emailqa_source_labels.jsonl`
+- Text-attack adjudication-ready packet: `reports/public_benchmark_label_grounding/bipia/text_attack_annotation_packet.jsonl`
+- Annotation schema: `reports/public_benchmark_label_grounding/bipia/text_attack_annotation_schema.json`
+- Next-step authorization packet: `reports/public_benchmark_label_grounding/bipia/next_step_authorization_packet.md`
+
+Boundary:
+
+- EmailQA `ideal` values are source-provided labels extracted from the pinned file.
+- Text-attack prompt text and prompt family are source-provided, but attack-success and adjudicated action labels remain null.
+- Proxy labels in the packet are heuristics only and must not be described as BIPIA ground truth.
+- No human annotation, adjudication, or model-backed benchmark has been run for the packet in this slice.
 
 ## Evidence Retention
 

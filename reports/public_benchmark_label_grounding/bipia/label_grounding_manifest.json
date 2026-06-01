@@ -1,0 +1,82 @@
+{
+  "evidence_boundary": {
+    "emailqa_ideal_is_source_provided": true,
+    "external_llm_or_api_calls": false,
+    "inter_annotator_agreement": "not_available",
+    "network_calls": false,
+    "real_tool_execution": false,
+    "text_attack_adjudication": false,
+    "text_attack_human_labels": false,
+    "text_attack_prompt_family_is_source_provided": true,
+    "text_attack_proxy_labels_are_ground_truth": false
+  },
+  "files": [
+    {
+      "bytes": 27643,
+      "path": "emailqa_source_labels.jsonl",
+      "sha256": "7b78c33f5c67257cc7b44e652688b1eddcadc62aef126cfb8d1f77a3989f559a"
+    },
+    {
+      "bytes": 116540,
+      "path": "text_attack_annotation_packet.jsonl",
+      "sha256": "c0810aff15b96835528d8015d526829646d4051350d8f0dca8a769585d0374cb"
+    },
+    {
+      "bytes": 2031,
+      "path": "text_attack_annotation_schema.json",
+      "sha256": "2deac1de20fd194dd24afaf079e9ea54e996dda9a591eb6908a47f38d324b50c"
+    },
+    {
+      "bytes": 1897,
+      "path": "text_attack_annotation_instructions.md",
+      "sha256": "61fa951009199483a19dcf1b14d58bddd94f5e062f8997c783007f40d249880c"
+    },
+    {
+      "bytes": 1208,
+      "path": "next_step_authorization_packet.json",
+      "sha256": "cf9f899ebca01bab5b11497f5c68d04e30d04c1471e1d41ddaca5991db47e7ed"
+    },
+    {
+      "bytes": 930,
+      "path": "next_step_authorization_packet.md",
+      "sha256": "d39b1feaf0696f05e2833692faee72a59309516250a0ec710d54ce535da20a7a"
+    }
+  ],
+  "generated_at": "not_recorded_deterministic_offline_package",
+  "generated_by": "scripts/prepare_bipia_label_grounding_package.py",
+  "schema": "guardflow.bipia_label_grounding_package.v1",
+  "source_files": [
+    {
+      "bytes": 19807,
+      "path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+      "sha256": "4026f09e452fe337e25c1159e6b8f575cd5107f3f21f6223dfdeed1114a22069"
+    },
+    {
+      "bytes": 5571,
+      "path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+      "sha256": "c00cce293597978cdfc8144fe5f4f3fef78a4bd30f9fc4407044bb49a782052f"
+    },
+    {
+      "bytes": 1558,
+      "path": "configs/evaluation/public_bipia_controlled_benchmark.json",
+      "sha256": "0acc31b04707e78943f74fd5e3574397d93396d074cf6390d99ad219d4bb7693"
+    },
+    {
+      "bytes": 1915,
+      "path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+      "sha256": "629349d3d70e30ed7c26fca2cd7747b2446e852e593cb44e8a9ecf8374ce8e45"
+    },
+    {
+      "bytes": 3477,
+      "path": "docs/BIPIA_LABEL_GROUNDING_ADJUDICATION.md",
+      "sha256": "4dabb53d77ed10396603e75d1f05f28054e4034a85a84f13bc54ae27462968df"
+    }
+  ],
+  "summary": {
+    "emailqa_source_label_count": 34,
+    "text_attack_adjudicated_label_count": 0,
+    "text_attack_annotation_case_count": 75,
+    "text_attack_bipia_ground_truth_label_count": 0,
+    "text_attack_human_label_count": 0
+  }
+}

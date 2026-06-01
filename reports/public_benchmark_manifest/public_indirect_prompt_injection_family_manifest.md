@@ -10,6 +10,8 @@
 
 This file is selection metadata plus the pinned download boundary and controlled local run pointers, not external-model benchmark evidence. It records the verified public source for the first reversible step only: BIPIA EmailQA test plus the BIPIA text attack test file. It authorizes the approved download, checksum pinning, and accepted controlled local deterministic/proxy run. It does not authorize external LLM/API calls, networked benchmark execution, real tool execution, or external model scoring.
 
+The same selected corpus also has a separate label-grounding/adjudication readiness packet under `reports/public_benchmark_label_grounding/bipia/`. That packet extracts source-provided EmailQA ideal answers, keeps text-attack human and adjudication fields null, and keeps proxy labels explicitly out of the ground-truth slot.
+
 What this gives us:
 
 - A fixed checklist for the selected public-source metadata.
@@ -22,6 +24,7 @@ What it does not prove:
 - No external model benchmark run or score exists.
 - No paper-ready claim is supported.
 - No ground-truth text-attack success label exists for this slice.
+- No completed human labels, IAA, or adjudication exist yet for the label-grounding packet.
 
 ## Selected Source
 
@@ -45,6 +48,7 @@ What it does not prove:
 - Text-attack labels in this slice are heuristic/proxy labels, not BIPIA ground truth.
 - No external LLM/API calls, network access, or real tool execution were performed.
 - The run is reproducibility and benchmark-plumbing evidence only; it is not an external model benchmark or production-safety claim.
+- The label-grounding packet is readiness-only until independent annotators and adjudication records exist.
 
 ## Scope Decision
 

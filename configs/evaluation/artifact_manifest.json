@@ -1178,6 +1178,82 @@
       ]
     },
     {
+      "name": "public_bipia_label_grounding",
+      "description": "BIPIA label-grounding and adjudication-readiness package with source-provided EmailQA labels and null text-attack human/adjudication fields.",
+      "artifacts": [
+        {
+          "path": "scripts/prepare_bipia_label_grounding_package.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only generator and validator for the BIPIA label-grounding/adjudication package."
+        },
+        {
+          "path": "backend/tests/test_bipia_label_grounding_package.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for BIPIA source-label extraction, null human/adjudication fields, and proxy/non-ground-truth validation."
+        },
+        {
+          "path": "docs/BIPIA_LABEL_GROUNDING_ADJUDICATION.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Design doc explaining source-provided BIPIA fields, heuristic proxy labels, and human/adjudication requirements."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/label_grounding_manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Manifest for the BIPIA label-grounding package with checksums and evidence boundaries."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/emailqa_source_labels.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Extracted BIPIA EmailQA source-provided ideal-answer labels with row provenance and context hashes."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/text_attack_annotation_packet.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Annotation-ready BIPIA text-attack packet with null human/adjudication fields and explicit proxy/non-ground-truth markers."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/text_attack_annotation_schema.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Schema and field instructions for future BIPIA text-attack human annotation exports."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/text_attack_annotation_instructions.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer and annotator instructions for the blank BIPIA text-attack annotation packet."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/next_step_authorization_packet.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable next-step authorization packet for human labeling or separately approved model-backed execution."
+        },
+        {
+          "path": "reports/public_benchmark_label_grounding/bipia/next_step_authorization_packet.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown next-step authorization packet for human labeling or separately approved model-backed execution."
+        }
+      ]
+    },
+    {
       "name": "public_bipia_controlled_local_run",
       "description": "Controlled local BIPIA execution path with deterministic smoke and full selected-file local run outputs.",
       "artifacts": [

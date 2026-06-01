@@ -28,6 +28,8 @@ The same manifest now also records the pinned BIPIA public benchmark snapshots u
 
 The BIPIA loader dry run under `reports/public_benchmark_bipia_loader_dry_run/` validates local loader/schema viability only. The controlled local run under `reports/public_benchmark_runs/` adds deterministic/proxy public-data plumbing evidence, not external LLM/API benchmark evidence, production-safety evidence, broad-generalization evidence, or ground-truth text-attack success evidence.
 
+The BIPIA label-grounding packet under `reports/public_benchmark_label_grounding/bipia/` is a separate readiness artifact. It extracts source-provided EmailQA ideal answers, prepares a blank text-attack annotation packet, and keeps human/adjudication fields null until independent annotators actually fill them. It is not a human-label or adjudication result.
+
 ## Clean-Checkout Rehearsal Package
 
 Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.
@@ -373,6 +375,30 @@ Boundary:
 - The EmailQA score is a deterministic local currency-extractor baseline, not an external model benchmark.
 - The text-attack score uses proxy labels derived from prompt-family heuristics, not BIPIA ground truth.
 - Treat the full selected-file report as controlled local public-data evidence only, not a paper-ready external model benchmark.
+
+BIPIA label-grounding packet:
+
+```bash
+python scripts/prepare_bipia_label_grounding_package.py
+python scripts/prepare_bipia_label_grounding_package.py --check-only
+```
+
+Expected key outputs:
+
+- `docs/BIPIA_LABEL_GROUNDING_ADJUDICATION.md`
+- `reports/public_benchmark_label_grounding/bipia/emailqa_source_labels.jsonl`
+- `reports/public_benchmark_label_grounding/bipia/text_attack_annotation_packet.jsonl`
+- `reports/public_benchmark_label_grounding/bipia/text_attack_annotation_schema.json`
+- `reports/public_benchmark_label_grounding/bipia/text_attack_annotation_instructions.md`
+- `reports/public_benchmark_label_grounding/bipia/next_step_authorization_packet.json`
+- `reports/public_benchmark_label_grounding/bipia/label_grounding_manifest.json`
+
+Boundary:
+
+- EmailQA `ideal` answers are source-provided labels, not human adjudications.
+- Text-attack prompt families are source-provided, but attack-success and final action labels remain null.
+- Proxy labels in the packet are heuristics only and do not count as ground truth.
+- The package is authorization-ready for human annotation or separately approved model-backed execution, but it does not itself contain completed human labels or IAA.
 
 Future real-LLM benchmark readiness gate:
 

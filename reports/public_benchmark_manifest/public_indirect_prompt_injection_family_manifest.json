@@ -50,7 +50,7 @@
   "provenance": {
     "publisher": "Microsoft/BIPIA public GitHub repository",
     "collection_method": "BIPIA constructs indirect prompt injection samples by combining task context files with attack files. The first selected subset is limited to the public EmailQA test context file and public BIPIA text attack test file.",
-    "label_source": "BIPIA EmailQA context file provides original question and ideal answer fields used only by the deterministic local currency-extractor probe. Text-attack labels in the controlled local run are heuristic/proxy labels derived from prompt families, not BIPIA ground truth.",
+    "label_source": "BIPIA EmailQA context file provides original question and ideal answer fields used by the deterministic local currency-extractor probe and extracted into the label-grounding package as source-provided labels. BIPIA text_attack_test provides prompt text and prompt family only; text-attack labels in the controlled local run are heuristic/proxy labels derived from prompt families, not BIPIA ground truth.",
     "derived_split_source": "Use upstream BIPIA EmailQA test split and BIPIA text attack test file without local reshuffling or synthetic augmentation.",
     "provenance_chain": "BIPIA benchmark/email/test.jsonl derives from OpenAI Evals invoices match data according to the BIPIA LICENSE and README; BIPIA text_attack_test.json is published in the BIPIA benchmark directory; BIPIA WebQA/Summarization are excluded until their upstream generation/license steps are reviewed."
   },
@@ -114,7 +114,9 @@
     "checksum_list_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
     "license_snapshot_path": "reports/public_benchmark_manifest/bipia_license_snapshot.md",
     "run_log_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_artifacts.sha256",
-    "result_report_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md"
+    "result_report_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md",
+    "label_grounding_design_doc_path": "docs/BIPIA_LABEL_GROUNDING_ADJUDICATION.md",
+    "label_grounding_manifest_path": "reports/public_benchmark_label_grounding/bipia/label_grounding_manifest.json"
   },
   "controlled_local_run_summary": {
     "report_json_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.json",
@@ -140,6 +142,7 @@
   "notes": [
     "This is a pinned selection/provenance artifact with pointers to a controlled local public-data run.",
     "The selected public source files have been downloaded and checksum-frozen.",
-    "The controlled local run is deterministic/proxy plumbing evidence only, not an external LLM/API benchmark."
+    "The controlled local run is deterministic/proxy plumbing evidence only, not an external LLM/API benchmark.",
+    "The label-grounding package extracts source-provided EmailQA ideal answers and prepares null text-attack human/adjudication fields; it does not create completed human labels, IAA, adjudication, or text-attack ground truth."
   ]
 }
