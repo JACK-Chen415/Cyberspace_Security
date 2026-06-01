@@ -12,11 +12,21 @@
 
 This is a plan-only artifact. It does not claim a dataset download, a baseline install, a benchmark run, or any score.
 
+## Selected Source
+
+- Dataset/corpus: BIPIA EmailQA test split with BIPIA text attack test set.
+- Repository: `https://github.com/microsoft/BIPIA`
+- Benchmark directory: `https://github.com/microsoft/BIPIA/tree/main/benchmark`
+- Selected files: `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl` and `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json`
+- License: `MIT`, recorded from `https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE`
+- Allowed use decision: manifest selection only; no download or run is approved.
+
 ## Rationale
 
 - Lowest side-effect profile among the current candidates.
 - Fits existing retrieval/response inspection scaffolding.
 - Avoids gated access and mixed-provenance complexity.
+- Excludes BIPIA WebQA, Summarization, TableQA, and CodeQA until their upstream provenance and license paths are separately reviewed.
 
 ## Boundary
 

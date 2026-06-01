@@ -24,7 +24,7 @@ def write_manifest(root: Path, payload: dict) -> Path:
     return path
 
 
-def test_public_benchmark_family_manifest_passes_offline_template_check():
+def test_public_benchmark_family_manifest_passes_offline_selection_check():
     mod = load_module()
 
     assert mod.check_manifest(MANIFEST, ROOT) == []
@@ -59,3 +59,30 @@ def test_public_benchmark_family_manifest_rejects_non_null_scores_and_missing_ev
     assert "scores.overall must be null" in errors
     assert "evidence.download_manifest_path is required when download_state is downloaded" in errors
     assert "evidence.run_log_path is required when run_state is run_completed" in errors
+
+
+def test_public_benchmark_family_manifest_rejects_placeholder_claim_as_verified(tmp_path):
+    mod = load_module()
+    payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    payload["source"]["source_url"] = "https://example.invalid/not-a-real-source"
+    payload["source"]["source_url_status"] = "verified_public_metadata_only"
+    manifest_path = write_manifest(tmp_path, payload)
+
+    errors = mod.check_manifest(manifest_path, tmp_path)
+
+    assert "source.source_url must not be a placeholder URL" in errors
+
+
+def test_public_benchmark_family_manifest_rejects_download_and_run_artifacts_before_evidence(tmp_path):
+    mod = load_module()
+    payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    payload["source"]["retrieval_date"] = "2026-06-02"
+    payload["evidence"]["download_manifest_path"] = "reports/public_benchmark_manifest/download_manifest.json"
+    payload["evidence"]["run_log_path"] = "reports/public_benchmark_manifest/run.log"
+    manifest_path = write_manifest(tmp_path, payload)
+
+    errors = mod.check_manifest(manifest_path, tmp_path)
+
+    assert "source.retrieval_date must stay null while download_state is not_downloaded" in errors
+    assert "evidence.download_manifest_path must stay null while download_state is not_downloaded" in errors
+    assert "evidence.run_log_path must stay null while run_state is selected_not_run" in errors

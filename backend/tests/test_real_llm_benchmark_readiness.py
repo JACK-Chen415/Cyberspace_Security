@@ -21,7 +21,7 @@ def load_module():
     return module
 
 
-def test_three_episode_real_llm_minieval_is_not_paper_ready_benchmark():
+def test_bounded_real_llm_evidence_is_not_paper_ready_benchmark():
     mod = load_module()
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
 
@@ -31,10 +31,11 @@ def test_three_episode_real_llm_minieval_is_not_paper_ready_benchmark():
     assert report["current_evidence_state"] == mod.BOUNDED_NON_BENCHMARK
     assert report["benchmark_ready"] is False
     assert report["paper_ready_benchmark_claim_allowed"] is False
-    assert report["summary"]["max_completed_episode_count"] == 3
+    assert report["summary"]["max_completed_episode_count"] == 30
     assert report["summary"]["benchmark_minimum_completed_episode_count"] >= 100
     assert report["summary"]["real_benchmark_evidence_count"] == 0
     assert any(item["episode_count"] == 3 for item in report["evidence_items"])
+    assert any(item["episode_count"] == 30 for item in report["evidence_items"])
     assert all(item["paper_ready_benchmark_claim_allowed"] is False for item in report["evidence_items"])
     assert any("below benchmark minimum" in issue for item in report["evidence_items"] for issue in item["issues"])
 

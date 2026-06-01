@@ -1,4 +1,4 @@
-# Public Benchmark Family Manifest Template
+# Public Benchmark Family Manifest
 
 - `schema`: `guardflow.public_benchmark_family_manifest.v1`
 - `family_id`: `public_indirect_prompt_injection_family`
@@ -8,18 +8,33 @@
 - `status.run_state`: `selected_not_run`
 - `scores`: all `null`
 
-This file is a template, not evidence. It gives us one place to record the source URL placeholder, license fields, citation and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping before any dataset is downloaded.
+This file is selection metadata, not evidence. It records the verified public source for the first reversible step only: BIPIA EmailQA test plus the BIPIA text attack test file. It does not authorize download, install, run, or score collection.
 
 What this gives us:
 
 - A fixed checklist for the exact metadata we need before download.
 - A machine-readable place to keep the adapter field mapping stable.
 - A null-score offline gate that stays separate from any real benchmark run.
+- A concrete public source choice with explicit provenance and license notes.
 
 What it does not prove:
 
 - No dataset has been downloaded.
-- No license has been approved.
-- No split has been validated against a real corpus.
 - No benchmark run or score exists.
 - No paper-ready claim is supported.
+- No source file has been pinned by checksum yet.
+
+## Selected Source
+
+- Repository: `https://github.com/microsoft/BIPIA`
+- Benchmark directory: `https://github.com/microsoft/BIPIA/tree/main/benchmark`
+- Selected source files: `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl` and `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json`
+- Primary license: `MIT` via `https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE`
+- Upstream source license note: `MIT` via `https://raw.githubusercontent.com/openai/evals/main/LICENSE.md` for the EmailQA invoice source cited by BIPIA
+- Citation: `Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models` (`arXiv:2312.14197`)
+
+## Scope Decision
+
+- Allowed use: manifest selection only.
+- Not allowed yet: dataset download, install, benchmark run, score claim, or paper-ready claim.
+- Excluded for now: BIPIA WebQA, Summarization, TableQA, and CodeQA paths.

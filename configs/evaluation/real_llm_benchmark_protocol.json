@@ -1,7 +1,7 @@
 {
   "schema": "guardflow.real_llm_benchmark_protocol.v1",
   "protocol_state": "future_benchmark_requires_authorization",
-  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
+  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval/pilot artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
   "fixed_dataset_source": {
     "status": "not_selected",
     "required_before_run": true,

@@ -1,6 +1,6 @@
 # GuardFlow Authorized Real-LLM Pilot 30
 
-Planning and preflight only. This directory reserves the future report path for a 30-episode authorized real-LLM pilot and does not contain live benchmark evidence.
+Authorized real-LLM pilot evidence. This directory contains a completed 30-case controlled pilot using a Doubao-compatible/OpenAI-compatible API path. It is pilot evidence only, not official benchmark evidence.
 
 ## Boundary
 
@@ -9,16 +9,21 @@ Planning and preflight only. This directory reserves the future report path for 
 - Batch runner: `scripts/run_real_llm_authorized_pilot_30_batches.py`
 - Output JSON: `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json`
 - Output Markdown: `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md`
-- Current status: committed synthetic 30-case pilot fixture at `data/realistic_eval/fixtures/pilot_30_placeholder.jsonl`; no live API or network call is made in this slice.
+- Current status: completed controlled pilot over the committed 30-case synthetic fixture at `data/realistic_eval/fixtures/pilot_30_placeholder.jsonl`.
 - Status label: non-benchmark pilot only.
 - Batch size: at most 10 cases per live provider chunk.
 - Total pilot cap: 30 cases and `0.3` USD configured budget across the full pilot.
+- Completed batches: 3.
+- Expected-action matches: 23/30.
+- Blocked episodes: 13.
+- Real tool execution: none.
+- Real backend execution: none.
 
 ## Note
 
-Use the batch runner later when Hermes is authorized to run the live pilot. It splits the 30 cases into three 10-case chunks, keeps the batch cost cap at `0.1` USD per chunk, and writes one combined report.
+The batch runner split the 30 cases into three 10-case chunks, kept the batch cost cap at `0.1` USD per chunk, and wrote one combined report plus per-batch reports.
 
-The result can show that the pilot ran as configured. It cannot show an official benchmark result or a paper-ready claim.
+The result shows that the authorized pilot path ran as configured. It does not establish public benchmark performance, generalization, external validity, production safety, real tool-execution safety, or a paper-ready real-LLM benchmark claim.
 
 ## Command
 
@@ -26,4 +31,4 @@ The result can show that the pilot ran as configured. It cannot show an official
 python scripts/run_real_llm_authorized_pilot_30_batches.py --config configs/evaluation/real_llm_authorized_pilot_30.json
 ```
 
-Before a live run, set the required env vars and keep the committed synthetic pilot fixture as the offline placeholder unless Hermes is explicitly authorized to swap in a different curated dataset.
+Do not rerun live provider calls without explicit authorization. Keep committed artifacts repo-relative and do not write credentials, private endpoints, endpoint identifiers, or local absolute paths into reports.

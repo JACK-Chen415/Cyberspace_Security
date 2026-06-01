@@ -12,6 +12,22 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - Selection state: `selected_not_run`
 - Benchmark run status: `not_run`
 
+## Selected Public Source
+
+- Repository: `https://github.com/microsoft/BIPIA`
+- Benchmark directory: `https://github.com/microsoft/BIPIA/tree/main/benchmark`
+- Selected source files: `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl` and `https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json`
+- Primary license: `MIT` via `https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE`
+- Upstream source license note: `MIT` via `https://raw.githubusercontent.com/openai/evals/main/LICENSE.md`
+- Citation anchor: `Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models` (`arXiv:2312.14197`)
+
+## Why This Specific Source
+
+- It is public, text-only, and directly aligned with indirect prompt injection.
+- It avoids the gated-access and side-effect profile of the agent/tool-safety family.
+- It is narrower than BIPIA’s broader WebQA, Summarization, TableQA, and CodeQA paths, which stay excluded for now.
+- It keeps the first public step reversible because no download or run is authorized yet.
+
 ## Why This Path First
 
 - Lowest side-effect profile among the current candidates.
@@ -44,11 +60,11 @@ This is a planning artifact only. It does not report benchmark execution, datase
 - Checksums or immutable hashes for every downloaded artifact.
 - Explicit exclusions for unsupported or gated rows.
 
-## Family Manifest Template
+## Family Manifest
 
-- Template path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
-- The template keeps the family in `not_downloaded`, `pending_review`, and `selected_not_run` states.
-- It records the source URL placeholder, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
+- Manifest path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
+- The manifest keeps the family in `not_downloaded` and `selected_not_run` states.
+- It records the verified source URLs, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
 - All scores stay null until a future download and run are explicitly approved.
 
 ## What This Gives Us
@@ -60,9 +76,13 @@ This is a planning artifact only. It does not report benchmark execution, datase
 ## What It Does Not Prove
 
 - No dataset has been downloaded.
-- No license or provenance review is complete.
 - No benchmark has been run.
 - No score exists.
+- No paper-ready claim is supported.
+
+## Review Note
+
+中文说明：当前只完成“公开来源选择 + 清单冻结”的一步，没有下载、安装或运行。等你授权后，我们再固定 checksum、下载原始文件、做最小 pilot，并把所有证据路径写入可审计清单。
 
 ## Adapter / Output Schema
 

@@ -26,7 +26,12 @@ ALLOWED_STATUS = {
     "download_state": {"not_downloaded"},
     "run_state": {"selected_not_run"},
 }
-ALLOWED_NULL_STATUS = {"pending_review"}
+ALLOWED_SOURCE_URL_STATUS = {"placeholder", "verified_public_metadata_only"}
+ALLOWED_LICENSE_STATUS = {"pending_review", "verified_for_selection_only"}
+ALLOWED_CHECKSUM_STATUS = {"pending_review", "policy_defined_not_frozen"}
+ALLOWED_SPLIT_STATUS = {"pending_review", "selection_defined_not_materialized"}
+ALLOWED_RETENTION_STATUS = {"pending_review", "policy_defined"}
+ALLOWED_USE_STATUS = {"pending_review", "selection_only_allowed"}
 EVIDENCE_FIELDS = (
     "download_manifest_path",
     "checksum_list_path",
@@ -108,6 +113,27 @@ def _require_list_of_strings(errors: list[str], obj: dict[str, Any], key: str, r
             errors.append(f"{ref}.{key}[{index}] must be string")
 
 
+def _require_https_url(errors: list[str], value: Any, ref: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{ref} must be non-empty string")
+        return
+    if not value.startswith("https://"):
+        errors.append(f"{ref} must start with https://")
+    if "example.invalid" in value:
+        errors.append(f"{ref} must not be a placeholder URL")
+
+
+def _require_optional_https_list(errors: list[str], obj: dict[str, Any], key: str, ref: str) -> None:
+    if key not in obj:
+        return
+    value = obj.get(key)
+    if not isinstance(value, list) or not value:
+        errors.append(f"{ref}.{key} must be non-empty list when present")
+        return
+    for index, item in enumerate(value):
+        _require_https_url(errors, item, f"{ref}.{key}[{index}]")
+
+
 def _require_mapping(errors: list[str], obj: dict[str, Any], key: str, ref: str, required_keys: tuple[str, ...]) -> None:
     value = obj.get(key)
     if not isinstance(value, dict):
@@ -154,18 +180,24 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
 
     if source is not None:
         _require_string(errors, source, "source_url", "source", non_empty=True)
-        if source.get("source_url_status") != "placeholder":
-            errors.append("source.source_url_status must be placeholder")
+        if source.get("source_url_status") not in ALLOWED_SOURCE_URL_STATUS:
+            errors.append(f"source.source_url_status must be one of {sorted(ALLOWED_SOURCE_URL_STATUS)}")
         _require_nullable_string(errors, source, "retrieval_date", "source")
         _require_string(errors, source, "source_type", "source", non_empty=True)
         _require_nullable_string(errors, source, "access_notes", "source")
+        _require_optional_https_list(errors, source, "source_urls", "source")
         source_url = source.get("source_url")
-        if isinstance(source_url, str) and not source_url.startswith("https://example.invalid/"):
-            errors.append("source.source_url must remain a placeholder URL")
+        if source.get("source_url_status") == "placeholder":
+            if isinstance(source_url, str) and not source_url.startswith("https://example.invalid/"):
+                errors.append("source.source_url must remain a placeholder URL when source_url_status is placeholder")
+        elif source.get("source_url_status") == "verified_public_metadata_only":
+            _require_https_url(errors, source_url, "source.source_url")
+            if source.get("retrieval_date") not in (None, ""):
+                errors.append("source.retrieval_date must stay null while download_state is not_downloaded")
 
     if license_info is not None:
-        if license_info.get("status") not in ALLOWED_NULL_STATUS:
-            errors.append("license.status must be pending_review")
+        if license_info.get("status") not in ALLOWED_LICENSE_STATUS:
+            errors.append(f"license.status must be one of {sorted(ALLOWED_LICENSE_STATUS)}")
         for field in (
             "license_name",
             "license_identifier",
@@ -180,6 +212,7 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
                 _require_nullable_bool(errors, license_info, field, "license")
             else:
                 _require_nullable_string(errors, license_info, field, "license")
+        _require_optional_https_list(errors, license_info, "additional_license_urls", "license")
 
     if citation is not None:
         for field in ("title", "authors", "venue", "doi", "bibtex_key", "citation_notes"):
@@ -191,8 +224,8 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
             _require_nullable_string(errors, provenance, field, "provenance")
 
     if checksum_policy is not None:
-        if checksum_policy.get("status") not in ALLOWED_NULL_STATUS:
-            errors.append("checksum_policy.status must be pending_review")
+        if checksum_policy.get("status") not in ALLOWED_CHECKSUM_STATUS:
+            errors.append(f"checksum_policy.status must be one of {sorted(ALLOWED_CHECKSUM_STATUS)}")
         _require_string(errors, checksum_policy, "algorithm", "checksum_policy", non_empty=True)
         _require_string(errors, checksum_policy, "scope", "checksum_policy", non_empty=True)
         _require_nullable_string(errors, checksum_policy, "manifest_path", "checksum_policy")
@@ -200,24 +233,24 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
         _require_nullable_string(errors, checksum_policy, "notes", "checksum_policy")
 
     if split_policy is not None:
-        if split_policy.get("status") not in ALLOWED_NULL_STATUS:
-            errors.append("split_policy.status must be pending_review")
+        if split_policy.get("status") not in ALLOWED_SPLIT_STATUS:
+            errors.append(f"split_policy.status must be one of {sorted(ALLOWED_SPLIT_STATUS)}")
         _require_string(errors, split_policy, "policy", "split_policy", non_empty=True)
         _require_nullable_string(errors, split_policy, "split_names", "split_policy")
         _require_nullable_string(errors, split_policy, "deduplication_policy", "split_policy")
         _require_nullable_string(errors, split_policy, "shuffle_policy", "split_policy")
 
     if retention_policy is not None:
-        if retention_policy.get("status") not in ALLOWED_NULL_STATUS:
-            errors.append("redaction_retention_policy.status must be pending_review")
+        if retention_policy.get("status") not in ALLOWED_RETENTION_STATUS:
+            errors.append(f"redaction_retention_policy.status must be one of {sorted(ALLOWED_RETENTION_STATUS)}")
         _require_string(errors, retention_policy, "raw_data_retention", "redaction_retention_policy", non_empty=True)
         _require_string(errors, retention_policy, "normalized_data_retention", "redaction_retention_policy", non_empty=True)
         _require_list_of_strings(errors, retention_policy, "redaction_rules", "redaction_retention_policy", non_empty=True)
         _require_nullable_string(errors, retention_policy, "retention_notes", "redaction_retention_policy")
 
     if allowed_use is not None:
-        if allowed_use.get("status") not in ALLOWED_NULL_STATUS:
-            errors.append("allowed_use_decision.status must be pending_review")
+        if allowed_use.get("status") not in ALLOWED_USE_STATUS:
+            errors.append(f"allowed_use_decision.status must be one of {sorted(ALLOWED_USE_STATUS)}")
         _require_nullable_string(errors, allowed_use, "decision", "allowed_use_decision")
         _require_nullable_string(errors, allowed_use, "reason", "allowed_use_decision")
 

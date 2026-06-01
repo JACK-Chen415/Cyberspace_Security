@@ -13,6 +13,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
 | Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
+| Authorized real-LLM pilot | 30 synthetic cases executed through a Doubao-compatible API path in 3 controlled batches; 23/30 expected-action matches, 13 blocked episodes, and no real tool/backend execution | Useful wiring and readiness evidence only; does not establish public benchmark performance, generalization, external validity, production safety, or a paper-ready real-LLM benchmark |
 | Auditability and threat model | Source-aware events, explainable audit trace, formal threat-model package, deterministic trust-boundary SVG, error analysis, robustness report, per-category metrics, and the gate reports/matrix in `docs/PAPER_EVIDENCE_MATRIX.md` | Reviewer-facing threat boundary is stronger; external validation and real-world evidence remain pending |
 
 ## What still blocks a journal-grade submission
@@ -20,7 +21,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 1. External baselines: offline rule baselines, an offline judge scaffold, and a normalized result schema/validator now exist, but at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs are still needed.
 2. Human annotation: annotation-readiness scaffolding now exists, but independent labeling, agreement statistics, adjudication, and an IRB/ethics decision if any real or semi-realistic data is used remain pending.
 3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
-4. Real semi-realistic benchmark execution: open-weight or API-backed evaluation against a public benchmark family remains pending; the new scaffold only prepares that run.
+4. Real semi-realistic benchmark execution: the 30-case authorized real-LLM pilot exercised provider wiring on synthetic cases, but open-weight or API-backed evaluation against a licensed, pinned public benchmark family remains pending.
 5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, and a bounded policy-action-threshold triplet sweep now exists; broader threshold sweeps and calibration curves are still needed.
 6. Related-work and citation completion: finish the security literature map and align every claim to a defensible source.
 7. Artifact package: locked dependencies, run commands, generated reports, and a reviewer-friendly reproducibility guide.
@@ -33,6 +34,7 @@ Current WP2-scaffold status on 2026-06-01:
 - Done: `scripts/run_semirealistic_eval_scaffold.py` provides the dry-run orchestration path with local fixtures, deterministic stub provider behavior, prompt construction, tool proposal parsing, GuardFlow-style inspection, and report generation.
 - Done: `docs/SEMI_REALISTIC_EVALUATION_PLAN.md` records the target question, hypotheses, candidate public benchmark families, safety constraints, metrics, and future artifact requirements.
 - Done: `configs/evaluation/public_benchmark_candidates.json`, `scripts/run_public_benchmark_readiness.py`, and `reports/public_benchmark_readiness/*` provide a selection-only public benchmark registry with license-review and user-authorization states but no execution evidence.
+- Done: `reports/real_llm_authorized_pilot_30/*` records a 30-case authorized real-LLM pilot over synthetic cases in three controlled batches; it is non-benchmark readiness evidence and is not merged into official benchmark tables.
 - Still pending: a real open-weight or API-backed evaluation against a public benchmark family, with pinned model/config details and no synthetic-only caveats.
 - Still pending: artifact review for the real benchmark run, including checksums, exact model identifiers, and any required ethics or sandbox evidence.
 

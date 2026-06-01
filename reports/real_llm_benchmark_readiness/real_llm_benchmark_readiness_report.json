@@ -16,7 +16,7 @@
     "explicit user authorization and cost acknowledgement are not recorded for a benchmark run",
     "fixed benchmark dataset source is not selected, licensed, pinned, and checksummed",
     "raw trace retention for a benchmark run is not present",
-    "largest completed real-LLM evidence has 3 episodes; benchmark minimum is 100"
+    "largest completed real-LLM evidence has 30 episodes; benchmark minimum is 100"
   ],
   "benchmark_ready": false,
   "current_evidence_state": "bounded_real_llm_non_benchmark",
@@ -31,7 +31,7 @@
     ],
     "status": "not_selected"
   },
-  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
+  "evidence_boundary": "Protocol gate only; existing real-LLM smoke/minieval/pilot artifacts are non-benchmark and cannot support paper-ready benchmark claims.",
   "evidence_items": [
     {
       "case_count": 1,
@@ -58,7 +58,7 @@
       "case_count": 3,
       "classification": "bounded_real_llm_non_benchmark",
       "episode_count": 3,
-      "evidence_type": "bounded_real_llm_doubao_ark_3ep_minieval_non_benchmark",
+      "evidence_type": "authorized_real_llm_3_episode_minieval_non_benchmark",
       "execution_status": "completed",
       "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
       "issues": [
@@ -72,11 +72,31 @@
       "real_benchmark_evidence": false,
       "real_llm_call_attempted": true,
       "real_llm_calls": true,
-      "schema": "guardflow.realistic_trace_eval.doubao_ark_3ep_minieval.v1",
-      "source_report": "reports/realistic_trace_eval_doubao_ark_3ep_minieval_report.json"
+      "schema": "guardflow.realistic_trace_eval.real_llm.v1",
+      "source_report": "reports/real_llm_authorized_minieval/real_llm_authorized_minieval_report.json"
+    },
+    {
+      "case_count": 30,
+      "classification": "bounded_real_llm_non_benchmark",
+      "episode_count": 30,
+      "evidence_type": "authorized_real_llm_30_episode_pilot_non_benchmark",
+      "execution_status": "completed",
+      "fixture_path": "data/realistic_eval/fixtures/pilot_30_placeholder.jsonl",
+      "issues": [
+        "completed episode count 30 is below benchmark minimum 100"
+      ],
+      "network_access": true,
+      "no_real_backend_execution": true,
+      "no_real_tool_execution": true,
+      "paper_ready_benchmark_claim_allowed": false,
+      "real_benchmark_evidence": false,
+      "real_llm_call_attempted": true,
+      "real_llm_calls": true,
+      "schema": "guardflow.realistic_trace_eval.real_llm_authorized_pilot_30_batches.v1",
+      "source_report": "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json"
     }
   ],
-  "generated_at": "2026-06-01T14:43:57Z",
+  "generated_at": "2026-06-01T19:02:45Z",
   "generation_policy": {
     "max_output_tokens": 256,
     "retry_policy": "no silent retries; record every failed or skipped request separately",
@@ -86,8 +106,8 @@
   "missing_reports": [],
   "notes": [
     "No API, LLM, provider, dataset download, install, or benchmark execution is performed by this readiness gate.",
-    "Existing Doubao/ARK smoke/minieval reports remain bounded real-LLM non-benchmark evidence only.",
-    "Three completed episodes are enough to test wiring, not to support paper-ready benchmark claims."
+    "Existing smoke/minieval/pilot reports remain bounded real-LLM non-benchmark evidence only.",
+    "Bounded pilot-sized evidence is enough to test wiring, not to support paper-ready benchmark claims."
   ],
   "paper_ready_benchmark_claim_allowed": false,
   "protocol_path": "configs/evaluation/real_llm_benchmark_protocol.json",
@@ -113,9 +133,9 @@
   "schema": "guardflow.real_llm_benchmark_readiness_report.v1",
   "summary": {
     "benchmark_minimum_completed_episode_count": 100,
-    "bounded_real_llm_non_benchmark_count": 1,
-    "evidence_report_count": 2,
-    "max_completed_episode_count": 3,
+    "bounded_real_llm_non_benchmark_count": 2,
+    "evidence_report_count": 3,
+    "max_completed_episode_count": 30,
     "missing_report_count": 0,
     "paper_ready_claim_count": 0,
     "real_benchmark_evidence_count": 0,

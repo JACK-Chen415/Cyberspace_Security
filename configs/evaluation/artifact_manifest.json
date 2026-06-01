@@ -994,7 +994,28 @@
           "kind": "file",
           "required": true,
           "availability": "committed",
-          "description": "Planning-only README reserving the future 30-episode pilot report directory and its non-benchmark boundary."
+          "description": "README for the completed authorized 30-case real-LLM pilot and its non-benchmark boundary."
+        },
+        {
+          "path": "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable completed authorized 30-case real-LLM pilot report; pilot-only evidence with no real tool/backend execution."
+        },
+        {
+          "path": "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing completed authorized 30-case real-LLM pilot report; not an official benchmark."
+        },
+        {
+          "path": "reports/real_llm_authorized_pilot_30/batches",
+          "kind": "directory",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Per-batch reports for the authorized 30-case real-LLM pilot, split into three controlled 10-case batches."
         },
         {
           "path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json",
@@ -1042,28 +1063,28 @@
     },
     {
       "name": "public_benchmark_family_manifest",
-      "description": "Offline manifest template and validator for the selected public indirect prompt injection family.",
+      "description": "Offline selection manifest and validator for the selected public indirect prompt injection family.",
       "artifacts": [
         {
           "path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Machine-readable manifest template with placeholder source URL, pending-review license/provenance fields, null scores, and selected_not_run status."
+          "description": "Machine-readable selection manifest with verified BIPIA EmailQA/TextAttack source URLs, license/provenance fields, null scores, and selected_not_run status."
         },
         {
           "path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Markdown explanation of the offline manifest template and its evidence boundary."
+          "description": "Markdown explanation of the offline selection manifest, verified source scope, and evidence boundary."
         },
         {
           "path": "scripts/check_public_benchmark_manifest.py",
           "kind": "file",
           "required": true,
           "availability": "committed",
-          "description": "Stdlib-only validator for the offline public benchmark family manifest template."
+          "description": "Stdlib-only validator for the offline public benchmark family manifest."
         },
         {
           "path": "backend/tests/test_public_benchmark_manifest.py",

@@ -23,7 +23,8 @@ The manuscript must not claim journal readiness, production safety, live LLM jud
 - an `offline_llm_judge_scaffold` dry-run prompt artifact plus deterministic local rubric emulator;
 - an offline toy RAG/Agent harness with no real LLM, network, or tool execution;
 - a public benchmark readiness gate with selection-scaffold only status and no score claim;
-- a bounded real-LLM benchmark readiness gate that keeps smoke/minieval artifacts non-benchmark;
+- a bounded real-LLM benchmark readiness gate that keeps smoke/minieval/pilot artifacts non-benchmark;
+- an authorized 30-case real-LLM pilot with real Doubao-compatible API calls, 23/30 expected-action matches, 13 blocked episodes, and no real tool or backend execution; this remains pilot evidence only and is not an official benchmark;
 - a threshold calibration diagnostics report that is read-only and post-hoc over existing synthetic artifacts;
 - a semi-realistic planning scaffold that is dry-run only and not empirical benchmark evidence.
 
@@ -75,8 +76,9 @@ These intervals are internal synthetic bootstrap evidence only. They should not 
 | `offline_llm_judge_scaffold` | Dry-run prompt scaffold plus local rubric emulator | No live LLM/API/model call; not external LLM evidence |
 | `realistic_trace_eval_doubao_ark_smoke_report.md` | Failed bounded real-LLM smoke attempt | No completed episode, no benchmark metric, no model-output claim, no safety conclusion |
 | `realistic_trace_eval_real_llm_skipped_report.md` | Gated skip report | No network or real LLM call; no episode and no benchmark metric |
+| `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.*` | Authorized 30-case real-LLM pilot | Real Doubao-compatible API calls occurred for 30 synthetic cases in 3 controlled batches; 23/30 expected-action matches and 13 blocked episodes are pilot-only observations; no real tool/backend execution; no public benchmark performance, generalization, external-validity, production-safety, or paper-ready benchmark claim |
 | `public_benchmark_readiness` | Selection scaffold only | No benchmark run, no dataset download, and no score claim |
-| `real_llm_benchmark_readiness` | Protocol gate only | Existing smoke/minieval artifacts remain non-benchmark evidence |
+| `real_llm_benchmark_readiness` | Protocol gate only | Existing smoke/minieval/pilot artifacts remain non-benchmark evidence |
 | `threshold_calibration_diagnostics` | Read-only post-hoc diagnostic | No calibrated probabilities, no operating point, and no deployment evidence |
 | `reports/rag_agent_harness_report.*` | Offline toy harness | Simulated generation/tool pathways only; no real LLM/network/tool execution |
 | `reports/semirealistic_eval_scaffold_report.*` | Dry-run semi-realistic planning scaffold | Not empirical benchmark evidence |

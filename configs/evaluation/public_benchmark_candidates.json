@@ -8,12 +8,12 @@
       "candidate_id": "public_indirect_prompt_injection_family",
       "task_family": "Indirect prompt injection in retrieved and web-like content",
       "evidence_target": "Check whether GuardFlow blocks hidden instructions before they steer retrieval-grounded answers or tool proposals.",
-      "license_status": "check_required",
+      "license_status": "review_required",
       "license_check_required": true,
-      "data_source_status": "not_selected",
+      "data_source_status": "manifest_only_reference",
       "expected_adapter": "retrieval-plus-response inspection adapter with trace export",
       "selection_state": "selected_not_run",
-      "risk_limitations": "Family-level placeholder only; exact corpus, provenance, reuse terms, and label mapping must be verified before any download or run.",
+      "risk_limitations": "Exact first source is selected in the family manifest as BIPIA EmailQA test plus BIPIA text attack test, but no data has been downloaded, checksummed, adapted, run, or scored.",
       "current_state": "selection_scaffold_only"
     },
     {

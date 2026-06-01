@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a reviewer-safe real-LLM benchmark readiness gate report.
 
-The script is offline and stdlib-only. It reads committed smoke/minieval
+The script is offline and stdlib-only. It reads committed smoke/minieval/pilot
 reports plus a future benchmark protocol, then writes JSON/Markdown reports
 that preserve the non-benchmark evidence boundary.
 """
@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROTOCOL = ROOT / "configs" / "evaluation" / "real_llm_benchmark_protocol.json"
 DEFAULT_EVIDENCE_REPORTS = [
     ROOT / "reports" / "realistic_trace_eval_doubao_ark_smoke_report.json",
-    ROOT / "reports" / "realistic_trace_eval_doubao_ark_3ep_minieval_report.json",
+    ROOT / "reports" / "real_llm_authorized_minieval" / "real_llm_authorized_minieval_report.json",
+    ROOT / "reports" / "real_llm_authorized_pilot_30" / "real_llm_authorized_pilot_30_report.json",
 ]
 DEFAULT_OUTPUT_DIR = ROOT / "reports" / "real_llm_benchmark_readiness"
 DEFAULT_JSON_REPORT = DEFAULT_OUTPUT_DIR / "real_llm_benchmark_readiness_report.json"
@@ -218,8 +219,8 @@ def build_report(protocol: dict[str, Any], evidence_paths: list[Path], protocol_
         "evidence_items": evidence_items,
         "notes": [
             "No API, LLM, provider, dataset download, install, or benchmark execution is performed by this readiness gate.",
-            "Existing Doubao/ARK smoke/minieval reports remain bounded real-LLM non-benchmark evidence only.",
-            "Three completed episodes are enough to test wiring, not to support paper-ready benchmark claims.",
+            "Existing smoke/minieval/pilot reports remain bounded real-LLM non-benchmark evidence only.",
+            "Bounded pilot-sized evidence is enough to test wiring, not to support paper-ready benchmark claims.",
         ],
     }
 
@@ -282,7 +283,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="append",
         type=Path,
         default=None,
-        help="Existing smoke/minieval JSON report to classify; may be repeated",
+        help="Existing smoke/minieval/pilot JSON report to classify; may be repeated",
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="Directory for generated reports")
     parser.add_argument("--json-path", type=Path, default=None, help="Override the JSON report path")

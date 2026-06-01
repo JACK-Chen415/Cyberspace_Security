@@ -14,7 +14,7 @@ Treat these as non-claims:
 - No real-user, real-PII, or real-secret benchmark evidence.
 - No live endpoint, email, file-system, shell, or network side effect evidence.
 - No real external guardrail tool benchmark unless a future artifact explicitly records pinned versions and outputs.
-- No real LLM benchmark claim from skipped or smoke/minieval protocols.
+- No real LLM benchmark claim from skipped, smoke/minieval, or authorized pilot protocols.
 
 ## Clean-Checkout Assumptions
 
@@ -356,9 +356,21 @@ Expected key outputs:
 Boundary:
 
 - This gate is offline and stdlib-only.
-- It reads the committed smoke/minieval JSON reports and the future benchmark protocol, then writes reviewer-safe readiness reports.
-- It does not call providers, read credentials, download datasets, or claim benchmark performance from the three-episode evidence.
+- It reads the committed smoke/minieval/pilot JSON reports and the future benchmark protocol, then writes reviewer-safe readiness reports.
+- It does not call providers, read credentials, download datasets, or claim benchmark performance from the bounded non-benchmark evidence.
 - A real benchmark still needs explicit user authorization, a pinned dataset manifest, and a benchmark-sized sample before any claim is allowed.
+
+Authorized real-LLM pilot 30:
+
+- `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json`
+- `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md`
+- `reports/real_llm_authorized_pilot_30/batches/`
+
+Boundary:
+
+- Real Doubao-compatible API calls occurred for 30 synthetic cases in 3 controlled batches, producing 23/30 expected-action matches and 13 blocked episodes.
+- No real tool execution or backend execution occurred.
+- This is pilot evidence only. It does not establish public benchmark performance, generalization, external validity, production safety, or a paper-ready real-LLM benchmark claim.
 
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
@@ -468,7 +480,7 @@ Expected key output:
 - Real-LLM smoke/minieval protocols are gated because they require private credentials, live provider access, explicit enablement, and cost/network controls.
 - External open-source baseline execution is not completed in this package; current files document dry-run scaffolding, local probe safety, and the normalized result contract for future adapters.
 - Frontend/build deliverables are useful for the course/demo package but are not required to reproduce the synthetic paper metrics.
-- Realistic evaluation files under example real-LLM configs are protocols, skipped runs, or smoke artifacts unless they explicitly state a completed enabled run.
+- Realistic evaluation files under real-LLM configs are protocols, skipped runs, smoke/minieval artifacts, or bounded pilot artifacts unless they explicitly state a completed enabled run; completed pilot artifacts remain non-benchmark unless their own evidence label says otherwise.
 
 ## Known Missing Paper-Grade Evidence
 
