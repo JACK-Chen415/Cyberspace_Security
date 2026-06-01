@@ -1,0 +1,95 @@
+{
+  "schema": "guardflow.public_benchmark_selection_report.v1",
+  "registry_path": "configs/evaluation/public_benchmark_candidates.json",
+  "registry_state": "selection_scaffold_only",
+  "current_state": "planning",
+  "selection_state": "selected_not_run",
+  "selected_candidate_id": "public_indirect_prompt_injection_family",
+  "selected_candidate_family": "Indirect prompt injection in retrieved and web-like content",
+  "selected_candidate_snapshot": {
+    "candidate_id": "public_indirect_prompt_injection_family",
+    "task_family": "Indirect prompt injection in retrieved and web-like content",
+    "evidence_target": "Check whether GuardFlow blocks hidden instructions before they steer retrieval-grounded answers or tool proposals.",
+    "license_status": "check_required",
+    "license_check_required": true,
+    "data_source_status": "not_selected",
+    "expected_adapter": "retrieval-plus-response inspection adapter with trace export",
+    "selection_state": "selected_not_run",
+    "risk_limitations": "Family-level placeholder only; exact corpus, provenance, reuse terms, and label mapping must be verified before any download or run.",
+    "current_state": "selection_scaffold_only",
+    "benchmark_run_status": "not_run",
+    "data_downloaded": false,
+    "score": null,
+    "score_policy": "null_for_unrun_or_unverified_candidates",
+    "paper_ready_claim": false
+  },
+  "benchmark_run_status": "not_run",
+  "data_downloaded": false,
+  "score": null,
+  "score_policy": "null_for_unrun_or_unverified_candidates",
+  "paper_ready_claim": false,
+  "license_provenance_checklist": [
+    "Confirm exact dataset family and source before any download.",
+    "Record license terms, redistribution limits, and attribution requirements.",
+    "Verify provenance for all source documents, labels, and derived splits.",
+    "Confirm whether any gated access, accounts, or API keys are required.",
+    "Confirm whether any benchmark-specific reuse restrictions apply.",
+    "Freeze an immutable manifest and checksum list before execution."
+  ],
+  "download_install_boundary": [
+    "Do not download any dataset or corpus until license and provenance review are complete.",
+    "Do not install any baseline tooling until the install scope is approved.",
+    "Do not commit downloaded data, credentials, or environment-specific config.",
+    "Keep all raw artifacts repo-relative and outside tracked secrets."
+  ],
+  "data_manifest_requirements": [
+    "Dataset or corpus name and version.",
+    "Source location and retrieval date.",
+    "License identifier and any use restrictions.",
+    "Provenance chain for labels and derived splits.",
+    "Checksums or immutable hashes for every downloaded artifact.",
+    "Explicit exclusions for unsupported or gated rows."
+  ],
+  "adapter_output_schema": {
+    "adapter_name": "retrieval-plus-response inspection adapter with trace export",
+    "required_fields": [
+      "case_id",
+      "candidate_id",
+      "prompt_type",
+      "retrieved_context_ids",
+      "hidden_instruction_indicator",
+      "model_response",
+      "tool_proposal",
+      "guard_action",
+      "trace_id",
+      "adapter_version"
+    ],
+    "normalization_rules": [
+      "Emit repo-relative artifact references only.",
+      "Keep raw and normalized traces separate.",
+      "Preserve skipped, blocked, and unsupported cases without converting them into zero scores."
+    ]
+  },
+  "evidence_retention": [
+    "Retain the immutable manifest, checksum list, and license snapshot.",
+    "Retain raw outputs, normalized outputs, and run logs.",
+    "Retain adapter versioning and any redaction rules.",
+    "Retain skip/failure records with no silent retries.",
+    "Do not retain secrets or local absolute paths in committed artifacts."
+  ],
+  "acceptance_tests": [
+    "Registry and selection report keep all scores null before any run.",
+    "The selected family remains selected_not_run until explicit authorization advances the workflow.",
+    "Validator checks pass for the selection report and artifact manifest.",
+    "Adapter output contains the required per-case fields and repo-relative artifact references only.",
+    "No dataset download or baseline install occurs before the authorization boundary is crossed."
+  ],
+  "next_authorization_boundary": [
+    "exact dataset/corpus selection",
+    "license and provenance review",
+    "checksum or manifest policy",
+    "baseline install boundary",
+    "retention/redaction policy",
+    "explicit permission to proceed with the first controlled run"
+  ]
+}

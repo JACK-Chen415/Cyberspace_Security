@@ -698,6 +698,34 @@
           "required": true,
           "availability": "committed",
           "description": "Focused tests for the public benchmark readiness registry and report generator."
+        },
+        {
+          "path": "docs/PUBLIC_EXTERNAL_BENCHMARK_SELECTION_PLAN.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Plan-only public/external benchmark selection and authorization boundary document."
+        },
+        {
+          "path": "reports/public_benchmark_selection/public_benchmark_selection_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable selection report with one selected_not_run family and null scores."
+        },
+        {
+          "path": "reports/public_benchmark_selection/public_benchmark_selection_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown selection report with license, provenance, manifest, and retention boundaries."
+        },
+        {
+          "path": "backend/tests/test_public_benchmark_selection.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the public benchmark selection plan and report."
         }
       ]
     },
@@ -899,6 +927,13 @@
           "description": "Committed authorized real-LLM minieval config with env-name-only wiring and repo-relative outputs."
         },
         {
+          "path": "configs/evaluation/real_llm_authorized_pilot_30.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Committed 30-episode pilot scaffold with env-name-only wiring, bounded limits, and non-benchmark evidence labeling."
+        },
+        {
           "path": "scripts/run_real_llm_benchmark_readiness.py",
           "kind": "file",
           "required": true,
@@ -939,6 +974,13 @@
           "required": true,
           "availability": "generated_committed",
           "description": "Authorized three-episode real-LLM minieval Markdown report; bounded non-benchmark evidence only."
+        },
+        {
+          "path": "reports/real_llm_authorized_pilot_30/README.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Planning-only README reserving the future 30-episode pilot report directory and its non-benchmark boundary."
         },
         {
           "path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json",

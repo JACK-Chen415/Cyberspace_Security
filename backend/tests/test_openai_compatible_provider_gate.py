@@ -13,6 +13,8 @@ BACKEND = ROOT / "backend"
 SCRIPT = ROOT / "scripts" / "run_realistic_trace_eval.py"
 EXAMPLE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm.example.json"
 MINIEVAL_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_minieval.example.json"
+AUTHORIZED_PILOT_30_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_authorized_pilot_30.json"
+AUTHORIZED_PILOT_30_README = ROOT / "reports" / "real_llm_authorized_pilot_30" / "README.md"
 DOUBAO_ARK_SMOKE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_doubao_ark_smoke.json"
 
 if str(BACKEND) not in sys.path:
@@ -348,6 +350,36 @@ def test_three_episode_minieval_template_is_bounded_and_skips_by_default(tmp_pat
     assert "config:allow_network=true" in report["skip"]["missing_gates"]
     assert "env:ARK_API_KEY" in report["skip"]["missing_gates"]
     assert "not real LLM evidence" in markdown
+
+
+def test_authorized_30_episode_pilot_scaffold_is_explicitly_non_benchmark():
+    config = json.loads(AUTHORIZED_PILOT_30_CONFIG.read_text(encoding="utf-8"))
+    provider_cfg = config["provider"]
+    readme = AUTHORIZED_PILOT_30_README.read_text(encoding="utf-8")
+
+    assert provider_cfg["provider"] == "openai_compatible"
+    assert provider_cfg["provider_id"] == "openai_compatible_authorized_30_episode_pilot"
+    assert provider_cfg["allow_network"] is True
+    assert provider_cfg["timeout_seconds"] == 30
+    assert provider_cfg["max_requests"] == 30
+    assert provider_cfg["max_cost_usd"] == 0.3
+    assert provider_cfg["pilot_episode_target"] == 30
+    assert provider_cfg["evidence_type"] == "authorized_real_llm_30_episode_pilot_non_benchmark"
+    assert provider_cfg["api_key_env"] == "OPENAI_COMPATIBLE_API_KEY"
+    assert provider_cfg["base_url_env"] == "OPENAI_COMPATIBLE_BASE_URL"
+    assert provider_cfg["model_env"] == "OPENAI_COMPATIBLE_MODEL"
+    assert all("=" not in item for item in provider_cfg["required_env_vars"])
+    assert provider_cfg["fixture_path"] == "data/realistic_eval/fixtures/pilot_30_placeholder.jsonl"
+    assert not Path(provider_cfg["fixture_path"]).is_absolute()
+    assert config["outputs"]["json_report"] == "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json"
+    assert config["outputs"]["markdown_report"] == "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md"
+    assert not Path(config["outputs"]["json_report"]).is_absolute()
+    assert not Path(config["outputs"]["markdown_report"]).is_absolute()
+    assert "planning and preflight only" in readme.lower()
+    assert "non-benchmark" in readme.lower()
+    assert "placeholder fixture path only" in readme.lower()
+    assert "sk-" not in json.dumps(config)
+    assert "/home/" not in json.dumps(config)
 
 
 def test_real_llm_smoke_and_minieval_docs_are_not_benchmark_claims():

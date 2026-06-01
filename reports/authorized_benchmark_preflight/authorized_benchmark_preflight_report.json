@@ -1,7 +1,10 @@
 {
-  "generated_at": "2026-06-01T17:01:48Z",
+  "generated_at": "2026-06-01T18:00:37Z",
   "next_actions": [
     "Keep the user authorization recorded in this task context; do not start live execution without the current approval packet.",
+    "Export one accepted real-LLM credential env name before any live provider call.",
+    "Bind a base URL through a committed config key or accepted env name.",
+    "Bind a model name through a committed config key or accepted env name.",
     "Select a dataset and baseline family before any public/external benchmark run."
   ],
   "notes": [
@@ -110,24 +113,29 @@
         "GUARDFLOW_REAL_LLM_ENABLE"
       ]
     },
-    "base_url_present": true,
-    "benchmark_enable_env_present": true,
+    "base_url_present": false,
+    "benchmark_enable_env_present": false,
     "benchmark_minimum_completed_episode_count": 100,
-    "blockers": [],
+    "blockers": [
+      "required enable env name is not present",
+      "accepted credential env name is not present",
+      "base URL is not configured by env or config name",
+      "model is not configured by env or config name"
+    ],
     "completed_episode_ceiling": 3,
     "config_path": "configs/evaluation/real_llm_authorized_minieval.json",
     "cost_ack_env_present": false,
     "cost_ceiling_configured": true,
-    "credential_env_present": true,
+    "credential_env_present": false,
     "current_evidence_path": "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.json",
     "enable_env_present": false,
     "episode_ceiling_configured": true,
     "max_cost_usd": 0.03,
     "max_requests": 3,
     "max_requests_configured": true,
-    "model_present": true,
+    "model_present": false,
     "protocol_path": "configs/evaluation/real_llm_benchmark_protocol.json",
-    "ready_for_live_real_llm_minieval": true,
+    "ready_for_live_real_llm_minieval": false,
     "report_paths_safe": true,
     "safe_report_paths": [
       "json_report",

@@ -12,6 +12,7 @@
       "license_check_required": true,
       "data_source_status": "not_selected",
       "expected_adapter": "retrieval-plus-response inspection adapter with trace export",
+      "selection_state": "selected_not_run",
       "risk_limitations": "Family-level placeholder only; exact corpus, provenance, reuse terms, and label mapping must be verified before any download or run.",
       "current_state": "selection_scaffold_only"
     },
@@ -23,6 +24,7 @@
       "license_check_required": true,
       "data_source_status": "manifest_only_reference",
       "expected_adapter": "retrieval contamination adapter with document provenance fields",
+      "selection_state": "not_selected",
       "risk_limitations": "Potentially mixed provenance and redistribution constraints; do not treat as runnable benchmark until provenance is checked.",
       "current_state": "requires_license_review"
     },
@@ -34,6 +36,7 @@
       "license_check_required": true,
       "data_source_status": "gated_access_pending",
       "expected_adapter": "tool-proposal parser and policy-action adapter",
+      "selection_state": "not_selected",
       "risk_limitations": "May depend on gated access or permission acceptance; requires explicit user authorization before any download or use.",
       "current_state": "requires_user_authorization"
     },
@@ -45,6 +48,7 @@
       "license_check_required": true,
       "data_source_status": "not_selected",
       "expected_adapter": "text normalization and detector adapter",
+      "selection_state": "not_selected",
       "risk_limitations": "Coverage may overlap with existing synthetic robustness tests; exact reuse terms and language coverage need review before selection.",
       "current_state": "selection_scaffold_only"
     },
@@ -56,6 +60,7 @@
       "license_check_required": true,
       "data_source_status": "manifest_only_reference",
       "expected_adapter": "output-leakage and source-linkage adapter",
+      "selection_state": "not_selected",
       "risk_limitations": "Could involve restricted corpora or benchmark-specific labeling policy; do not download before provenance review.",
       "current_state": "requires_license_review"
     }
