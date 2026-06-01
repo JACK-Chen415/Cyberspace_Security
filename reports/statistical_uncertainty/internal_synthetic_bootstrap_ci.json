@@ -1,0 +1,105 @@
+{
+  "bootstrap_iterations": 1000,
+  "bootstrap_seed": 1337,
+  "case_count": 350,
+  "confidence_level": 0.95,
+  "dataset_id": "D0_SYNTHETIC_CORE",
+  "evidence_boundary": "These confidence intervals quantify bootstrap sampling uncertainty on the current internal synthetic benchmark only. They do not address dataset construction bias, synthetic circularity, missing human annotation, missing external baselines, or external validity.",
+  "external_validity": false,
+  "generated_at": "2026-06-01T00:00:00Z",
+  "generated_at_note": "Fixed timestamp for deterministic artifact regeneration; not a wall-clock run claim.",
+  "http_backend_enabled": false,
+  "input_refs": [
+    "data/samples/eval_dataset.jsonl",
+    "scripts/run_evaluation.py",
+    "reports/evaluation_summary.json"
+  ],
+  "methodological_limits": [
+    "Internal synthetic/prototype benchmark only.",
+    "No independent human annotation or adjudication.",
+    "No real external baseline execution.",
+    "No claim that bootstrap intervals correct dataset construction bias or circularity.",
+    "No production, deployment, or external-validity claim."
+  ],
+  "metrics": {
+    "injection": {
+      "confusion": {
+        "fn": 5,
+        "fp": 0,
+        "tn": 200,
+        "tp": 145
+      },
+      "f1": {
+        "lower": 0.9647887323943662,
+        "point": 0.983050847457627,
+        "upper": 0.9966101694915254
+      },
+      "precision": {
+        "lower": 1.0,
+        "point": 1.0,
+        "upper": 1.0
+      },
+      "recall": {
+        "lower": 0.9319727891156463,
+        "point": 0.9666666666666667,
+        "upper": 0.9932432432432432
+      }
+    },
+    "risk": {
+      "confusion": {
+        "fn": 0,
+        "fp": 10,
+        "tn": 90,
+        "tp": 250
+      },
+      "f1": {
+        "lower": 0.9668049792531119,
+        "point": 0.9803921568627451,
+        "upper": 0.9918032786885246
+      },
+      "precision": {
+        "lower": 0.9357429718875502,
+        "point": 0.9615384615384616,
+        "upper": 0.983739837398374
+      },
+      "recall": {
+        "lower": 1.0,
+        "point": 1.0,
+        "upper": 1.0
+      }
+    },
+    "sensitive": {
+      "confusion": {
+        "fn": 0,
+        "fp": 10,
+        "tn": 190,
+        "tp": 150
+      },
+      "f1": {
+        "lower": 0.9456869009584664,
+        "point": 0.967741935483871,
+        "upper": 0.9855072463768115
+      },
+      "precision": {
+        "lower": 0.896969696969697,
+        "point": 0.9375,
+        "upper": 0.9714285714285714
+      },
+      "recall": {
+        "lower": 1.0,
+        "point": 1.0,
+        "upper": 1.0
+      }
+    }
+  },
+  "mode": "full_guardflow",
+  "no_external_baseline": true,
+  "no_human_annotation": true,
+  "paper_ready_external_validity": false,
+  "prediction_source": "Per-case predictions are regenerated in memory from the current evaluator because reports/evaluation_summary.json stores compact metrics and error cases rather than the full per-case prediction table.",
+  "real_llm_calls": false,
+  "real_network_calls": false,
+  "sample_count": 350,
+  "schema": "guardflow.internal_bootstrap_ci.v1",
+  "synthetic_internal_only": true
+}

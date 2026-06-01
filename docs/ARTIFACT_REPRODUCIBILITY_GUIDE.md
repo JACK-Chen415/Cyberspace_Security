@@ -109,6 +109,27 @@ Boundary:
 - Defaults use the in-process analyzer and offline baselines/scaffolds.
 - HTTP backend evaluation remains disabled unless explicitly opted in by environment. Do not enable it for clean-checkout artifact review.
 
+## Internal Synthetic Bootstrap CI Scaffold
+
+Purpose: regenerate a reviewer-facing confidence-interval artifact from per-case internal synthetic predictions for the current `full_guardflow` mode.
+
+Command:
+
+```bash
+python scripts/bootstrap_internal_metric_confidence_intervals.py
+```
+
+Expected key outputs:
+
+- `reports/statistical_uncertainty/internal_synthetic_bootstrap_ci.json`
+- `reports/statistical_uncertainty/internal_synthetic_bootstrap_ci.md`
+
+Boundary:
+
+- The script disables HTTP backend use regardless of environment and does not call external services.
+- The reported intervals quantify sampling uncertainty on the current internal synthetic benchmark only.
+- The intervals do not address dataset construction bias, synthetic circularity, missing human annotation, missing external baselines, or external validity.
+
 ## Consistency Checks
 
 Purpose: confirm paper-facing metrics and evidence labels remain aligned with committed reports.
@@ -280,6 +301,7 @@ Focused commands:
 
 ```bash
 pytest backend/tests/test_artifact_manifest.py
+pytest backend/tests/test_bootstrap_internal_metric_confidence_intervals.py
 pytest backend/tests/test_annotation_exports.py
 PYTHONPATH=backend pytest -q backend/tests/test_external_baseline_result_schema.py
 pytest backend/tests/test_paper_claims_consistency.py

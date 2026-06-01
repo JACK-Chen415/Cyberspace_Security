@@ -202,6 +202,27 @@
           "description": "Deterministic bootstrap intervals for primary synthetic metrics."
         },
         {
+          "path": "scripts/bootstrap_internal_metric_confidence_intervals.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only per-case bootstrap CI scaffold for current internal synthetic full_guardflow metrics."
+        },
+        {
+          "path": "reports/statistical_uncertainty/internal_synthetic_bootstrap_ci.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Bounded JSON artifact for internal synthetic metric confidence intervals; no external validity or human-annotation claim."
+        },
+        {
+          "path": "reports/statistical_uncertainty/internal_synthetic_bootstrap_ci.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing Markdown summary of internal synthetic bootstrap intervals and evidence limits."
+        },
+        {
           "path": "reports/offline_llm_judge_prompts.jsonl",
           "kind": "file",
           "required": true,
