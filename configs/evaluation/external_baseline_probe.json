@@ -7,7 +7,7 @@
     "install_dependencies": false
   },
   "outputs": {
-    "artifact_root": "/tmp/guardflow_external_baseline_probe",
+    "artifact_root": "reports/external_baselines/detect_secrets_probe",
     "markdown_report": "reports/external_baseline_probe_report.md"
   }
 }

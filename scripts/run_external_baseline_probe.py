@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 DEFAULT_CONFIG = ROOT / "configs" / "evaluation" / "external_baseline_probe.json"
-DEFAULT_ARTIFACT_ROOT = Path("/tmp") / "guardflow_external_baseline_probe"
+DEFAULT_ARTIFACT_ROOT = ROOT / "reports" / "external_baselines" / "detect_secrets_probe"
 DEFAULT_MARKDOWN_REPORT = ROOT / "reports" / "external_baseline_probe_report.md"
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
@@ -49,7 +49,8 @@ def config_artifact_root(config: dict[str, object]) -> Path:
     outputs = config.get("outputs", {})
     if not isinstance(outputs, dict):
         return DEFAULT_ARTIFACT_ROOT
-    return Path(str(outputs.get("artifact_root", DEFAULT_ARTIFACT_ROOT)))
+    raw_path = Path(str(outputs.get("artifact_root", DEFAULT_ARTIFACT_ROOT)))
+    return raw_path if raw_path.is_absolute() else ROOT / raw_path
 
 
 def config_markdown_report_path(config: dict[str, object]) -> Path:

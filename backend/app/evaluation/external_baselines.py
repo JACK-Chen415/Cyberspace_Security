@@ -22,6 +22,7 @@ VALID_INPUT_MODES: Final[set[str]] = {
     "jsonl_prompt_records",
 }
 VALID_PROBE_EXECUTION_STATUSES: Final[set[str]] = {"executed", "skipped"}
+DEFAULT_EXECUTABLE_PROBE_TOOLS: Final[frozenset[str]] = frozenset({"detect-secrets"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -413,6 +414,16 @@ def command_excerpt(text: str, max_chars: int = 2000) -> str:
     return f"{text[:max_chars]}...[truncated]"
 
 
+def raw_output_filename(tool_name: str, parser: str) -> str:
+    if parser in {"detect_secrets_baseline_json", "gitleaks_json_list"}:
+        suffix = "json"
+    elif parser == "trufflehog_json_lines":
+        suffix = "jsonl"
+    else:
+        suffix = "raw"
+    return f"{tool_name.replace('-', '_')}.{suffix}"
+
+
 def run_external_tool_probe(
     *,
     artifact_root: Path,
@@ -420,6 +431,7 @@ def run_external_tool_probe(
     which_func=shutil.which,
     run_func=subprocess.run,
     execute_installed: bool = True,
+    executable_tool_names: frozenset[str] | set[str] | tuple[str, ...] | list[str] | None = DEFAULT_EXECUTABLE_PROBE_TOOLS,
     timeout_seconds: int = 30,
 ) -> dict[str, object]:
     artifact_root.mkdir(parents=True, exist_ok=True)
@@ -430,6 +442,7 @@ def run_external_tool_probe(
     results: list[dict[str, object]] = []
     any_executed = False
     fixture_manifest: dict[str, object] | None = None
+    execution_allowlist = set(executable_tool_names) if executable_tool_names is not None else None
 
     for spec in specs:
         executable_path = which_func(spec.executable_name)
@@ -466,6 +479,11 @@ def run_external_tool_probe(
             results.append(result)
             continue
 
+        if execution_allowlist is not None and spec.tool_name not in execution_allowlist:
+            result["skip_reason"] = "Skipped by this slice; only detect-secrets execution is enabled."
+            results.append(result)
+            continue
+
         version_command = spec.version_command(executable_path)
         result["version_command"] = version_command
         try:
@@ -492,7 +510,7 @@ def run_external_tool_probe(
         if fixture_manifest is None:
             fixture_manifest = create_synthetic_external_baseline_fixture(fixture_dir)
 
-        raw_output_path = raw_dir / f"{spec.tool_name.replace('-', '_')}.raw"
+        raw_output_path = raw_dir / raw_output_filename(spec.tool_name, spec.parser)
         offline_command = spec.offline_command(executable_path, fixture_dir, raw_output_path)
         result["offline_command"] = offline_command
         result["raw_output_path"] = str(raw_output_path)
@@ -540,6 +558,7 @@ def run_external_tool_probe(
         "offline_only": True,
         "network_access": False,
         "scope": "synthetic_fixture_only",
+        "execution_allowlist": sorted(execution_allowlist) if execution_allowlist is not None else "all_installed_tools",
         "artifact_root": str(artifact_root),
         "fixture_manifest": fixture_manifest,
         "external_tools_executed": any_executed,
@@ -551,7 +570,8 @@ def run_external_tool_probe(
         "results": results,
         "disclaimer": (
             "This probe records local CLI availability and, when possible, tiny offline execution on generated "
-            "synthetic decoys only. It does not scan the repository and does not establish paper-ready metrics."
+            "synthetic decoys only. This slice enables detect-secrets execution only. It does not scan the "
+            "repository and does not establish paper-ready metrics."
         ),
     }
 
@@ -567,6 +587,7 @@ def render_external_tool_probe_markdown(payload: dict[str, object]) -> str:
         f"- `offline_only`: `{str(payload.get('offline_only')).lower()}`",
         f"- `network_access`: `{str(payload.get('network_access')).lower()}`",
         f"- `scope`: `{payload.get('scope')}`",
+        f"- `execution_allowlist`: `{payload.get('execution_allowlist')}`",
         f"- `external_tools_executed`: `{str(payload.get('external_tools_executed')).lower()}`",
         f"- `paper_ready_external_metrics`: `{str(payload.get('paper_ready_external_metrics')).lower()}`",
         "",
@@ -583,6 +604,25 @@ def render_external_tool_probe_markdown(payload: dict[str, object]) -> str:
             "The command/version probe is reproducible and install-free.",
             "",
         ]
+
+    fixture_manifest = payload.get("fixture_manifest")
+    if isinstance(fixture_manifest, dict):
+        lines += [
+            "## Synthetic Fixture",
+            "",
+            f"- `fixture_dir`: `{fixture_manifest.get('fixture_dir')}`",
+        ]
+        files = fixture_manifest.get("files", [])
+        if isinstance(files, list):
+            for item in files:
+                if isinstance(item, dict):
+                    lines.append(
+                        "- `{path}`: {description}".format(
+                            path=item.get("path", ""),
+                            description=item.get("description", ""),
+                        )
+                    )
+        lines.append("")
 
     lines += [
         "## Candidate Tools",
@@ -604,12 +644,57 @@ def render_external_tool_probe_markdown(payload: dict[str, object]) -> str:
             )
         )
 
+    executed_items = [item for item in results if isinstance(item, dict) and item.get("execution_status") == "executed"]
+    if executed_items:
+        lines += [
+            "",
+            "## Executed Smoke Results",
+            "",
+        ]
+        for item in executed_items:
+            normalized = item.get("normalized_status", {})
+            if not isinstance(normalized, dict):
+                normalized = {}
+            lines.append(
+                "- `{tool}`: `installed={installed}`, `execution_status={status}`, "
+                "`version={version}`, `offline_returncode={offline_rc}`, "
+                "`findings_count={count}`, `raw_output_path={raw_path}`".format(
+                    tool=item.get("tool_name", ""),
+                    installed=str(item.get("installed")).lower(),
+                    status=item.get("execution_status", ""),
+                    version=item.get("version_stdout", ""),
+                    offline_rc=item.get("offline_returncode"),
+                    count=normalized.get("findings_count"),
+                    raw_path=item.get("raw_output_path") or "",
+                )
+            )
+
+    lines += [
+        "",
+        "## Commands",
+        "",
+        "| Tool | Version Command | Offline Command |",
+        "|---|---|---|",
+    ]
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        version_command = item.get("version_command")
+        offline_command = item.get("offline_command")
+        lines.append(
+            "| {tool} | `{version}` | `{offline}` |".format(
+                tool=item.get("tool_name", ""),
+                version=" ".join(version_command) if isinstance(version_command, list) else "",
+                offline=" ".join(offline_command) if isinstance(offline_command, list) else "",
+            )
+        )
+
     lines += [
         "",
         "## Normalized Probe Status",
         "",
-        "| Tool | Version Return Code | Offline Return Code | Findings Count | Parser OK | Raw Output Path |",
-        "|---|---:|---:|---:|---:|---|",
+        "| Tool | Version | Version Return Code | Offline Return Code | Findings Count | Parser OK | Raw Output Path |",
+        "|---|---|---:|---:|---:|---:|---|",
     ]
     for item in results:
         if not isinstance(item, dict):
@@ -618,8 +703,9 @@ def render_external_tool_probe_markdown(payload: dict[str, object]) -> str:
         if not isinstance(normalized, dict):
             normalized = {}
         lines.append(
-            "| {tool} | {version_rc} | {offline_rc} | {count} | {parse_ok} | {raw_path} |".format(
+            "| {tool} | {version} | {version_rc} | {offline_rc} | {count} | {parse_ok} | {raw_path} |".format(
                 tool=item.get("tool_name", ""),
+                version=item.get("version_stdout", ""),
                 version_rc=item.get("version_returncode"),
                 offline_rc=item.get("offline_returncode"),
                 count=normalized.get("findings_count"),
@@ -699,6 +785,7 @@ __all__ = [
     "BaselineAdapterSpec",
     "EXTERNAL_TOOL_PROBE_SPECS",
     "ExternalToolProbeSpec",
+    "DEFAULT_EXECUTABLE_PROBE_TOOLS",
     "create_synthetic_external_baseline_fixture",
     "dry_run_execution_plan",
     "list_baselines",

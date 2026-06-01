@@ -260,6 +260,63 @@ def test_probe_executes_installed_tool_only_on_synthetic_fixture_with_injected_r
     assert len(commands) == 2
 
 
+def test_probe_skips_installed_tools_outside_slice_allowlist(tmp_path):
+    mod = load_module()
+    gitleaks_spec = tuple(spec for spec in mod.EXTERNAL_TOOL_PROBE_SPECS if spec.tool_name == "gitleaks")
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("gitleaks must not execute in the detect-secrets-only slice")
+
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        specs=gitleaks_spec,
+        which_func=lambda executable: f"/usr/local/bin/{executable}",
+        run_func=fail_if_called,
+    )
+
+    result = payload["results"][0]
+    assert payload["external_tools_executed"] is False
+    assert payload["execution_allowlist"] == ["detect-secrets"]
+    assert result["tool_name"] == "gitleaks"
+    assert result["installed"] is True
+    assert result["execution_status"] == "skipped"
+    assert result["version_command"] is None
+    assert result["skip_reason"] == "Skipped by this slice; only detect-secrets execution is enabled."
+
+
+def test_probe_markdown_records_detect_secrets_execution_scope_and_commands(tmp_path):
+    mod = load_module()
+    detect_secrets_spec = tuple(spec for spec in mod.EXTERNAL_TOOL_PROBE_SPECS if spec.tool_name == "detect-secrets")
+
+    def fake_run(command, check, capture_output, text, timeout):
+        if command[1] == "--version":
+            return subprocess.CompletedProcess(command, 0, stdout="1.5.0\n", stderr="")
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            stdout=json.dumps({"results": {"synthetic_app/synthetic_decoys.txt": [{"type": "AWS Access Key"}]}}),
+            stderr="",
+        )
+
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        specs=detect_secrets_spec,
+        which_func=lambda executable: f"/usr/local/bin/{executable}",
+        run_func=fake_run,
+    )
+    report = mod.render_external_tool_probe_markdown(payload)
+
+    assert "`external_tools_executed`: `true`" in report
+    assert "`execution_allowlist`: `['detect-secrets']`" in report
+    assert "A real external CLI was executed only against the generated sanitized synthetic fixture." in report
+    assert "## Synthetic Fixture" in report
+    assert "## Executed Smoke Results" in report
+    assert "## Commands" in report
+    assert "`installed=true`, `execution_status=executed`" in report
+    assert "detect-secrets scan --all-files" in report
+    assert "not a publishable benchmark metric" in report
+
+
 def test_probe_markdown_states_no_result_when_all_tools_missing(tmp_path):
     mod = load_module()
     payload = mod.run_external_tool_probe(
