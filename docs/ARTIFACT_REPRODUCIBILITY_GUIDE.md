@@ -161,6 +161,7 @@ Boundary:
 - The registry is plan-only.
 - The probe must remain scoped to a synthetic fixture and must not scan the repository or install external tools.
 - Missing local external tools should be reported as unavailable, not treated as proof of baseline performance.
+- Reviewer-facing probe paths must be repo-relative; executable paths are reduced to binary names.
 
 Install-free environment readiness probe:
 

@@ -191,6 +191,28 @@ def test_probe_parsers_normalize_supported_tool_outputs():
     assert trufflehog_status["invalid_json_lines"] == 1
 
 
+def test_probe_sanitizes_detect_secrets_raw_output_paths():
+    mod = load_module()
+    local_home = "/" + "home" + "/alice/.cache/probe/synthetic_decoys.txt"
+    repo_fixture = ROOT / "reports" / "external_baselines" / "detect_secrets_probe" / "synthetic_fixture" / "synthetic_app" / "synthetic_decoys.txt"
+    raw_output = json.dumps(
+        {
+            "results": {
+                str(repo_fixture): [{"type": "AWS Access Key", "filename": str(repo_fixture)}],
+                local_home: [{"type": "Secret Keyword", "filename": local_home}],
+            }
+        }
+    )
+
+    sanitized = mod.sanitize_external_tool_raw_output("detect-secrets", raw_output)
+    payload = json.loads(sanitized)
+
+    assert str(ROOT) not in sanitized
+    assert local_home not in sanitized
+    assert "reports/external_baselines/detect_secrets_probe/synthetic_fixture/synthetic_app/synthetic_decoys.txt" in payload["results"]
+    assert "synthetic_decoys.txt" in payload["results"]
+
+
 def test_probe_marks_missing_tools_as_skipped_without_execution(tmp_path):
     mod = load_module()
 
@@ -256,7 +278,11 @@ def test_probe_executes_installed_tool_only_on_synthetic_fixture_with_injected_r
     assert result["version_stdout"] == "detect-secrets 1.5.0"
     assert result["normalized_status"]["parse_ok"] is True
     assert result["normalized_status"]["findings_count"] == 1
-    assert Path(result["raw_output_path"]).exists()
+    assert result["executable_path"] == "detect-secrets"
+    assert result["version_command"] == ["detect-secrets", "--version"]
+    assert result["offline_command"][-1].endswith("synthetic_fixture")
+    assert not Path(result["raw_output_path"]).is_absolute()
+    assert (tmp_path / "probe" / "raw" / "detect_secrets.json").exists()
     assert len(commands) == 2
 
 
@@ -317,6 +343,40 @@ def test_probe_markdown_records_detect_secrets_execution_scope_and_commands(tmp_
     assert "not a publishable benchmark metric" in report
 
 
+def test_probe_payload_and_markdown_do_not_expose_local_absolute_paths(tmp_path):
+    mod = load_module()
+    detect_secrets_spec = tuple(spec for spec in mod.EXTERNAL_TOOL_PROBE_SPECS if spec.tool_name == "detect-secrets")
+    local_home = "/" + "home" + "/alice/.local/bin/detect-secrets"
+
+    def fake_run(command, check, capture_output, text, timeout):
+        if command[1] == "--version":
+            return subprocess.CompletedProcess(command, 0, stdout="1.5.0\n", stderr="")
+        raw_result_path = str(ROOT / "reports" / "external_baselines" / "detect_secrets_probe" / "synthetic_fixture" / "synthetic_app" / "synthetic_decoys.txt")
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            stdout=json.dumps({"results": {raw_result_path: [{"type": "AWS Access Key", "filename": raw_result_path}]}}),
+            stderr="",
+        )
+
+    payload = mod.run_external_tool_probe(
+        artifact_root=tmp_path / "probe",
+        specs=detect_secrets_spec,
+        which_func=lambda executable: local_home,
+        run_func=fake_run,
+    )
+    report = mod.render_external_tool_probe_markdown(payload)
+    serialized_payload = json.dumps(payload, sort_keys=True)
+
+    assert local_home not in serialized_payload
+    assert str(ROOT) not in serialized_payload
+    assert local_home not in report
+    assert str(ROOT) not in report
+    assert mod.reviewer_path(ROOT / "reports" / "external_baselines" / "detect_secrets_probe") == "reports/external_baselines/detect_secrets_probe"
+    assert "synthetic_fixture" in report
+    assert "detect-secrets --version" in report
+
+
 def test_probe_markdown_states_no_result_when_all_tools_missing(tmp_path):
     mod = load_module()
     payload = mod.run_external_tool_probe(
@@ -355,5 +415,5 @@ def test_probe_cli_can_emit_skipped_markdown_report_with_empty_path(tmp_path):
     payload = json.loads(completed.stdout)
     assert payload["external_tools_executed"] is False
     assert payload["installed_count"] == 0
-    assert payload["markdown_report"] == str(report_path)
+    assert payload["markdown_report"] == report_path.name
     assert "No external baseline result exists yet" in report_path.read_text(encoding="utf-8")

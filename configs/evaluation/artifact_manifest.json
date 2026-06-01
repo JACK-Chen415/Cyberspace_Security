@@ -386,14 +386,14 @@
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Local external baseline probe report."
+          "description": "Local external baseline probe report with repo-relative artifact paths and redacted executable paths."
         },
         {
           "path": "reports/external_baselines/detect_secrets_probe",
           "kind": "directory",
           "required": true,
           "availability": "generated_committed",
-          "description": "Synthetic fixture and raw probe outputs for the detect-secrets probe."
+          "description": "Synthetic fixture and raw probe outputs for the detect-secrets probe; reviewer-facing paths are repo-relative."
         }
       ]
     },

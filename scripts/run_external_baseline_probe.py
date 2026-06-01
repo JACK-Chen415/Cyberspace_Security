@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.write_report:
         report_path = args.report_md or config_markdown_report_path(config)
         write_markdown_report(payload, report_path)
-        payload["markdown_report"] = str(report_path.relative_to(ROOT) if report_path.is_relative_to(ROOT) else report_path)
+        payload["markdown_report"] = str(report_path.relative_to(ROOT) if report_path.is_relative_to(ROOT) else report_path.name)
 
     json.dump(payload, sys.stdout, indent=2 if args.pretty else None, sort_keys=bool(args.pretty))
     sys.stdout.write("\n")
