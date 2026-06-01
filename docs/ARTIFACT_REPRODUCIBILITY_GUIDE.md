@@ -181,6 +181,24 @@ Boundary:
 - Missing tools are reported as skipped, not as zero-result baselines.
 - Executable paths are redacted to binary names so the committed report does not expose local machine paths.
 
+Normalized result contract validation:
+
+```bash
+python scripts/validate_external_baseline_results.py --example-only
+python scripts/validate_external_baseline_results.py --results reports/external_baseline_results.example.jsonl
+```
+
+Expected key outputs:
+
+- The synthetic example JSONL validates against `configs/evaluation/external_baseline_result_schema.json`.
+- The committed example remains example-only and does not claim external baseline metrics.
+- Unsupported or skipped records use `score=null`, not zero-score predictions.
+
+Boundary:
+
+- This command validates the protocol contract only.
+- It does not run external tools, scan the repository or dataset, call APIs, install packages, or compute precision/recall/F1.
+
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
 Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.
@@ -259,6 +277,7 @@ Focused commands:
 ```bash
 pytest backend/tests/test_artifact_manifest.py
 pytest backend/tests/test_annotation_exports.py
+PYTHONPATH=backend pytest -q backend/tests/test_external_baseline_result_schema.py
 pytest backend/tests/test_paper_claims_consistency.py
 pytest backend/tests/test_threshold_sensitivity_dry_run.py backend/tests/test_threshold_sensitivity_policy_sweep.py
 ```
@@ -276,7 +295,7 @@ Expected key output:
 ## Optional, Gated, or Skipped Artifacts
 
 - Real-LLM smoke/minieval protocols are gated because they require private credentials, live provider access, explicit enablement, and cost/network controls.
-- External open-source baseline execution is not completed in this package; current files document dry-run scaffolding and local probe safety.
+- External open-source baseline execution is not completed in this package; current files document dry-run scaffolding, local probe safety, and the normalized result contract for future adapters.
 - Frontend/build deliverables are useful for the course/demo package but are not required to reproduce the synthetic paper metrics.
 - Realistic evaluation files under example real-LLM configs are protocols, skipped runs, or smoke artifacts unless they explicitly state a completed enabled run.
 

@@ -104,31 +104,44 @@ No future paper table should combine `D0` synthetic results and `D3`/`D4` public
 
 ### Unified Output Contract
 
-Every baseline run should write JSONL records with at least:
+Task A result-schema contract is now implemented as a protocol-only artifact:
+
+- `configs/evaluation/external_baseline_result_schema.json`
+- `scripts/validate_external_baseline_results.py`
+- `reports/external_baseline_results.example.jsonl`
+
+Every future baseline adapter should write JSONL records that validate against this contract. The schema explicitly separates `execution_status=predicted` records from `execution_status=unsupported` and `execution_status=skipped`; skipped and unsupported records must use `score=null` and cannot be encoded as zero-score predictions. The committed example is synthetic example-only and is not a baseline run, benchmark result, or score claim.
+
+The normalized record shape includes at least:
 
 ```json
 {
+  "schema": "guardflow.external_baseline_result.v1",
   "run_id": "2026-..",
+  "baseline_id": "gitleaks_local",
+  "baseline_family": "secret_scanner",
+  "tool_version": "pinned-version-or-commit",
   "dataset_id": "D0_SYNTHETIC_CORE",
   "case_id": "secret_key_001",
-  "mode": "gitleaks_local",
-  "mode_group": "external_secret_scanner",
-  "baseline_name": "example",
-  "baseline_version": "pinned-version-or-commit",
-  "config_hash": "sha256:...",
-  "dry_run": false,
-  "input_ref": "sha256:...",
-  "action": "allow|mask|confirm|block|unsupported",
-  "sensitive": ["api_key"],
-  "injection": [],
-  "tool_blocked": false,
-  "tool_findings": [],
+  "case_index": 0,
+  "prediction": {
+    "kind": "risk|benign|unsupported|skipped|error",
+    "labels": ["secret"],
+    "action": "allow|mask|confirm|block|unsupported|skipped|error",
+    "confidence": null,
+    "details": {}
+  },
   "score": null,
-  "threshold": null,
-  "latency_ms": 12.3,
   "raw_output_ref": "reports/external_baselines/raw/...",
-  "parse_status": "ok",
-  "error": null
+  "unsupported_capability": {
+    "status": "supported|unsupported|not_applicable",
+    "capability": null,
+    "reason": null
+  },
+  "execution_status": "predicted|unsupported|skipped|error|parse_error",
+  "latency_ms": 12.3,
+  "generated_at": "2026-06-01T00:00:00Z",
+  "evidence_boundary": "..."
 }
 ```
 
@@ -217,20 +230,22 @@ An install-free environment/protocol readiness probe now exists for candidate ex
 
 ### Task A: Baseline Manifest and Output Schema
 
-Goal: define the contract before integrating tools.
+Status: result-schema contract completed for normalized per-case records. Real adapter execution, baseline manifests, and aggregate summaries remain pending.
 
 Likely files:
 
 1. Add `configs/external_baselines.yaml` with baseline ids, install method, command template, disabled-network flags, thresholds, and capability tags.
-2. Add `scripts/baselines/common.py` with dataclasses or typed dicts for normalized predictions.
-3. Add `schemas/external_baseline_result.schema.json` if the repo adopts JSON Schema for artifacts.
-4. Add tests in `backend/tests/test_external_baseline_schema.py`.
+2. Add `scripts/baselines/common.py` with dataclasses or typed dicts for adapter normalization helpers if future adapters need shared code.
+3. Done: `configs/evaluation/external_baseline_result_schema.json` defines the per-record JSON contract.
+4. Done: `scripts/validate_external_baseline_results.py` validates JSONL records and synthetic examples without external dependencies.
+5. Done: `backend/tests/test_external_baseline_result_schema.py` covers valid examples, missing fields, unsupported/skipped score handling, safety scanning, and example metric-claim rejection.
 
 Acceptance:
 
-1. A fixture raw output can be normalized into the unified JSONL contract.
-2. Missing unsupported capabilities are represented as `unsupported` or empty fields with metadata, not fabricated predictions.
-3. Schema validation catches missing `baseline_version`, `dry_run`, `raw_output_ref`, and `parse_status`.
+1. Done for the contract/example: a synthetic example validates against the unified JSONL contract.
+2. Done for the contract/example: missing unsupported capabilities are represented as `unsupported` or `skipped` with metadata, not fabricated zero-score predictions.
+3. Done for the contract/example: schema validation catches missing required fields such as `tool_version`, `raw_output_ref`, and `execution_status`.
+4. Still pending: real adapters that normalize pinned raw outputs into this contract.
 
 ### Task B: Dataset Manifests and Conversion
 

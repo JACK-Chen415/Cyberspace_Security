@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "guardflow.external_baseline_result.schema.v1",
+  "title": "GuardFlow normalized external baseline prediction record",
+  "description": "Schema for one normalized external-baseline prediction, skip, unsupported-capability, or adapter-error record. This is a protocol contract only and does not contain benchmark metrics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "baseline_id",
+    "baseline_family",
+    "tool_version",
+    "dataset_id",
+    "case_id",
+    "case_index",
+    "prediction",
+    "score",
+    "raw_output_ref",
+    "unsupported_capability",
+    "execution_status",
+    "latency_ms",
+    "generated_at",
+    "evidence_boundary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "guardflow.external_baseline_result.v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "baseline_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "baseline_family": {
+      "type": "string",
+      "enum": [
+        "secret_scanner",
+        "pii_detector",
+        "prompt_injection_detector",
+        "llm_judge",
+        "runtime_guardrail",
+        "unsupported_capability"
+      ]
+    },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "case_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "labels",
+        "action",
+        "confidence",
+        "details"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "risk",
+            "benign",
+            "unsupported",
+            "skipped",
+            "error"
+          ]
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "mask",
+            "confirm",
+            "block",
+            "unsupported",
+            "skipped",
+            "error"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null",
+              "array",
+              "object"
+            ]
+          }
+        }
+      }
+    },
+    "score": {
+      "description": "Optional case-level score emitted by a score-native baseline. This is not an aggregate benchmark metric.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "raw_output_ref": {
+      "description": "Repo-relative raw-output reference when a raw output exists; null for pure skipped or unsupported records.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unsupported_capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "capability",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unsupported",
+            "not_applicable"
+          ]
+        },
+        "capability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": [
+        "predicted",
+        "unsupported",
+        "skipped",
+        "error",
+        "parse_error"
+      ]
+    },
+    "latency_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "x-guardflow-cross-field-rules": [
+    "execution_status=predicted requires prediction.kind in risk|benign and unsupported_capability.status=supported.",
+    "execution_status=unsupported requires prediction.kind=unsupported, prediction.action=unsupported, score=null, and unsupported_capability.status=unsupported.",
+    "execution_status=skipped requires prediction.kind=skipped, prediction.action=skipped, score=null, and unsupported_capability.status in unsupported|not_applicable.",
+    "Skipped and unsupported records must not be encoded as zero-score predictions.",
+    "raw_output_ref, when present, must be repo-relative and must not contain parent-directory traversal.",
+    "Readiness/example-only validation rejects aggregate benchmark metric claim fields."
+  ]
+}

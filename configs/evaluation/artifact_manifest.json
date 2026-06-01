@@ -333,6 +333,34 @@
           "description": "External baseline dry-run config."
         },
         {
+          "path": "configs/evaluation/external_baseline_result_schema.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Normalized per-case external-baseline result schema and protocol contract."
+        },
+        {
+          "path": "scripts/validate_external_baseline_results.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only validator for normalized external-baseline JSONL records."
+        },
+        {
+          "path": "backend/tests/test_external_baseline_result_schema.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the external-baseline result contract and validator."
+        },
+        {
+          "path": "reports/external_baseline_results.example.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Synthetic example-only normalized external-baseline records; not real results."
+        },
+        {
           "path": "reports/external_baseline_registry_report.md",
           "kind": "file",
           "required": true,
