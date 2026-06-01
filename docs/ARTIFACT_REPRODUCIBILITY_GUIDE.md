@@ -24,6 +24,37 @@ Do not place credentials, private endpoints, personal home-directory paths, or l
 
 Some JSON report files under `reports/` are generated locally and ignored by git. The manifest labels those as `generated_ignored` and does not require them to be present in a clean checkout before the corresponding command is run.
 
+## Clean-Checkout Rehearsal Package
+
+Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.
+
+Bounded core rehearsal command:
+
+```bash
+python scripts/run_clean_checkout_rehearsal.py --skip-expensive --continue-on-failure
+```
+
+Expected key outputs:
+
+- `reports/reproducibility/clean_checkout_rehearsal/clean_checkout_rehearsal_report.json`
+- `reports/reproducibility/clean_checkout_rehearsal/clean_checkout_rehearsal_report.md`
+
+Useful variants:
+
+```bash
+python scripts/run_clean_checkout_rehearsal.py --dry-run
+python scripts/run_clean_checkout_rehearsal.py --output-dir reports/reproducibility/clean_checkout_rehearsal
+```
+
+Boundary:
+
+- The runner records command labels, argv, exit codes, durations, pass/fail/skipped status, compact stdout/stderr tails, and reproducibility gaps.
+- `--skip-expensive` intentionally skips optional commands that regenerate heavier benchmark or scaffold reports; the skip is listed as a gap in the report.
+- Without `--continue-on-failure`, any recorded gap makes the runner exit non-zero.
+- The runner sets conservative subprocess defaults that remove common provider credential variables, blank proxy variables, and disable HTTP-backed GuardFlow evaluation.
+- Report-writing subcommands that support output overrides are redirected to a transient scratch directory so the rehearsal does not rewrite legacy evidence artifacts.
+- The committed rehearsal reports must contain only repo-relative paths or redacted placeholders, never local absolute paths, API keys, bearer tokens, endpoint IDs, or secret-shaped values.
+
 ## Artifact Manifest Check
 
 Purpose: validate reviewer-facing artifact presence and scan the manifest plus this guide for local paths and secret-shaped values.
