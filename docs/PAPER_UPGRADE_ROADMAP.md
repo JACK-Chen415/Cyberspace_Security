@@ -2,7 +2,7 @@
 
 Date: 2026-06-01
 
-Purpose: upgrade GuardFlow from a polished demo report into a stronger research-paper candidate while keeping all claims evidence-aligned. The current baseline is a 350-sample synthetic evaluation with metadata plus a separate offline toy RAG/Agent harness, not a production benchmark.
+Purpose: upgrade GuardFlow from a polished demo report into a stronger research-paper candidate while keeping all claims evidence-aligned. The current baseline is a 350-sample synthetic evaluation with metadata plus a separate offline toy RAG/Agent harness, not a production benchmark. The claim boundary and allowed wording for the accepted gate reports are consolidated in `docs/PAPER_EVIDENCE_MATRIX.md`.
 
 ## Current evidence baseline
 
@@ -13,7 +13,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
 | Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
-| Auditability and threat model | Source-aware events, explainable audit trace, formal threat-model package, deterministic trust-boundary SVG, error analysis, robustness report, and per-category metrics | Reviewer-facing threat boundary is stronger; external validation and real-world evidence remain pending |
+| Auditability and threat model | Source-aware events, explainable audit trace, formal threat-model package, deterministic trust-boundary SVG, error analysis, robustness report, per-category metrics, and the gate reports/matrix in `docs/PAPER_EVIDENCE_MATRIX.md` | Reviewer-facing threat boundary is stronger; external validation and real-world evidence remain pending |
 
 ## What still blocks a journal-grade submission
 

@@ -14,17 +14,21 @@ SUMMARY = ROOT / "reports" / "evaluation_summary.json"
 REPORT = ROOT / "reports" / "evaluation_report.md"
 AUDIT = ROOT / "docs" / "MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md"
 EVIDENCE_MATRIX = ROOT / "docs" / "PAPER_EVIDENCE_MATRIX.md"
+MANUSCRIPT = ROOT / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md"
+ROADMAP = ROOT / "docs" / "PAPER_UPGRADE_ROADMAP.md"
+FINAL_CLAIMS_AUDIT = ROOT / "reports" / "final_claims_consistency_audit.md"
 
 REQUIRED_EVIDENCE_TYPES = (
+    "accepted_controlled_projection",
+    "readiness_only",
+    "methodology_and_readiness_only",
     "synthetic internal",
-    "local mock",
-    "recorded replay",
-    "external real cli smoke",
-    "external baseline plan-only",
-    "held-out seed not human annotated",
-    "real llm skipped",
-    "real llm smoke non-benchmark",
-    "real llm smoke/minieval non-benchmark",
+    "local mock / recorded replay",
+    "annotation_readiness_only",
+    "selection_scaffold_only",
+    "bounded_real_llm_non_benchmark",
+    "synthetic-threshold-calibration-readiness-diagnostic-prototype",
+    "external_baseline_plan_only",
 )
 
 OVERCLAIM_MARKERS = (
@@ -36,9 +40,27 @@ OVERCLAIM_MARKERS = (
     "publication-ready",
     "paper-ready held-out evidence",
     "paper-ready external metrics",
+    "paper-ready benchmark",
     "real llm benchmark",
     "real external baseline evidence",
     "human-annotated held-out result",
+    "production safety",
+    "external validity",
+    "public benchmark score",
+    "live-model claim",
+)
+
+MANUSCRIPT_REQUIRED_REFERENCES = (
+    "docs/paper_evidence_matrix.md",
+    "reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md",
+    "reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md",
+    "reports/public_benchmark_readiness/public_benchmark_readiness_report.md",
+    "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md",
+    "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md",
+)
+
+ROADMAP_REQUIRED_REFERENCES = (
+    "docs/paper_evidence_matrix.md",
 )
 
 
@@ -118,7 +140,24 @@ def check_audit_latency(result: dict, audit_path: Path = AUDIT) -> list[str]:
 def check_evidence_matrix(path: Path = EVIDENCE_MATRIX) -> list[str]:
     text = path.read_text(encoding="utf-8").lower()
     errors = [f"missing evidence type: {evidence_type}" for evidence_type in REQUIRED_EVIDENCE_TYPES if evidence_type not in text]
-    errors.extend(f"overclaim marker present: {marker}" for marker in OVERCLAIM_MARKERS if marker in text)
+    for header in ("evidence item", "manuscript-claim allowance", "allowed wording", "forbidden wording", "required next action"):
+        if header not in text:
+            errors.append(f"missing evidence-matrix header: {header}")
+    return errors
+
+
+def check_claim_doc(path: Path, required_refs: tuple[str, ...]) -> list[str]:
+    text = path.read_text(encoding="utf-8").lower()
+    errors: list[str] = []
+    for ref in required_refs:
+        if ref not in text:
+            errors.append(f"{path.name} missing required reference: {ref}")
+    for marker in OVERCLAIM_MARKERS:
+        for line in text.splitlines():
+            if marker in line:
+                if not any(token in line for token in ("not", "no ", "without", "cannot", "do not", "non-", "only", "bounded", "prototype", "readiness", "diagnostic", "scaffold", "before", "pending", "require", "never")):
+                    errors.append(f"{path.name} contains unqualified claim phrase: {marker}")
+                break
     return errors
 
 
@@ -144,6 +183,9 @@ def check_all(root: Path = ROOT) -> list[str]:
         *check_report_latency(result, root / "reports" / "evaluation_report.md"),
         *check_audit_latency(result, root / "docs" / "MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md"),
         *check_evidence_matrix(root / "docs" / "PAPER_EVIDENCE_MATRIX.md"),
+        *check_claim_doc(root / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md", MANUSCRIPT_REQUIRED_REFERENCES),
+        *check_claim_doc(root / "docs" / "PAPER_UPGRADE_ROADMAP.md", ROADMAP_REQUIRED_REFERENCES),
+        *check_claim_doc(root / "reports" / "final_claims_consistency_audit.md", ("docs/paper_evidence_matrix.md",)),
     ]
 
 

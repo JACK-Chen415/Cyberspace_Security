@@ -28,3 +28,13 @@ def test_evidence_matrix_declares_required_boundaries():
 
     for evidence_type in mod.REQUIRED_EVIDENCE_TYPES:
         assert evidence_type in text
+
+    for header in ("evidence item", "manuscript-claim allowance", "allowed wording", "forbidden wording", "required next action"):
+        assert header in text
+
+
+def test_manuscript_and_roadmap_cite_claim_boundary_matrix_and_gates():
+    mod = load_script()
+
+    assert mod.check_claim_doc(ROOT / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md", mod.MANUSCRIPT_REQUIRED_REFERENCES) == []
+    assert mod.check_claim_doc(ROOT / "docs" / "PAPER_UPGRADE_ROADMAP.md", mod.ROADMAP_REQUIRED_REFERENCES) == []
