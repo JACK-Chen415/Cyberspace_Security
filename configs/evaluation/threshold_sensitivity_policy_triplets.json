@@ -1,0 +1,46 @@
+{
+  "schema": "guardflow.threshold_sensitivity.policy_triplet_sweep.v1",
+  "status": "synthetic_policy_triplet_sweep_prototype",
+  "evidence_label": "synthetic-threshold-sensitivity-policy-triplet-sweep-prototype",
+  "claim_boundary": "This configuration runs only a bounded synthetic policy action threshold triplet sweep. It is not a calibration curve, production threshold recommendation, deployment validation, external benchmark, or real-LLM benchmark result.",
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_external_services": true,
+    "no_llm_calls": true,
+    "no_detector_or_policy_mutation": true,
+    "runtime_defaults_unchanged_required": true,
+    "synthetic_prototype_only": true,
+    "real_results": true
+  },
+  "inputs": {
+    "dataset": "data/samples/eval_dataset.jsonl",
+    "fixed_dataset_sha256": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "runtime_policy_source": "backend/app/services/policy.py"
+  },
+  "outputs": {
+    "json_report": "reports/threshold_sensitivity_policy_sweep_report.json",
+    "markdown_report": "reports/threshold_sensitivity_policy_sweep_report.md"
+  },
+  "sensitivity_dimensions": {
+    "policy_action_thresholds": {
+      "description": "Candidate confirm/mask/block policy-risk threshold triplets applied only through an isolated in-process policy_profile for synthetic evaluation.",
+      "current_default_source": "backend/app/services/policy.py::ACTION_THRESHOLDS",
+      "candidate_grid": [
+        {"id": "lower_20_50_75", "confirm": 20, "mask": 50, "block": 75},
+        {"id": "current_default_25_55_80", "confirm": 25, "mask": 55, "block": 80},
+        {"id": "higher_30_60_85", "confirm": 30, "mask": 60, "block": 85},
+        {"id": "strict_35_65_90", "confirm": 35, "mask": 65, "block": 90}
+      ]
+    }
+  },
+  "planned_metrics": [
+    "exact_action_accuracy",
+    "protective_action_precision_recall_f1",
+    "over_escalation_count",
+    "under_escalation_count",
+    "unsafe_allow_count",
+    "action_distribution",
+    "risk_confusion"
+  ]
+}

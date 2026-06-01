@@ -1,6 +1,6 @@
 # GuardFlow Threshold-Sensitivity Dry-Run Report
 
-Generated at: 2026-06-01T05:18:59.078388+00:00
+Generated at: 2026-06-01T05:23:14.552977+00:00
 
 Status: dry-run scaffold only; no threshold sweep executed.
 
