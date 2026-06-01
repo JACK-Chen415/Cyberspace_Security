@@ -17,6 +17,17 @@ EVIDENCE_MATRIX = ROOT / "docs" / "PAPER_EVIDENCE_MATRIX.md"
 MANUSCRIPT = ROOT / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md"
 ROADMAP = ROOT / "docs" / "PAPER_UPGRADE_ROADMAP.md"
 FINAL_CLAIMS_AUDIT = ROOT / "reports" / "final_claims_consistency_audit.md"
+DETECT_SECRETS_FIXTURE_SUMMARY = (
+    ROOT
+    / "reports"
+    / "external_baseline_runs"
+    / "detect_secrets_d0_fixture_scope"
+    / "detect_secrets_fixture_baseline_summary.json"
+)
+DETECT_SECRETS_FIXTURE_REPORT_REF = (
+    "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/"
+    "detect_secrets_fixture_baseline_report.md"
+)
 
 REQUIRED_EVIDENCE_TYPES = (
     "accepted_controlled_projection",
@@ -61,6 +72,7 @@ MANUSCRIPT_REQUIRED_REFERENCES = (
     "reports/public_benchmark_readiness/public_benchmark_readiness_report.md",
     "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md",
     "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md",
+    DETECT_SECRETS_FIXTURE_REPORT_REF,
     "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md",
     "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md",
 )
@@ -186,6 +198,77 @@ def check_bipia_boundary(path: Path = ROOT / "reports" / "public_benchmark_runs"
     return errors
 
 
+def check_detect_secrets_fixture_boundary(
+    summary_path: Path = DETECT_SECRETS_FIXTURE_SUMMARY,
+    docs: tuple[Path, ...] = (MANUSCRIPT, AUDIT, EVIDENCE_MATRIX, ROADMAP, FINAL_CLAIMS_AUDIT),
+) -> list[str]:
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+
+    metrics = summary.get("metrics", {})
+    projection = summary.get("projection", {})
+    raw_status = summary.get("raw_status", {})
+    execution = summary.get("execution_guards", {})
+    confusion = metrics.get("confusion", {})
+
+    expected_values = {
+        "tool_version": (summary.get("tool_version"), "1.5.0"),
+        "source_dataset_path": (summary.get("source_dataset_path"), "data/samples/eval_dataset.jsonl"),
+        "external_cli_executed": (summary.get("external_cli_executed"), True),
+        "scan_exit_code": (summary.get("scan_exit_code"), 0),
+        "version_exit_code": (summary.get("version_exit_code"), 0),
+        "projection.scanned_case_count": (projection.get("scanned_case_count"), 150),
+        "projection.excluded_case_count": (projection.get("excluded_case_count"), 200),
+        "raw_status.findings_count": (raw_status.get("findings_count"), 118),
+        "metrics.confusion.tp": (confusion.get("tp"), 50),
+        "metrics.confusion.fp": (confusion.get("fp"), 0),
+        "metrics.confusion.tn": (confusion.get("tn"), 100),
+        "metrics.confusion.fn": (confusion.get("fn"), 0),
+        "metrics.precision": (metrics.get("precision"), 1.0),
+        "metrics.recall": (metrics.get("recall"), 1.0),
+        "metrics.f1": (metrics.get("f1"), 1.0),
+        "metrics.accuracy": (metrics.get("accuracy"), 1.0),
+        "metrics.paper_ready_external_metrics": (metrics.get("paper_ready_external_metrics"), False),
+        "execution_guards.repository_root_scanned": (execution.get("repository_root_scanned"), False),
+        "execution_guards.git_internals_scanned": (execution.get("git_internals_scanned"), False),
+        "execution_guards.user_files_scanned": (execution.get("user_files_scanned"), False),
+        "execution_guards.network_access": (execution.get("network_access"), False),
+        "execution_guards.api_calls": (execution.get("api_calls"), False),
+        "execution_guards.llm_calls": (execution.get("llm_calls"), False),
+        "execution_guards.package_install": (execution.get("package_install"), False),
+        "execution_guards.credentials_used": (execution.get("credentials_used"), False),
+    }
+    for field, (actual, expected) in expected_values.items():
+        if actual != expected:
+            errors.append(f"detect-secrets fixture summary {field} {actual!r} != {expected!r}")
+
+    required_doc_phrases = (
+        "fixture-scoped",
+        "detect-secrets",
+        "1.5.0",
+        "150",
+        "200",
+        "118",
+        "50/0/100/0",
+        "paper_ready_external_metrics=false",
+    )
+    required_boundary_phrases = (
+        "not paper-ready",
+        "external validity",
+        "production safety",
+        "superiority",
+    )
+    for path in docs:
+        text = path.read_text(encoding="utf-8").lower()
+        for phrase in required_doc_phrases:
+            if phrase not in text:
+                errors.append(f"{path.name} missing detect-secrets fixture phrase: {phrase}")
+        if not all(phrase in text for phrase in required_boundary_phrases):
+            errors.append(f"{path.name} missing detect-secrets fixture non-claim boundary")
+
+    return errors
+
+
 def check_claim_doc(path: Path, required_refs: tuple[str, ...]) -> list[str]:
     text = path.read_text(encoding="utf-8").lower()
     errors: list[str] = []
@@ -224,6 +307,20 @@ def check_all(root: Path = ROOT) -> list[str]:
         *check_audit_latency(result, root / "docs" / "MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md"),
         *check_evidence_matrix(root / "docs" / "PAPER_EVIDENCE_MATRIX.md"),
         *check_bipia_boundary(root / "reports" / "public_benchmark_runs" / "public_bipia_controlled_benchmark_full_report.json"),
+        *check_detect_secrets_fixture_boundary(
+            root
+            / "reports"
+            / "external_baseline_runs"
+            / "detect_secrets_d0_fixture_scope"
+            / "detect_secrets_fixture_baseline_summary.json",
+            (
+                root / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md",
+                root / "docs" / "MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md",
+                root / "docs" / "PAPER_EVIDENCE_MATRIX.md",
+                root / "docs" / "PAPER_UPGRADE_ROADMAP.md",
+                root / "reports" / "final_claims_consistency_audit.md",
+            ),
+        ),
         *check_claim_doc(root / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md", MANUSCRIPT_REQUIRED_REFERENCES),
         *check_claim_doc(root / "docs" / "PAPER_UPGRADE_ROADMAP.md", ROADMAP_REQUIRED_REFERENCES),
         *check_claim_doc(root / "reports" / "final_claims_consistency_audit.md", ("docs/paper_evidence_matrix.md",)),

@@ -2,7 +2,7 @@
 
 Date: 2026-06-01
 
-Scope: this document is a plan for adding real external baseline comparisons to GuardFlow. It does not claim that any external baseline has already been integrated, run, or evaluated. Current repo results remain synthetic/prototype-only unless a future artifact explicitly records a real external tool run with pinned versions and raw outputs.
+Scope: this document is a plan for adding real external baseline comparisons to GuardFlow. One real local baseline artifact now exists: the preflight-approved fixture-scoped `detect-secrets` 1.5.0 run under `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/`. That run is accepted only as fixture-scoped first external baseline evidence and is not paper-ready external-validity, production-safety, superiority, or broad external-comparison evidence. All other external-baseline comparisons remain synthetic/prototype-only or readiness-only unless a future artifact explicitly records a real external tool run with pinned versions, approved scope, and raw outputs.
 
 ## 1. Baseline Selection Criteria
 
@@ -232,13 +232,17 @@ An install-free environment/protocol readiness probe now exists for candidate ex
 
 A more explicit readiness preflight now records candidate baseline ids, version pin requirements, approved input scopes, and the unified output schema reference. It still performs only PATH discovery plus version/help probes, and it keeps all rows null-score unless a later authorized baseline run is separately executed. Missing tools remain skipped, not fabricated as zero-score baselines.
 
+### detect-secrets preflight fixture baseline completed
+
+`scripts/run_detect_secrets_fixture_baseline.py` and `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/` record a real local `detect-secrets` 1.5.0 CLI run on the preflight-approved D0 synthetic fixture scope generated from `data/samples/eval_dataset.jsonl`. The run scanned 150 supported cases, excluded 200 unsupported non-secret-scanner cases, produced 118 raw findings, and reports fixture-label-aware TP/FP/TN/FN = 50/0/100/0 with precision/recall/F1/accuracy = 1.0 and `paper_ready_external_metrics=false`. It did not scan the repository root, home directory, or `.git`; it used no network, API, LLM, package installation, or credentials. This is the first fixture-scoped external baseline evidence only.
+
 ### Detect-secrets fixture normalization completed
 
 `scripts/normalize_detect_secrets_probe_results.py` maps the existing synthetic detect-secrets probe raw JSON into `reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl`, which validates against `configs/evaluation/external_baseline_result_schema.json`. This artifact is a fixture-level smoke/prototype normalization record only: it uses a generated decoy fixture, does not scan the repository or a benchmark dataset, does not call APIs or LLMs, and does not create precision, recall, F1, or comparative performance claims.
 
 ### Task A: Baseline Manifest and Output Schema
 
-Status: result-schema contract completed for normalized per-case records. Real adapter execution, baseline manifests, and aggregate summaries remain pending.
+Status: result-schema contract completed for normalized per-case records. The detect-secrets preflight fixture baseline is completed for fixture-scoped evidence only. Broader adapter execution, baseline manifests, and aggregate summaries remain pending.
 
 Likely files:
 
@@ -254,7 +258,8 @@ Acceptance:
 2. Done for the contract/example: missing unsupported capabilities are represented as `unsupported` or `skipped` with metadata, not fabricated zero-score predictions.
 3. Done for the contract/example: schema validation catches missing required fields such as `tool_version`, `raw_output_ref`, and `execution_status`.
 4. Done for fixture readiness only: `scripts/normalize_detect_secrets_probe_results.py` normalizes the synthetic detect-secrets probe raw JSON into the contract.
-5. Still pending: real adapters that normalize pinned raw outputs from approved benchmark datasets into this contract.
+5. Done for fixture-scoped first external baseline evidence: `scripts/run_detect_secrets_fixture_baseline.py` writes schema-valid normalized records and a summary for the preflight-approved D0 synthetic fixture scope.
+6. Still pending: real adapters that normalize pinned raw outputs from approved benchmark datasets into this contract.
 
 ### Task B: Dataset Manifests and Conversion
 
@@ -396,4 +401,4 @@ Baseline integration is paper-ready only when all criteria below are met:
 11. A clean-checkout reviewer can reproduce the default offline baseline run without network calls after dependencies/model artifacts are prepared as documented.
 12. The manuscript states the evidence boundary: synthetic benchmark results are controlled validation; public benchmark results are external but still bounded; toy/semi-realistic harness results are runtime-path evidence, not deployment proof.
 
-Until these criteria are met, the correct paper claim is: GuardFlow has an implemented evaluation scaffold with internal ablations and planned external baseline adapters, but it does not yet have paper-grade external baseline evidence.
+Until these criteria are met, the correct paper claim is: GuardFlow has an implemented evaluation scaffold with internal ablations, planned external baseline adapters, and one fixture-scoped `detect-secrets` external baseline run, but it does not yet have paper-grade external baseline comparison or external-validity evidence.

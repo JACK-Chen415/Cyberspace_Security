@@ -9,7 +9,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 | Area | Current state | Paper implication |
 |---|---|---|
 | Dataset | 350 synthetic JSONL rows with balanced primary labels, source metadata, obfuscation metadata, language, difficulty, expected action, and ground-truth rationale; held-out seed now has a blank annotation template plus export validation and IAA calculation scaffolds | Stronger prototype validation, still synthetic and not production-generalizable; annotation readiness exists but no human annotation or IAA evidence exists |
-| Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold`; threshold-sensitivity protocol/dry-run scaffold, a bounded policy-action-threshold triplet sweep, and a normalized external-baseline result contract added | Useful ablation scaffold; external-baseline, judge, and threshold-sensitivity claims remain prototype-only, but bootstrap uncertainty, first policy-triplet tradeoff evidence, and adapter-output validation readiness are now available |
+| Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold`; threshold-sensitivity protocol/dry-run scaffold, a bounded policy-action-threshold triplet sweep, a normalized external-baseline result contract, and one preflight-approved fixture-scoped `detect-secrets` baseline run | Useful ablation scaffold; external-baseline, judge, and threshold-sensitivity claims remain prototype-only, but bootstrap uncertainty, first policy-triplet tradeoff evidence, adapter-output validation readiness, and fixture-scoped first external baseline evidence are now available; this is not paper-ready external validity, production safety, or superiority evidence |
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
 | Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
@@ -19,7 +19,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 
 ## What still blocks a journal-grade submission
 
-1. External baselines: offline rule baselines, an offline judge scaffold, and a normalized result schema/validator now exist, but at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs are still needed.
+1. External baselines: offline rule baselines, an offline judge scaffold, a normalized result schema/validator, and one fixture-scoped real local `detect-secrets` 1.5.0 baseline now exist, but broader paper-ready comparison against at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs is still needed and the current evidence is not paper-ready external validity, production safety, or superiority evidence.
 2. Human annotation: annotation-readiness scaffolding now exists, but independent labeling, agreement statistics, adjudication, and an IRB/ethics decision if any real or semi-realistic data is used remain pending.
 3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
 4. Real semi-realistic benchmark execution: the 30-case authorized real-LLM pilot exercised provider wiring on synthetic cases, and the BIPIA controlled local run exercised pinned public-data parsing/scoring plumbing, but open-weight or API-backed evaluation against a licensed, pinned public benchmark family remains pending.
@@ -99,7 +99,8 @@ Current WP1 status on 2026-06-01:
 - Done: generated baseline point estimates in `reports/evaluation_report.md` and machine-readable results in `reports/evaluation_summary.json`.
 - Done: install-free external-baseline environment readiness probe and the newer external-baseline preflight package record PATH/version availability, version pin requirements, approved input scopes, and null-score skip states for detect-secrets, gitleaks, trufflehog, and semgrep without claiming any scores.
 - Done: `configs/evaluation/external_baseline_result_schema.json`, `scripts/validate_external_baseline_results.py`, and `reports/external_baseline_results.example.jsonl` define and validate the normalized per-case contract for future external baseline predictions, unsupported capabilities, skipped records, raw-output refs, latency, and evidence boundaries.
-- Still pending: real external open-source guardrail tool runs, a real LLM judge run, adapter implementations that emit the normalized contract, and pinned version/adapter notes for future external integrations.
+- Done: `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/` records a preflight-approved fixture-scoped real local `detect-secrets` 1.5.0 run over the D0 synthetic fixture scope generated from `data/samples/eval_dataset.jsonl`: 150 supported secret-scanner cases scanned, 200 unsupported non-secret-scanner cases excluded, 118 raw findings, TP/FP/TN/FN = 50/0/100/0, precision/recall/F1/accuracy = 1.0, and `paper_ready_external_metrics=false`; no repo-root/home/.git scan, network/API/LLM/install, or credential use occurred.
+- Still pending: broader real external open-source guardrail tool runs, a real LLM judge run, adapter implementations beyond the fixture-scoped detect-secrets path, and pinned version/adapter notes for future external integrations.
 
 Candidate baseline families:
 
@@ -111,7 +112,7 @@ Candidate baseline families:
 
 Acceptance gate:
 
-- At least two non-GuardFlow baseline families are runnable in the repo, but they remain offline scaffolds until real external tools are integrated.
+- At least two non-GuardFlow baseline families are runnable in the repo; the current `detect-secrets` evidence is accepted only at fixture scope, and broader external comparison remains blocked until additional real external tools are integrated.
 - The paper separates external baselines, internal ablations, lower-bound no-protection modes, and the offline judge scaffold.
 - Any baseline names, versions, licenses, and configuration files are recorded in the artifact package.
 

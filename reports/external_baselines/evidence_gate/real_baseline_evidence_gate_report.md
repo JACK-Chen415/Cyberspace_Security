@@ -1,6 +1,6 @@
 # GuardFlow Real-Baseline Evidence Gate
 
-- `generated_at`: `2026-06-01T21:26:50Z`
+- `generated_at`: `2026-06-01T21:38:12Z`
 - `overall_state`: `accepted_controlled_projection_only`
 - `paper_ready_external_validity`: `false`
 

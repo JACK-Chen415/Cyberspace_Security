@@ -22,7 +22,7 @@ Scoring basis: conservative readiness heuristic over eight gates. Full pass = ga
 |---|---|---|
 | Evidence boundary consistency | PASS | `python scripts/check_metric_consistency.py` passed; `docs/PAPER_EVIDENCE_MATRIX.md` and `reports/final_claims_consistency_audit.md` keep the manuscript at bounded prototype scope. |
 | Artifact reproducibility | PASS | `python scripts/check_artifact_manifest.py` passed; `git diff --check` was clean; `pytest -q backend/tests/test_paper_claims_consistency.py backend/tests/test_public_benchmark_readiness.py backend/tests/test_real_llm_benchmark_readiness.py backend/tests/test_threshold_calibration_diagnostics.py` passed (`15 passed`). |
-| External baseline status | PARTIAL | `reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md` says `paper_ready_external_validity=false`; only a controlled projection is accepted. |
+| External baseline status | PARTIAL | `reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md` says `paper_ready_external_validity=false`; the accepted evidence is limited to the fixture-scoped `detect-secrets` preflight baseline and a controlled D0 projection. |
 | Human annotation / IAA status | FAIL | `reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md` says `annotator count=0`, `evidence_status=not_available`, `paper_ready_human_annotation_evidence=false`. |
 | Public benchmark status | FAIL | `python scripts/run_public_benchmark_readiness.py` reports `selection_scaffold_only`; 5 candidates, 0 benchmark runs, 0 scores. |
 | Real-LLM benchmark status | FAIL | `python scripts/run_real_llm_benchmark_readiness.py` reports `requires_user_authorization_for_benchmark`, `benchmark_ready=false`, and a 3-episode max versus a 100-episode minimum. |
@@ -45,7 +45,7 @@ Requires user authorization:
 Still unresolved for paper-ready external validity:
 - Public-benchmark dataset download/provenance/license pinning.
 - Real-LLM benchmark raw-trace retention and repeatable full-run evidence.
-- Any external-baseline run beyond the controlled projection already accepted by the gate.
+- Any external-baseline run beyond the fixture-scoped `detect-secrets` preflight baseline and controlled D0 projection already accepted by the gate.
 
 ## Verification Summary
 

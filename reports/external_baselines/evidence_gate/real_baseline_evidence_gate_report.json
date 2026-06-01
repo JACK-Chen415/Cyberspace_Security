@@ -228,7 +228,7 @@
       "subject": "gitleaks/trufflehog/semgrep/ggshield benchmark comparison"
     }
   ],
-  "generated_at": "2026-06-01T21:26:50Z",
+  "generated_at": "2026-06-01T21:38:12Z",
   "hard_errors": [],
   "manuscript_support_boundary": "Only the detect-secrets preflight fixture baseline and D0 projection may support controlled internal synthetic secret-scanner projection claims. The preflight fixture baseline is fixture-scoped first external baseline evidence, not paper-ready external validity evidence. Neither artifact supports broad external comparison, production safety, or superiority claims.",
   "next_action_checklist": [

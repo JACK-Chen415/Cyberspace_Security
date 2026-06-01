@@ -32,13 +32,14 @@ Date: 2026-06-02
 - `reports/semirealistic_eval_scaffold_report.md`
 - `reports/realistic_trace_eval_doubao_ark_smoke_report.md`
 - `reports/realistic_trace_eval_real_llm_skipped_report.md`
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md`
 - `reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_report.md`
 
 ## Current Claim Position
 
-The active manuscript now frames GuardFlow as a source-aware runtime gateway prototype with a bounded evidence package. The main empirical claim remains the 350-row internal synthetic benchmark plus the offline toy RAG/Agent harness. Ancillary artifacts are described separately as projection, BIPIA public-corpus provenance, controlled local BIPIA public-data run, smoke/skip, diagnostic, annotation-readiness, public-benchmark readiness, real-LLM benchmark readiness, dry-run, or reproducibility evidence. The allowed wording, forbidden wording, and required next action for these artifacts are consolidated in `docs/PAPER_EVIDENCE_MATRIX.md`.
+The active manuscript now frames GuardFlow as a source-aware runtime gateway prototype with a bounded evidence package. The main empirical claim remains the 350-row internal synthetic benchmark plus the offline toy RAG/Agent harness. Ancillary artifacts are described separately as fixture-scoped detect-secrets baseline evidence, controlled projection, BIPIA public-corpus provenance, controlled local BIPIA public-data run, smoke/skip, diagnostic, annotation-readiness, public-benchmark readiness, real-LLM benchmark readiness, dry-run, or reproducibility evidence. The allowed wording, forbidden wording, and required next action for these artifacts are consolidated in `docs/PAPER_EVIDENCE_MATRIX.md`.
 
-The manuscript must not be read as claiming production safety, deployment guarantees, live-traffic generalization, statistically representative security efficacy, completed human annotation, completed IAA, paper-grade live LLM behavior, broad external-baseline superiority, external model benchmark performance on BIPIA, or ground-truth BIPIA text-attack success.
+The manuscript must not be read as claiming production safety, deployment guarantees, live-traffic generalization, statistically representative security efficacy, completed human annotation, completed IAA, paper-grade live LLM behavior, broad external-baseline superiority, paper-ready external validity, external model benchmark performance on BIPIA, or ground-truth BIPIA text-attack success. This is not paper-ready external validity, production safety, or superiority evidence.
 
 ## Current Metric Snapshot
 
@@ -62,6 +63,7 @@ Source: `reports/evaluation_summary.json`, `reports/evaluation_report.md`, and `
 
 ## Evidence Boundary Corrections
 
+- The preflight-approved fixture-scoped `detect-secrets` baseline is a real local `detect-secrets` 1.5.0 CLI execution on the D0 synthetic fixture scope generated from `data/samples/eval_dataset.jsonl`. It scanned 150 supported secret-scanner cases, excluded 200 unsupported non-secret-scanner cases, produced 118 raw findings, and reports TP/FP/TN/FN = 50/0/100/0 with precision/recall/F1/accuracy = 1.0 and `paper_ready_external_metrics=false`. It did not scan the repository root, home directory, or `.git`, and it used no network/API/LLM/install/credentials. This is fixture-scoped first external baseline evidence only.
 - The controlled `detect-secrets` projection is a real local `detect-secrets` 1.5.0 CLI execution on generated bounded secret-scanner fixtures only. It covers 150 scored cases from `benign`, `false_positive_stress`, and `secret_key`; unsupported PII, prompt-injection, RAG-pollution, and tool-policy rows are excluded from metric denominators.
 - The external-baseline result schema and example JSONL are protocol-only artifacts for future adapters. The example is not a benchmark run and carries no metric claim.
 - The Doubao/ARK OpenAI-compatible smoke artifact is a failed bounded request attempt: one provider request was attempted, but it failed before a JSON response and produced zero completed episodes. It is not live-model benchmark evidence.
@@ -79,7 +81,7 @@ Source: `reports/evaluation_summary.json`, `reports/evaluation_report.md`, and `
 
 ## Remaining Blockers For High-Quality Submission
 
-- Independent external/open-source baseline runs with pinned versions and raw outputs.
+- Independent external/open-source baseline runs beyond the fixture-scoped detect-secrets baseline, with pinned versions and raw outputs.
 - A real or semi-realistic benchmark with provenance, labels, separated train/dev/test or held-out design, and non-proxy text-attack labels where BIPIA-style claims are made.
 - Completed independent human annotation, pre-adjudication agreement, adjudication, and ethics/IRB decision where applicable.
 - Successful bounded live/open-model evaluation if the paper wants any live LLM behavior claim.
