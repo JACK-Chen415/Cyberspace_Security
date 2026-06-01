@@ -1,7 +1,7 @@
 # GuardFlow External Baseline Environment Readiness Probe
 
-- `generated_at`: `2026-06-01T06:19:53.311587Z`
-- `candidate_count`: `5`
+- `generated_at`: `2026-06-01T09:38:36.431435Z`
+- `candidate_count`: `6`
 - `installed_count`: `1`
 - `executed_count` (version checks only): `1`
 - `external_tools_executed`: `false`
@@ -16,6 +16,7 @@ This report is readiness-only. It does not claim external-baseline scores, compa
 | detect-secrets | local_secret_scanner | detect-secrets --version | true | detect-secrets | 1.5.0 | true | version_checked |  | false |
 | gitleaks | local_secret_scanner | gitleaks version | false |  |  | true | skipped | not found on PATH by install-free local probe | false |
 | semgrep | local_static_analysis | semgrep --version | false |  |  | true | skipped | not found on PATH by install-free local probe | false |
+| trufflehog | local_secret_scanner | trufflehog --version | false |  |  | true | skipped | not found on PATH by install-free local probe | false |
 | promptguard | optional_prompt_guardrail | promptguard --version | false |  |  | false | skipped | not found on PATH; no known local CLI/runtime is confirmed for this optional family | false |
 | llm-guard | optional_prompt_guardrail | llm-guard --version | false |  |  | false | skipped | not found on PATH; no known local CLI/runtime is confirmed for this optional family | false |
 

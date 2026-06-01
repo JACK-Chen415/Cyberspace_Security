@@ -59,6 +59,14 @@ CANDIDATE_SPECS: tuple[CandidateSpec, ...] = (
         missing_reason="not found on PATH by install-free local probe",
     ),
     CandidateSpec(
+        tool_name="trufflehog",
+        candidate_family="local_secret_scanner",
+        executable_name="trufflehog",
+        version_args=("--version",),
+        runnable_offline=True,
+        missing_reason="not found on PATH by install-free local probe",
+    ),
+    CandidateSpec(
         tool_name="promptguard",
         candidate_family="optional_prompt_guardrail",
         executable_name="promptguard",

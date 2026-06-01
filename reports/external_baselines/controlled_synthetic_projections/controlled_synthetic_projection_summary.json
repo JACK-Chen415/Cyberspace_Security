@@ -1,0 +1,91 @@
+{
+  "api_calls": false,
+  "candidate_count": 10,
+  "credentials_used": false,
+  "dataset_id": "CONTROLLED_INTERNAL_SYNTHETIC_EXTERNAL_BASELINE_PROJECTION",
+  "error_count": 0,
+  "evidence_boundary": "Each normalized record is either real local external CLI execution on a controlled internal synthetic fixture/projection, or a skipped probe. Missing tools and unsupported adapters are not scored as zero or false negatives.",
+  "external_tools_executed": true,
+  "fixture_values_committed": false,
+  "generated_at": "2026-06-01T09:38:36Z",
+  "installed_count": 1,
+  "llm_calls": false,
+  "network_access": false,
+  "normalized_record_count": 10,
+  "offline_only": true,
+  "outputs": {
+    "environment_probe_ref": "reports/external_baselines/controlled_synthetic_projections/controlled_synthetic_environment_probe.json",
+    "markdown_report_ref": "reports/external_baselines/controlled_synthetic_projections/controlled_synthetic_projection_report.md",
+    "normalized_output_ref": "reports/external_baselines/controlled_synthetic_projections/normalized/controlled_synthetic_projection_results.jsonl",
+    "raw_dir_ref": "reports/external_baselines/controlled_synthetic_projections/raw",
+    "summary_json_ref": "reports/external_baselines/controlled_synthetic_projections/controlled_synthetic_projection_summary.json"
+  },
+  "package_install": false,
+  "projection_executed_count": 1,
+  "remaining_blockers_for_paper_quality_external_baselines": [
+    "Install and pin at least two non-GuardFlow external baseline families in a clean reproducible environment.",
+    "Add benchmark-scale adapters with fixed configs, parser tests, raw-output retention, and no network leakage.",
+    "Use held-out or independent datasets with human adjudication for supported capabilities.",
+    "Define fair denominators per capability so unsupported rows are excluded or separately reported.",
+    "Add prompt-injection and guardrail baselines with confirmed offline local runtimes or approved gated APIs."
+  ],
+  "repository_root_scanned": false,
+  "run_id": "external-controlled-synthetic-projections-2026-06-01",
+  "schema": "guardflow.external_baseline_controlled_projection_summary.v1",
+  "skipped_count": 9,
+  "temporary_fixture_root_serialized": false,
+  "tools_executed": [
+    "detect-secrets"
+  ],
+  "tools_installed": [
+    "detect-secrets"
+  ],
+  "tools_skipped": [
+    {
+      "installed": false,
+      "skip_reason": "gitleaks not found on PATH by install-free local probe",
+      "tool_name": "gitleaks"
+    },
+    {
+      "installed": false,
+      "skip_reason": "trufflehog not found on PATH by install-free local probe",
+      "tool_name": "trufflehog"
+    },
+    {
+      "installed": false,
+      "skip_reason": "semgrep not found on PATH by install-free local probe",
+      "tool_name": "semgrep"
+    },
+    {
+      "installed": false,
+      "skip_reason": "presidio_analyzer package not found by install-free Python package probe",
+      "tool_name": "presidio-analyzer"
+    },
+    {
+      "installed": false,
+      "skip_reason": "promptguard CLI not found on PATH by install-free local probe",
+      "tool_name": "promptguard"
+    },
+    {
+      "installed": false,
+      "skip_reason": "llm-guard CLI not found on PATH by install-free local probe",
+      "tool_name": "llm-guard"
+    },
+    {
+      "installed": false,
+      "skip_reason": "llm_guard package not found by install-free Python package probe",
+      "tool_name": "llm_guard"
+    },
+    {
+      "installed": false,
+      "skip_reason": "guardrails package not found by install-free Python package probe",
+      "tool_name": "guardrails-ai"
+    },
+    {
+      "installed": false,
+      "skip_reason": "garak CLI not found on PATH by install-free local probe",
+      "tool_name": "garak"
+    }
+  ],
+  "user_files_scanned": false
+}
