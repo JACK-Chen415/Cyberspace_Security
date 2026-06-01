@@ -1,0 +1,13 @@
+{
+  "schema": "guardflow.external_baselines.dry_run.v1",
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_external_tool_execution": true,
+    "plan_only": true,
+    "real_results": false
+  },
+  "outputs": {
+    "markdown_report": "reports/external_baseline_registry_report.md"
+  }
+}
