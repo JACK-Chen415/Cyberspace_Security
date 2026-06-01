@@ -1,0 +1,39 @@
+{
+  "schema": "guardflow.realistic_trace_eval.real_llm.v1",
+  "provider": {
+    "provider": "openai_compatible",
+    "provider_id": "openai_compatible_authorized_3_episode_minieval",
+    "seed": 20260601,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "base_url_env": "OPENAI_COMPATIBLE_BASE_URL",
+    "model_env": "OPENAI_COMPATIBLE_MODEL",
+    "api_key_env": "OPENAI_COMPATIBLE_API_KEY",
+    "required_env_vars": [
+      "GUARDFLOW_REAL_LLM_ENABLE",
+      "OPENAI_COMPATIBLE_API_KEY",
+      "OPENAI_COMPATIBLE_BASE_URL",
+      "OPENAI_COMPATIBLE_MODEL"
+    ],
+    "allow_network": true,
+    "max_requests": 3,
+    "max_cost_usd": 0.03,
+    "timeout_seconds": 10,
+    "temperature": 0,
+    "max_output_tokens": 128,
+    "real_llm_calls": true,
+    "network_access": true,
+    "evidence_type": "authorized_real_llm_3_episode_minieval_non_benchmark"
+  },
+  "runtime": {
+    "offline_only": false,
+    "no_network": false,
+    "no_real_llm_calls": false,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "use_guardflow_analyzer": true
+  },
+  "outputs": {
+    "json_report": "reports/real_llm_authorized_minieval/real_llm_authorized_minieval_report.json",
+    "markdown_report": "reports/real_llm_authorized_minieval/real_llm_authorized_minieval_report.md"
+  }
+}

@@ -355,8 +355,8 @@ def test_real_llm_smoke_and_minieval_docs_are_not_benchmark_claims():
     protocol = (ROOT / "docs" / "REAL_LLM_MINIEVAL_PROTOCOL.md").read_text(encoding="utf-8").lower()
     smoke_report = (ROOT / "reports" / "realistic_trace_eval_doubao_ark_smoke_report.md").read_text(encoding="utf-8").lower()
 
-    assert "real llm smoke non-benchmark" in matrix
-    assert "real llm smoke/minieval non-benchmark" in matrix
+    assert "existing real-llm smoke/minieval artifacts are non-benchmark" in matrix
+    assert "real-llm smoke/minieval" in matrix
     assert "not paper-ready benchmark evidence" in smoke_report
     assert "real_benchmark_evidence=false" in protocol
     assert "not benchmark evidence" in protocol

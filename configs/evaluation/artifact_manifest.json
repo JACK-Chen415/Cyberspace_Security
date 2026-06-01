@@ -889,7 +889,14 @@
           "kind": "file",
           "required": true,
           "availability": "committed",
-          "description": "Example real-LLM minieval config; credentials are not committed."
+          "description": "Example-only real-LLM minieval config; credentials are not committed."
+        },
+        {
+          "path": "configs/evaluation/real_llm_authorized_minieval.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Committed authorized real-LLM minieval config with env-name-only wiring and repo-relative outputs."
         },
         {
           "path": "scripts/run_real_llm_benchmark_readiness.py",

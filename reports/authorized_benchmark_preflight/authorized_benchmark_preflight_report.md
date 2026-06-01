@@ -2,18 +2,18 @@
 
 - `schema`: `guardflow.authorized_benchmark_preflight_report.v1`
 - `user_authorized_in_principle`: `true`
-- `real_llm.ready_for_live_real_llm_minieval`: `false`
+- `real_llm.ready_for_live_real_llm_minieval`: `true`
 - `public_benchmark.ready_for_public_benchmark_run`: `false`
 - `public_benchmark.next_required_decision`: `dataset/baseline selection`
 
 ## Real-LLM Preflight
 
-- `credential_env_present`: `false`
+- `credential_env_present`: `true`
 - `base_url_present`: `true`
 - `model_present`: `true`
 - `benchmark_enable_env_present`: `true`
 - `trace_retention_configured`: `true`
-- `report_paths_safe`: `false`
+- `report_paths_safe`: `true`
 - `max_requests`: `3`
 - `max_cost_usd`: `0.03`
 - `completed_episode_ceiling`: `3`
@@ -26,8 +26,6 @@
 ## Next Actions
 
 - Keep the user authorization recorded in this task context; do not start live execution without the current approval packet.
-- Export one accepted real-LLM credential env name before any live provider call.
-- Replace the unsafe report destination with repo-relative output paths.
 - Select a dataset and baseline family before any public/external benchmark run.
 
 ## Notes

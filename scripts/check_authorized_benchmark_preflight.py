@@ -18,7 +18,7 @@ from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REAL_LLM_PROTOCOL = ROOT / "configs" / "evaluation" / "real_llm_benchmark_protocol.json"
-DEFAULT_REAL_LLM_MINIEVAL_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_minieval.example.json"
+DEFAULT_REAL_LLM_MINIEVAL_CONFIG = ROOT / "configs" / "evaluation" / "real_llm_authorized_minieval.json"
 DEFAULT_PUBLIC_CANDIDATES = ROOT / "configs" / "evaluation" / "public_benchmark_candidates.json"
 DEFAULT_REAL_LLM_READINESS = ROOT / "reports" / "real_llm_benchmark_readiness" / "real_llm_benchmark_readiness_report.json"
 DEFAULT_PUBLIC_READINESS = ROOT / "reports" / "public_benchmark_readiness" / "public_benchmark_readiness_report.json"
