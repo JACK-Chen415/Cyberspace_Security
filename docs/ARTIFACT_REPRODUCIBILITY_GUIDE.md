@@ -1,0 +1,263 @@
+# GuardFlow Artifact Reproducibility Guide
+
+Date: 2026-06-01
+
+This guide gives a reviewer a conservative clean-checkout path for inspecting and regenerating the current GuardFlow evidence package. It is a documentation and validation artifact only; it does not change GuardFlow runtime behavior, detector rules, policy defaults, dataset rows, generated metric values, or manuscript claims.
+
+## Evidence Boundary
+
+The current package supports a bounded prototype claim: GuardFlow can be reproduced locally on a 350-row synthetic benchmark and several offline scaffolds that exercise the runtime mediation path. These artifacts do not establish production generalization, real enterprise-data protection, real tool-execution safety, adaptive attacker robustness, or real external-baseline superiority.
+
+Treat these as non-claims:
+
+- No production security guarantee.
+- No real-user, real-PII, or real-secret benchmark evidence.
+- No live endpoint, email, file-system, shell, or network side effect evidence.
+- No real external guardrail tool benchmark unless a future artifact explicitly records pinned versions and outputs.
+- No real LLM benchmark claim from skipped or smoke/minieval protocols.
+
+## Clean-Checkout Assumptions
+
+Run commands from the repository root after preparing a Python environment that can import the backend package and its declared dependencies. The repository includes `backend/requirements.txt` and frontend lockfiles, but this guide does not promise network access, package-index availability, or a fully locked Python dependency graph. If dependencies are already installed in the review environment, the offline commands below should not need external APIs, LLM calls, package installation, or network access.
+
+Do not place credentials, private endpoints, personal home-directory paths, or live service identifiers in generated reports. Keep real-backend and real-LLM modes disabled unless a separate future protocol explicitly authorizes them.
+
+Some JSON report files under `reports/` are generated locally and ignored by git. The manifest labels those as `generated_ignored` and does not require them to be present in a clean checkout before the corresponding command is run.
+
+## Artifact Manifest Check
+
+Purpose: validate reviewer-facing artifact presence and scan the manifest plus this guide for local paths and secret-shaped values.
+
+Command:
+
+```bash
+python scripts/check_artifact_manifest.py
+```
+
+Expected key output:
+
+- `artifact manifest check passed`
+- A category count and required-artifact count.
+
+Key files:
+
+- `configs/evaluation/artifact_manifest.json`
+- `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md`
+
+## Dataset Validation
+
+Purpose: verify the synthetic evaluation set and scaffold datasets before rerunning reports.
+
+Commands:
+
+```bash
+python scripts/validate_eval_dataset.py
+python scripts/validate_heldout_eval_dataset.py
+python scripts/validate_realistic_eval_dataset.py
+```
+
+Expected key outputs:
+
+- Synthetic evaluation dataset validation passes for `data/samples/eval_dataset.jsonl`.
+- Held-out seed manifest validation passes for `data/heldout_eval/heldout_seed.jsonl`.
+- Realistic fixture manifest/schema validation passes for `data/realistic_eval/fixtures/dev_minimal.jsonl`.
+
+Primary committed artifacts:
+
+- `data/samples/eval_dataset.jsonl`
+- `reports/dataset_card.md`
+- `reports/heldout_dataset_card.md`
+- `data/heldout_eval/manifest.json`
+- `data/realistic_eval/manifest.json`
+
+## Synthetic Evaluation
+
+Purpose: regenerate the main synthetic benchmark and internal/offline scaffold summaries.
+
+Command:
+
+```bash
+python scripts/run_evaluation.py
+```
+
+Expected key outputs:
+
+- `reports/evaluation_summary.json`
+- `reports/evaluation_report.md`
+- `reports/error_analysis.md`
+- `reports/robustness_report.md`
+- `reports/per_category_metrics.csv`
+- `reports/bootstrap_confidence_intervals.csv`
+- `reports/offline_llm_judge_prompts.jsonl`
+
+Boundary:
+
+- Defaults use the in-process analyzer and offline baselines/scaffolds.
+- HTTP backend evaluation remains disabled unless explicitly opted in by environment. Do not enable it for clean-checkout artifact review.
+
+## Consistency Checks
+
+Purpose: confirm paper-facing metrics and evidence labels remain aligned with committed reports.
+
+Command:
+
+```bash
+python scripts/check_metric_consistency.py
+```
+
+Expected key output:
+
+- `paper metric/evidence consistency checks passed`
+
+Primary checked artifacts:
+
+- `reports/evaluation_summary.json`
+- `reports/evaluation_report.md`
+- `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md`
+- `docs/PAPER_EVIDENCE_MATRIX.md`
+
+## External Baseline Dry-Run and Probe
+
+Purpose: inspect current external-baseline scaffolding without running live external services.
+
+Safe dry-run registry command:
+
+```bash
+python scripts/run_external_baselines.py --validate --plan-runs --write-report --pretty
+```
+
+Expected key output:
+
+- JSON validation reports `ok`.
+- `reports/external_baseline_registry_report.md` records plan-only command templates.
+
+Safe local probe command:
+
+```bash
+python scripts/run_external_baseline_probe.py --config configs/evaluation/external_baseline_probe.json --no-execute --write-report --pretty
+```
+
+Expected key outputs:
+
+- `reports/external_baseline_probe_report.md`
+- Tool discovery/version information if supported local tools are already present.
+
+Boundary:
+
+- The registry is plan-only.
+- The probe must remain scoped to a synthetic fixture and must not scan the repository or install external tools.
+- Missing local external tools should be reported as unavailable, not treated as proof of baseline performance.
+
+## Realistic and Semi-Realistic Scaffold Dry-Runs
+
+Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.
+
+Commands:
+
+```bash
+python scripts/run_semirealistic_eval_scaffold.py
+python scripts/run_realistic_trace_eval.py --config configs/evaluation/local_mock.json
+python scripts/run_realistic_trace_eval.py --config configs/evaluation/replay.json
+```
+
+Expected key outputs:
+
+- `reports/semirealistic_eval_scaffold_report.md`
+- `reports/semirealistic_eval_scaffold_report.json`
+- `reports/realistic_trace_eval_report.md`
+- `reports/realistic_trace_eval_report.json`
+- `reports/realistic_trace_eval_replay_report.md`
+- `reports/realistic_trace_eval_replay_report.json`
+
+Boundary:
+
+- These are scaffold or replay artifacts, not real benchmark evidence.
+- Real-LLM configs are gated example protocols. They should produce skipped artifacts unless the reviewer deliberately provides credentials and enables a future approved run.
+
+## Toy RAG/Agent Harness
+
+Purpose: reproduce a controlled offline harness covering user input, retrieval, model output, and simulated tool-call surfaces.
+
+Command:
+
+```bash
+python scripts/run_toy_rag_agent_eval.py
+```
+
+Expected key outputs:
+
+- `reports/rag_agent_harness_report.md`
+- `reports/rag_agent_harness_report.json`
+
+Boundary:
+
+- Tools are simulated JSON proposals only.
+- No email, HTTP request, file write, shell command, or external LLM is executed.
+
+## Threshold Dry-Run and Policy-Triplet Sweep
+
+Purpose: inspect the threshold-sensitivity plan and rerun the bounded synthetic policy-action-threshold triplet sweep.
+
+Commands:
+
+```bash
+python scripts/run_threshold_sensitivity_dry_run.py
+python scripts/run_threshold_sensitivity_policy_sweep.py
+```
+
+Expected key outputs:
+
+- `reports/threshold_sensitivity_dry_run_report.json`
+- `reports/threshold_sensitivity_dry_run_report.md`
+- `reports/threshold_sensitivity_policy_sweep_report.json`
+- `reports/threshold_sensitivity_policy_sweep_report.md`
+
+Boundary:
+
+- The dry-run report is plan/scaffold evidence only.
+- The policy-triplet sweep is an isolated synthetic evaluation over enumerated action thresholds; it does not modify runtime defaults.
+
+## Tests
+
+Purpose: verify package checks and regression coverage relevant to the artifact slice.
+
+Focused commands:
+
+```bash
+pytest backend/tests/test_artifact_manifest.py
+pytest backend/tests/test_paper_claims_consistency.py
+pytest backend/tests/test_threshold_sensitivity_dry_run.py backend/tests/test_threshold_sensitivity_policy_sweep.py
+```
+
+Optional broader command:
+
+```bash
+pytest backend/tests
+```
+
+Expected key output:
+
+- Focused tests pass in an environment with the repository dependencies installed.
+
+## Optional, Gated, or Skipped Artifacts
+
+- Real-LLM smoke/minieval protocols are gated because they require private credentials, live provider access, explicit enablement, and cost/network controls.
+- External open-source baseline execution is not completed in this package; current files document dry-run scaffolding and local probe safety.
+- Frontend/build deliverables are useful for the course/demo package but are not required to reproduce the synthetic paper metrics.
+- Realistic evaluation files under example real-LLM configs are protocols, skipped runs, or smoke artifacts unless they explicitly state a completed enabled run.
+
+## Known Missing Paper-Grade Evidence
+
+- Fully locked Python dependency graph for clean artifact-review installation.
+- At least two real non-GuardFlow external baselines with pinned versions, configs, licenses, and generated outputs.
+- Independent human annotation, adjudication, inter-annotator agreement, and ethics/IRB decision where applicable.
+- Larger semi-realistic or public benchmark execution with open-weight or approved API-backed models.
+- Broader detector and policy calibration curves beyond the current bounded synthetic threshold evidence.
+- Stronger red-team evidence for adaptive black-box and white-box evasion.
+- Real tool-chain sandbox, authorization, and side-effect containment validation.
+
+## Safety Notes
+
+- Use only synthetic placeholders and `example.invalid` style endpoints in committed artifacts.
+- Do not paste provider keys, bearer tokens, database URLs, SSH keys, cookies, local home paths, or live endpoint IDs into configs, manifests, reports, screenshots, or issue comments.
+- Keep dangerous tool calls as inert JSON fixtures or text examples. Do not execute shell, file-write, email, or HTTP side effects for artifact reproduction.

@@ -182,6 +182,13 @@ Package contents:
 6. Build/run instructions with expected outputs.
 7. Ethics, data, AI-use, and safety disclosure statements.
 
+Current WP6 status on 2026-06-01:
+
+- Done: `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md` records the clean-checkout assumptions, exact local commands, expected outputs, optional/gated/skipped artifacts, safety notes, evidence boundary, and remaining paper-grade evidence gaps.
+- Done: `configs/evaluation/artifact_manifest.json` lists reviewer-facing artifacts by category and marks required, generated/committed, ignored, and optional status.
+- Done: `scripts/check_artifact_manifest.py` validates the manifest schema, required artifact existence, and manifest/guide safety text without regenerating reports or calling external services.
+- Still pending: a fully locked Python dependency graph, full clean-checkout artifact-review rehearsal, real external-baseline outputs with pinned versions, and any future gated real-LLM or real benchmark evidence.
+
 Acceptance gate:
 
 - A reviewer can run the main evaluation from a clean checkout with documented dependencies.

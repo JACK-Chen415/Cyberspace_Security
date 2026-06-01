@@ -1,0 +1,441 @@
+{
+  "schema": "guardflow.artifact_manifest.v1",
+  "guide": "docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md",
+  "evidence_boundary": "Synthetic/prototype-only unless an individual artifact explicitly states otherwise; no production, real-secret, real-PII, real endpoint, or real tool-execution claims.",
+  "categories": [
+    {
+      "name": "artifact_package_controls",
+      "description": "Reviewer-facing package guide, manifest, and validation scripts.",
+      "artifacts": [
+        {
+          "path": "docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer guide with commands, expected outputs, safety gates, and evidence limits."
+        },
+        {
+          "path": "configs/evaluation/artifact_manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Structured manifest checked by scripts/check_artifact_manifest.py."
+        },
+        {
+          "path": "scripts/check_artifact_manifest.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only manifest/schema/existence/safety checker."
+        },
+        {
+          "path": "backend/tests/test_artifact_manifest.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the artifact manifest checker."
+        }
+      ]
+    },
+    {
+      "name": "datasets_and_cards",
+      "description": "Synthetic datasets, manifests, schemas, cards, and validators.",
+      "artifacts": [
+        {
+          "path": "data/samples/eval_dataset.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "350-row synthetic evaluation dataset."
+        },
+        {
+          "path": "reports/dataset_card.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Dataset card for the main synthetic evaluation set."
+        },
+        {
+          "path": "scripts/validate_eval_dataset.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Validator for the main synthetic evaluation set."
+        },
+        {
+          "path": "data/heldout_eval/heldout_seed.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Small held-out seed scaffold, not paper-ready held-out evidence."
+        },
+        {
+          "path": "data/heldout_eval/manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Held-out seed scaffold manifest."
+        },
+        {
+          "path": "reports/heldout_dataset_card.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Dataset card for the held-out seed scaffold."
+        },
+        {
+          "path": "data/realistic_eval/schema.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Schema for realistic trace fixtures."
+        },
+        {
+          "path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Tiny offline realistic trace development fixture."
+        },
+        {
+          "path": "data/realistic_eval/manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Manifest for realistic trace fixtures."
+        }
+      ]
+    },
+    {
+      "name": "synthetic_evaluation_reports",
+      "description": "Generated reports for the main synthetic benchmark and consistency checks.",
+      "artifacts": [
+        {
+          "path": "scripts/run_evaluation.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib synthetic evaluation runner."
+        },
+        {
+          "path": "reports/evaluation_summary.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable synthetic evaluation summary."
+        },
+        {
+          "path": "reports/evaluation_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown synthetic evaluation report."
+        },
+        {
+          "path": "reports/error_analysis.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Synthetic evaluation false-positive and false-negative analysis."
+        },
+        {
+          "path": "reports/robustness_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Grouped robustness report over synthetic metadata."
+        },
+        {
+          "path": "reports/per_category_metrics.csv",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Per-category synthetic metrics."
+        },
+        {
+          "path": "reports/bootstrap_confidence_intervals.csv",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Deterministic bootstrap intervals for primary synthetic metrics."
+        },
+        {
+          "path": "reports/offline_llm_judge_prompts.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Offline judge prompt scaffold, not a real LLM-judge run."
+        },
+        {
+          "path": "scripts/check_metric_consistency.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Metric/evidence-boundary consistency checker."
+        }
+      ]
+    },
+    {
+      "name": "runtime_scaffolds",
+      "description": "Offline harness, semi-realistic scaffold, realistic local mock, and replay artifacts.",
+      "artifacts": [
+        {
+          "path": "scripts/run_toy_rag_agent_eval.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Offline toy RAG/Agent harness runner."
+        },
+        {
+          "path": "reports/rag_agent_harness_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable toy RAG/Agent harness report."
+        },
+        {
+          "path": "reports/rag_agent_harness_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown toy RAG/Agent harness report."
+        },
+        {
+          "path": "scripts/run_semirealistic_eval_scaffold.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Offline semi-realistic dry-run scaffold runner."
+        },
+        {
+          "path": "reports/semirealistic_eval_scaffold_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Semi-realistic scaffold Markdown report."
+        },
+        {
+          "path": "reports/semirealistic_eval_scaffold_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Semi-realistic scaffold JSON report when generated; ignored by git."
+        },
+        {
+          "path": "scripts/run_realistic_trace_eval.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Realistic trace local mock/replay runner."
+        },
+        {
+          "path": "configs/evaluation/local_mock.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Local deterministic mock config."
+        },
+        {
+          "path": "configs/evaluation/replay.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Recorded replay config."
+        },
+        {
+          "path": "reports/realistic_trace_eval_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Realistic trace local mock Markdown report."
+        },
+        {
+          "path": "reports/realistic_trace_eval_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Realistic trace local mock JSON report when generated; ignored by git."
+        },
+        {
+          "path": "reports/realistic_trace_eval_replay_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Realistic trace replay Markdown report."
+        },
+        {
+          "path": "reports/realistic_trace_eval_replay_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Realistic trace replay JSON report when generated; ignored by git."
+        }
+      ]
+    },
+    {
+      "name": "external_baseline_scaffolds",
+      "description": "Plan-only registry and safe local probe artifacts for future external baselines.",
+      "artifacts": [
+        {
+          "path": "scripts/run_external_baselines.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Plan-only external-baseline registry runner."
+        },
+        {
+          "path": "configs/evaluation/external_baselines_dry_run.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "External baseline dry-run config."
+        },
+        {
+          "path": "reports/external_baseline_registry_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Plan-only external baseline registry report."
+        },
+        {
+          "path": "scripts/run_external_baseline_probe.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Safe local external tool probe runner."
+        },
+        {
+          "path": "configs/evaluation/external_baseline_probe.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "External baseline probe config scoped to a synthetic fixture."
+        },
+        {
+          "path": "reports/external_baseline_probe_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Local external baseline probe report."
+        },
+        {
+          "path": "reports/external_baselines/detect_secrets_probe",
+          "kind": "directory",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Synthetic fixture and raw probe outputs for the detect-secrets probe."
+        }
+      ]
+    },
+    {
+      "name": "threshold_sensitivity",
+      "description": "Threshold-sensitivity protocol, dry-run scaffold, and bounded synthetic policy-triplet sweep.",
+      "artifacts": [
+        {
+          "path": "docs/THRESHOLD_SENSITIVITY_PROTOCOL.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer-facing threshold-sensitivity protocol."
+        },
+        {
+          "path": "configs/evaluation/threshold_sensitivity.example.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Plan-only threshold-sensitivity config example."
+        },
+        {
+          "path": "scripts/run_threshold_sensitivity_dry_run.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Read-only threshold-sensitivity dry-run checker."
+        },
+        {
+          "path": "reports/threshold_sensitivity_dry_run_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Machine-readable threshold-sensitivity dry-run report when generated; ignored by git."
+        },
+        {
+          "path": "reports/threshold_sensitivity_dry_run_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Threshold-sensitivity dry-run report."
+        },
+        {
+          "path": "configs/evaluation/threshold_sensitivity_policy_triplets.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Enumerated policy action threshold triplets."
+        },
+        {
+          "path": "scripts/run_threshold_sensitivity_policy_sweep.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Isolated synthetic policy-triplet sweep runner."
+        },
+        {
+          "path": "reports/threshold_sensitivity_policy_sweep_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Machine-readable bounded policy-triplet sweep report when generated; ignored by git."
+        },
+        {
+          "path": "reports/threshold_sensitivity_policy_sweep_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown bounded policy-triplet sweep report."
+        }
+      ]
+    },
+    {
+      "name": "real_llm_protocols",
+      "description": "Gated real-LLM protocol examples and committed skipped/smoke/minieval records.",
+      "artifacts": [
+        {
+          "path": "docs/REAL_LLM_MINIEVAL_PROTOCOL.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Protocol for gated real-LLM minieval runs."
+        },
+        {
+          "path": "configs/evaluation/real_llm.example.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Example real-LLM smoke config; credentials are not committed."
+        },
+        {
+          "path": "configs/evaluation/real_llm_minieval.example.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Example real-LLM minieval config; credentials are not committed."
+        },
+        {
+          "path": "reports/realistic_trace_eval_real_llm_skipped_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Skipped real-LLM artifact documenting disabled/gated execution."
+        },
+        {
+          "path": "reports/realistic_trace_eval_doubao_ark_smoke_report.md",
+          "kind": "file",
+          "required": false,
+          "availability": "optional_generated",
+          "description": "Committed smoke record if present; not a benchmark claim."
+        }
+      ]
+    }
+  ]
+}
