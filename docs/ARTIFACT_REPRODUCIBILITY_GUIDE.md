@@ -331,6 +331,31 @@ Boundary:
 - It scores only `secret_key` positives plus `benign` and `false_positive_stress` negatives; PII, prompt-injection, RAG-pollution, and tool-policy rows are excluded from metric denominators rather than scored as negatives.
 - The reported precision/recall/F1 are controlled internal synthetic projection metrics only, not human-annotated, held-out, independent, external-validity, production, or paper-ready comparison evidence.
 
+Preflight-approved fixture-scoped detect-secrets baseline:
+
+```bash
+python scripts/run_detect_secrets_fixture_baseline.py --generated-at 2026-06-02T00:00:00Z --pretty
+python scripts/validate_external_baseline_results.py --results reports/external_baseline_runs/detect_secrets_d0_fixture_scope/normalized/detect_secrets_results.jsonl
+python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json >/tmp/guardflow_detect_secrets_fixture_summary.json
+python -m json.tool reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json >/tmp/guardflow_detect_secrets_fixture_raw.json
+```
+
+Expected key outputs:
+
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json`
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/normalized/detect_secrets_results.jsonl`
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json`
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md`
+- `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/artifact_checksums.sha256`
+
+Boundary:
+
+- This is real local `detect-secrets` CLI execution on the preflight-approved D0 synthetic fixture scope only.
+- It does not scan the repository root, `.git` internals, arbitrary paths, or user files.
+- It does not install packages, call APIs, call LLMs, use credentials, or access the network.
+- Metrics are computed only if fixture labels are present; otherwise the adapter emits findings/counts only with no score claim.
+- The reported precision/recall/F1, when present, are fixture-label-aware counts for the approved secret-scanner subset only, not external-validity, production, or broad benchmark evidence.
+
 Real-baseline evidence gate:
 
 ```bash

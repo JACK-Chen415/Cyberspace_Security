@@ -642,6 +642,75 @@
       ]
     },
     {
+      "name": "external_baseline_detect_secrets_fixture_run",
+      "description": "Preflight-approved D0 fixture-scoped detect-secrets run with label-aware metrics and checksums.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/detect_secrets_fixture_baseline.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Preflight-bound detect-secrets fixture run config with approved scope, safety contract, and evidence boundary."
+        },
+        {
+          "path": "scripts/run_detect_secrets_fixture_baseline.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Runner that executes local detect-secrets only on the preflight-approved D0 fixture scope and writes sanitized artifacts plus checksums."
+        },
+        {
+          "path": "backend/tests/test_detect_secrets_fixture_baseline.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for scope safety, schema validation, and absent-label behavior."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope",
+          "kind": "directory",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing fixture-scoped detect-secrets baseline artifacts with sanitized raw output, normalized JSONL, summary, report, and checksums."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Sanitized raw detect-secrets JSON output for the approved fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/normalized/detect_secrets_results.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Normalized per-case JSONL records for the approved fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Summary JSON with commands, counts, optional metrics, and evidence boundary."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing Markdown report for the preflight-approved detect-secrets fixture baseline."
+        },
+        {
+          "path": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/artifact_checksums.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum manifest for the generated fixture-baseline artifacts."
+        }
+      ]
+    },
+    {
       "name": "external_baseline_readiness_probe",
       "description": "Install-free PATH/version readiness probe for candidate external baselines.",
       "artifacts": [

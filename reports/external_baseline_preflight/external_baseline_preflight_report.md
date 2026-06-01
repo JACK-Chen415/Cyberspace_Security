@@ -1,6 +1,6 @@
 # GuardFlow External Baseline Readiness Preflight
 
-- `generated_at`: `2026-06-01T20:58:50.677730Z`
+- `generated_at`: `2026-06-01T21:10:42.518300Z`
 - `candidate_count`: `4`
 - `installed_count`: `1`
 - `missing_tool_count`: `3`

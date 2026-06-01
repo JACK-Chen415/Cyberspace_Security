@@ -239,7 +239,7 @@
     "blocked_pending_version_pin_count": 0,
     "candidate_count": 4,
     "evidence_boundary": "External-baseline readiness preflight only; no external baseline run, no score, no benchmark comparison, no repository scan, and no dataset scan.",
-    "generated_at": "2026-06-01T20:58:50.677730Z",
+    "generated_at": "2026-06-01T21:10:42.518300Z",
     "installed_count": 1,
     "missing_tool_count": 3,
     "no_downloads": true,
