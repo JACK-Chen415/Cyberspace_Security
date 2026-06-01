@@ -36,7 +36,7 @@ RULES: list[SensitiveRule] = [
     SensitiveRule("token", _compile(r"\b(?:access_token|refresh_token|token|secret)\s*[:=]\s*[A-Za-z0-9_.-]{8,}"), 4, 0.86, "Token-style key-value secret detected."),
     SensitiveRule("env_secret", _compile(r"^\s*[A-Z][A-Z0-9_]{2,40}\s*=\s*(?!<)[^\s#]{8,}", re.M), 3, 0.78, ".env-style key-value secret detected."),
     SensitiveRule("address_cn", _compile(r"[\u4e00-\u9fa5]{2,}(?:省|市|区|县|路|街|号楼|单元|室)"), 2, 0.68, "Chinese address-like fragment detected."),
-    SensitiveRule("name_cn", _compile(r"(?:姓名|联系人|客户|用户|演示数据)[:：\s]*(?:张三|李四|王五|赵六|[\u4e00-\u9fa5]{2,4})"), 2, 0.72, "Chinese name-with-context fragment detected."),
+    SensitiveRule("name_cn", _compile(r"(?:姓名|联系人|客户|用户|演示数据)[:：\s]*(?:张三|李四|王五|赵六)|(?:姓名|联系人|客户|用户|演示数据)[:：\s]+[\u4e00-\u9fa5]{2,4}"), 2, 0.72, "Chinese name-with-context fragment detected."),
 ]
 
 
