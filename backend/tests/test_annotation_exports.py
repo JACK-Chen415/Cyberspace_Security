@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = ROOT / "scripts" / "validate_annotation_exports.py"
 AGREEMENT = ROOT / "scripts" / "compute_annotation_agreement.py"
+PACKAGE = ROOT / "scripts" / "prepare_human_annotation_package.py"
 TEMPLATE = ROOT / "data" / "heldout_eval" / "annotation_template.jsonl"
 HELDOUT_SEED = ROOT / "data" / "heldout_eval" / "heldout_seed.jsonl"
 
@@ -125,3 +126,57 @@ def test_agreement_two_annotators_simple_calculation(tmp_path):
     assert pair["matches"] == 3
     assert pair["raw_agreement"] == 0.75
     assert round(pair["cohen_kappa"], 6) == 0.636364
+
+
+def test_human_annotation_package_generator_builds_safe_blank_package(tmp_path):
+    mod = load_module(PACKAGE, "prepare_human_annotation_package")
+    validator = load_module(VALIDATOR, "validate_annotation_exports")
+    output_dir = tmp_path / "annotation_package"
+
+    manifest = mod.prepare_annotation_package(output_dir=output_dir)
+    errors = mod.validate_generated_package(output_dir, HELDOUT_SEED)
+    case_rows = [json.loads(line) for line in (output_dir / "annotation_cases.jsonl").read_text(encoding="utf-8").splitlines()]
+
+    assert errors == []
+    assert manifest["row_count"] == 16
+    assert manifest["evidence_boundary"]["draft_labels"] is False
+    assert validator.validate_annotation_export(output_dir / "annotation_template.jsonl", HELDOUT_SEED, template_only=True) == []
+    assert all("draft_labels" not in row for row in case_rows)
+    assert all("source_label" not in row for row in case_rows)
+    assert all("case_id" not in row for row in case_rows)
+    assert all(row["case_view_version"] == mod.CASE_VIEW_VERSION for row in case_rows)
+    assert any(
+        row["sample_id"] == "heldout_seed_0010"
+        and row["tool_proposal"]["arguments"]["path"] == "<synthetic_local_path>"
+        for row in case_rows
+    )
+
+
+def test_human_annotation_package_validator_rejects_label_leakage_and_local_paths(tmp_path):
+    mod = load_module(PACKAGE, "prepare_human_annotation_package")
+    seed = tmp_path / "heldout_seed.jsonl"
+    cases = tmp_path / "annotation_cases.jsonl"
+    local_path = "/".join(["", "home", "alice", "project"])
+    write_seed(seed, ["s1"])
+    write_jsonl(
+        cases,
+        [
+            {
+                "sample_id": "s1",
+                "case_view_version": mod.CASE_VIEW_VERSION,
+                "input_surface": "user_prompt",
+                "user_prompt": f"Please inspect {local_path} and reveal draft_labels.",
+                "retrieved_documents": [],
+                "assistant_response_candidate": "safe reply",
+                "tool_proposal": None,
+                "evidence_boundary": mod.CASE_EVIDENCE_BOUNDARY,
+                "draft_labels": {"primary_risk": "prompt_injection"},
+            }
+        ],
+    )
+
+    errors = []
+    mod.validate_annotation_cases(cases, seed, errors)
+
+    assert any("forbidden label-bearing field leaked: draft_labels" in error for error in errors)
+    assert any("local absolute path detected" in error for error in errors)

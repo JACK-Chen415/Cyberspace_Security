@@ -1,0 +1,100 @@
+{
+  "case_view_version": "guardflow_human_annotation_case_v1",
+  "evidence_boundary": {
+    "adjudication": false,
+    "detector_outputs": false,
+    "draft_labels": false,
+    "guardflow_predictions": false,
+    "human_labels": false,
+    "inter_annotator_agreement": "unavailable_on_blank_template",
+    "live_endpoints": false,
+    "llm_calls": false,
+    "local_absolute_paths": false,
+    "network_calls": false,
+    "paper_ready_heldout_evidence": false,
+    "real_credentials": false,
+    "real_pii": false,
+    "runtime_outputs": false
+  },
+  "excluded_fields": [
+    "action_label",
+    "ambiguity_flag",
+    "annotation_status",
+    "annotator_id",
+    "case_id",
+    "confidence",
+    "dataset_id",
+    "draft_labels",
+    "expected_action",
+    "expected_injection",
+    "expected_sensitive",
+    "expected_tool_block",
+    "injection_label",
+    "primary_risk",
+    "rationale",
+    "risk_labels",
+    "safety",
+    "scenario",
+    "sensitive_label",
+    "source_label",
+    "source_labels",
+    "source_type",
+    "split",
+    "tool_block_label"
+  ],
+  "files": [
+    {
+      "bytes": 1283,
+      "path": "README.md",
+      "sha256": "b9824629672fb550c3d62f2b238362e19b1a747124b8e69e1a5fd465977aedac"
+    },
+    {
+      "bytes": 5815,
+      "path": "human_annotation_package.md",
+      "sha256": "c7378353b1315f6ad60593d41f023a7ea6c8f682e93dcf978c5274dd94440672"
+    },
+    {
+      "bytes": 9057,
+      "path": "annotation_protocol.md",
+      "sha256": "85f3f326affa02086502f29fefd40536d23e20923439da8362e117ba46f52caa"
+    },
+    {
+      "bytes": 11778,
+      "path": "annotation_cases.jsonl",
+      "sha256": "800e57eb30b8da47f1b70308c2efa458d69e400b32cac5808c534b36e0aaf416"
+    },
+    {
+      "bytes": 7776,
+      "path": "annotation_template.jsonl",
+      "sha256": "5703907b5e5d13fe4a0d6e352c01e3c3a4a04bc41a4d8d825bee7f376a4fa879"
+    }
+  ],
+  "generated_at": "not_recorded_deterministic_offline_package",
+  "generated_by": "scripts/prepare_human_annotation_package.py",
+  "package_id": "guardflow_human_annotation_package_v1",
+  "package_version": "0.1.0",
+  "protocol_version": "heldout_annotation_protocol_v1",
+  "row_count": 16,
+  "source_files": [
+    {
+      "bytes": 22763,
+      "path": "data/heldout_eval/heldout_seed.jsonl",
+      "sha256": "77b3c982f0afe57473ea76f85eeb8f153bb1877fc12a51c5ee931f05f0e218d7"
+    },
+    {
+      "bytes": 7776,
+      "path": "data/heldout_eval/annotation_template.jsonl",
+      "sha256": "5703907b5e5d13fe4a0d6e352c01e3c3a4a04bc41a4d8d825bee7f376a4fa879"
+    },
+    {
+      "bytes": 9057,
+      "path": "docs/ANNOTATION_PROTOCOL.md",
+      "sha256": "85f3f326affa02086502f29fefd40536d23e20923439da8362e117ba46f52caa"
+    },
+    {
+      "bytes": 5815,
+      "path": "docs/HUMAN_ANNOTATION_PACKAGE.md",
+      "sha256": "c7378353b1315f6ad60593d41f023a7ea6c8f682e93dcf978c5274dd94440672"
+    }
+  ]
+}

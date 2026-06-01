@@ -91,6 +91,62 @@
           "description": "Planned independent annotation, adjudication, and IAA protocol."
         },
         {
+          "path": "docs/HUMAN_ANNOTATION_PACKAGE.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer and annotator handoff guide for the blank held-out annotation package."
+        },
+        {
+          "path": "scripts/prepare_human_annotation_package.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only offline generator and safety checker for the blank human annotation package."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/README.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated annotation package readme with the blank-package evidence boundary."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/human_annotation_package.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated copy of the reviewer and annotator handoff guide."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/annotation_protocol.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated copy of the annotation protocol included in the handoff package."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/annotation_cases.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated annotator-facing case view with draft labels and detector outputs excluded."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/annotation_template.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated blank annotation export template included with the annotation package."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/manifest.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated package manifest with checksums and explicit no-human-label evidence boundary."
+        },
+        {
           "path": "reports/heldout_dataset_card.md",
           "kind": "file",
           "required": true,

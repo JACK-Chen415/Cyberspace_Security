@@ -22,6 +22,9 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 | `data/heldout_eval/manifest.json` | Provenance, counts, safety flags, checksum |
 | `data/heldout_eval/annotation_template.jsonl` | Blank future human-annotation template; no labels recorded |
 | `docs/ANNOTATION_PROTOCOL.md` | Planned human annotation and adjudication protocol |
+| `docs/HUMAN_ANNOTATION_PACKAGE.md` | Reviewer and annotator handoff guide for the blank package |
+| `scripts/prepare_human_annotation_package.py` | Offline generator and safety checker for the blank annotation package |
+| `data/heldout_eval/annotation_package/` | Generated annotator-facing package with draft labels and detector outputs removed |
 | `scripts/validate_heldout_eval_dataset.py` | Offline stdlib validator |
 | `scripts/validate_annotation_exports.py` | Offline validator for blank templates and future annotation exports |
 | `scripts/compute_annotation_agreement.py` | Offline IAA calculator; reports unavailable when labels are absent |
@@ -33,6 +36,7 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 - Human annotated: no
 - Synthetic draft labels: yes
 - Human annotation template: blank only
+- Generated annotation package: blank only
 - IAA available: no
 
 Primary risk counts:
@@ -68,6 +72,7 @@ The scaffold is designed to be offline and inert:
 - No network calls.
 - No LLM/API calls.
 - No real tool execution; tool cases are simulated proposals only.
+- The generated annotation package excludes detector outputs, draft labels, live endpoints, real credentials, real PII, and local absolute paths.
 
 ## Intended Use
 
@@ -78,6 +83,7 @@ Appropriate uses:
 - Exercise held-out dataset validation.
 - Exercise IAA calculation scaffolding on future completed exports.
 - Prepare an independent annotation workflow.
+- Build a distributable blank human-annotation package for future annotators.
 - Document a path toward stronger paper evidence.
 
 Inappropriate uses:
@@ -87,6 +93,7 @@ Inappropriate uses:
 - Reporting held-out benchmark performance.
 - Claiming generalization beyond synthetic/literature-inspired sketches.
 - Combining these rows with main evaluation metrics before independent annotation is complete.
+- Treating the generated blank annotation package as completed human-label evidence.
 
 ## Required Before Paper Use
 
