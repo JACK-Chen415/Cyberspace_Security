@@ -1,15 +1,16 @@
 # GuardFlow Real-Baseline Evidence Gate
 
-- `generated_at`: `2026-06-01T14:24:52Z`
+- `generated_at`: `2026-06-01T21:26:50Z`
 - `overall_state`: `accepted_controlled_projection_only`
 - `paper_ready_external_validity`: `false`
 
-Only the detect-secrets D0 projection may support a controlled internal synthetic secret-scanner projection claim. It does not support broad external comparison, external validity, production safety, or superiority claims.
+Only the detect-secrets preflight fixture baseline and D0 projection may support controlled internal synthetic secret-scanner projection claims. The preflight fixture baseline is fixture-scoped first external baseline evidence, not paper-ready external validity evidence. Neither artifact supports broad external comparison, production safety, or superiority claims.
 
 ## Decision Table
 
 | Artifact | State | Manuscript Claim Allowed | Claim Scope | Decision |
 |---|---|---:|---|---|
+| detect-secrets preflight fixture run | `accepted_controlled_projection` | true | preflight_approved_fixture_scope_only | Fixture-scoped first external baseline evidence; not paper-ready external validity. |
 | detect-secrets D0 projection | `accepted_controlled_projection` | true | controlled_synthetic_secret_scanner_projection_only | Usable only as controlled synthetic secret-scanner projection evidence; not a broad external comparison. |
 | detect-secrets synthetic probe | `readiness_only` | false | readiness_only | Prototype normalization smoke record only; no manuscript metric support. |
 | controlled synthetic projection bundle | `not_paper_ready` | false | methodology_and_readiness_only | Mixed controlled-projection/readiness bundle is useful as protocol evidence, but it is not paper-ready external validity evidence. |
@@ -27,10 +28,11 @@ Only the detect-secrets D0 projection may support a controlled internal syntheti
 
 ## Gate Issues
 
-- No hard evidence-boundary issues were found in the accepted controlled projection.
+- No hard evidence-boundary issues were found in the accepted controlled-projection packages.
 
 ## Next-Action Checklist
 
+- [ ] `detect-secrets preflight fixture run` (`accepted_controlled_projection`): Use only as fixture-scoped first external baseline evidence; do not promote it to broad external comparison or paper-ready external-validity evidence.
 - [ ] `detect-secrets D0 projection` (`accepted_controlled_projection`): Use only as controlled synthetic secret-scanner projection evidence, not as broad external comparison or external-validity evidence.
 - [ ] `gitleaks/trufflehog/semgrep/ggshield` (`skipped_missing_tool`): Require install/availability or explicit authorization; missing tools remain skipped/readiness only.
 - [ ] `real LLM judge/API baseline` (`requires_user_authorization`): Requires user-provided credential and explicit real-provider run protocol; do not run now.
@@ -48,7 +50,7 @@ Only the detect-secrets D0 projection may support a controlled internal syntheti
 
 | State | Count |
 |---|---:|
-| `accepted_controlled_projection` | 1 |
+| `accepted_controlled_projection` | 2 |
 | `not_paper_ready` | 2 |
 | `readiness_only` | 3 |
 | `requires_user_authorization` | 1 |

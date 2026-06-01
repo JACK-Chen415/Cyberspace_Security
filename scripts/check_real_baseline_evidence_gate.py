@@ -9,6 +9,7 @@ scan repository/user files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import re
@@ -32,6 +33,13 @@ D0_RAW = D0_DIR / "raw" / "detect_secrets.json"
 D0_NORMALIZED = D0_DIR / "normalized" / "detect_secrets_results.jsonl"
 D0_SUMMARY = D0_DIR / "detect_secrets_d0_projection_summary.json"
 D0_MARKDOWN = D0_DIR / "detect_secrets_d0_projection_report.md"
+
+FIXTURE_BASELINE_DIR = ROOT / "reports" / "external_baseline_runs" / "detect_secrets_d0_fixture_scope"
+FIXTURE_BASELINE_RAW = FIXTURE_BASELINE_DIR / "raw" / "detect_secrets.json"
+FIXTURE_BASELINE_NORMALIZED = FIXTURE_BASELINE_DIR / "normalized" / "detect_secrets_results.jsonl"
+FIXTURE_BASELINE_SUMMARY = FIXTURE_BASELINE_DIR / "detect_secrets_fixture_baseline_summary.json"
+FIXTURE_BASELINE_MARKDOWN = FIXTURE_BASELINE_DIR / "detect_secrets_fixture_baseline_report.md"
+FIXTURE_BASELINE_CHECKSUMS = FIXTURE_BASELINE_DIR / "artifact_checksums.sha256"
 
 DETECT_SECRETS_PROBE_DIR = ROOT / "reports" / "external_baselines" / "detect_secrets_probe"
 DETECT_SECRETS_PROBE_RAW = DETECT_SECRETS_PROBE_DIR / "raw" / "detect_secrets.json"
@@ -138,15 +146,69 @@ def scan_file_safety(path: Path) -> list[str]:
 def require_boundary_language(text: str) -> list[str]:
     lowered = text.lower()
     required_groups = [
-        ("controlled/internal scope", ("controlled internal", "controlled d0", "controlled synthetic")),
+        (
+            "controlled/internal scope",
+            (
+                "controlled internal",
+                "controlled d0",
+                "controlled synthetic",
+                "preflight-approved d0",
+                "preflight-approved d0 synthetic fixture",
+                "fixture-scoped",
+            ),
+        ),
         ("synthetic scope", ("synthetic",)),
-        ("no external validity", ("no external-validity", "no external validity", "not paper-ready external validity")),
-        ("not production/broad comparison", ("not a production", "not production", "not a production comparison")),
+        (
+            "no external validity",
+            (
+                "no external-validity",
+                "no external validity",
+                "not paper-ready external validity",
+                "not paper-ready external validity evidence",
+                "not paper-ready external-validity evidence",
+                "not external-validity",
+            ),
+        ),
+        (
+            "not production/broad comparison",
+            (
+                "not a production",
+                "not production",
+                "not a production comparison",
+                "production-safety",
+                "production safety",
+                "broad third-party benchmark evidence",
+            ),
+        ),
     ]
     errors: list[str] = []
     for label, options in required_groups:
         if not any(option in lowered for option in options):
             errors.append(f"missing boundary language for {label}")
+    return errors
+
+
+def checksum_manifest_errors(text: str, expected_files: dict[str, Path]) -> list[str]:
+    errors: list[str] = []
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    parsed: dict[str, str] = {}
+    if len(lines) != len(expected_files):
+        errors.append(f"artifact checksum manifest must list {len(expected_files)} files")
+    for line in lines:
+        match = re.fullmatch(r"([0-9a-f]{64})\s{2}(.+)", line)
+        if not match:
+            errors.append("artifact checksum manifest must use sha256 plus double-space path format")
+            break
+        parsed[match.group(2)] = match.group(1)
+    for path in expected_files.values():
+        expected_ref = repo_rel(path)
+        actual_digest = parsed.get(expected_ref)
+        if actual_digest is None:
+            errors.append(f"artifact checksum manifest missing {expected_ref}")
+            continue
+        expected_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual_digest != expected_digest:
+            errors.append(f"artifact checksum mismatch for {expected_ref}")
     return errors
 
 
@@ -376,6 +438,212 @@ def audit_detect_secrets_d0_projection(
             "Usable only as controlled synthetic secret-scanner projection evidence; not a broad external comparison."
             if state == ACCEPTED_CONTROLLED_PROJECTION
             else "Cannot support manuscript claims until all controlled-projection invariants pass."
+        ),
+    }
+
+
+def audit_detect_secrets_fixture_baseline(
+    *,
+    raw_path: Path = FIXTURE_BASELINE_RAW,
+    normalized_path: Path = FIXTURE_BASELINE_NORMALIZED,
+    summary_path: Path = FIXTURE_BASELINE_SUMMARY,
+    markdown_path: Path = FIXTURE_BASELINE_MARKDOWN,
+    checksums_path: Path = FIXTURE_BASELINE_CHECKSUMS,
+    validator_func: Callable[[Path], list[str]] = validate_normalized_jsonl,
+    enforce_summary_output_refs: bool = True,
+) -> dict[str, Any]:
+    paths = {
+        "raw output": raw_path,
+        "normalized JSONL": normalized_path,
+        "summary JSON": summary_path,
+        "Markdown report": markdown_path,
+        "checksum manifest": checksums_path,
+    }
+    hard_errors = missing_files(paths)
+    checks: dict[str, Any] = {f"{label}_exists": path.is_file() for label, path in paths.items()}
+    summary: dict[str, Any] = {}
+    report_text = ""
+    raw_payload: dict[str, Any] = {}
+    checksum_text = ""
+
+    if not hard_errors:
+        raw_payload, errors = load_json(raw_path)
+        hard_errors.extend(errors)
+        payload, errors = load_json(summary_path)
+        hard_errors.extend(errors)
+        summary = payload or {}
+        report_text, errors = read_text(markdown_path)
+        hard_errors.extend(errors)
+        checksum_text, errors = read_text(checksums_path)
+        hard_errors.extend(errors)
+        validation_errors = validator_func(normalized_path)
+        hard_errors.extend(f"normalized JSONL validation: {error}" for error in validation_errors)
+        records, record_errors = load_jsonl(normalized_path)
+        hard_errors.extend(record_errors)
+        hard_errors.extend(unsupported_zero_score_errors(records))
+        hard_errors.extend(execution_guard_errors(summary))
+
+        if summary.get("schema") != "guardflow.detect_secrets_fixture_baseline_summary.v1":
+            hard_errors.append("summary schema must be guardflow.detect_secrets_fixture_baseline_summary.v1")
+        if summary.get("baseline_id") != "detect_secrets_preflight_d0_fixture_scope":
+            hard_errors.append("summary baseline_id must be detect_secrets_preflight_d0_fixture_scope")
+        if summary.get("baseline_family") != "secret_scanner":
+            hard_errors.append("summary baseline_family must be secret_scanner")
+        if summary.get("tool_name") != "detect-secrets":
+            hard_errors.append("summary tool_name must be detect-secrets")
+        if summary.get("tool_version") != "1.5.0":
+            hard_errors.append("summary tool_version must be 1.5.0")
+        if summary.get("dataset_id") != "D0_SYNTHETIC_CORE_DETECT_SECRETS_FIXTURE_SCOPE":
+            hard_errors.append("summary dataset_id must be D0_SYNTHETIC_CORE_DETECT_SECRETS_FIXTURE_SCOPE")
+        if summary.get("approved_scope_id") != "D0_SYNTHETIC_CORE":
+            hard_errors.append("summary approved_scope_id must be D0_SYNTHETIC_CORE")
+        if summary.get("approved_candidate_id") != "detect_secrets_local_secret_scanner":
+            hard_errors.append("summary approved_candidate_id must be detect_secrets_local_secret_scanner")
+        if summary.get("source_dataset_path") != "data/samples/eval_dataset.jsonl":
+            hard_errors.append("summary source_dataset_path must be data/samples/eval_dataset.jsonl")
+        if summary.get("external_cli_executed") is not True:
+            hard_errors.append("external_cli_executed must be true")
+        if summary.get("version_exit_code") != 0:
+            hard_errors.append("detect-secrets version_exit_code must be 0")
+        if summary.get("scan_exit_code") != 0:
+            hard_errors.append("detect-secrets scan_exit_code must be 0")
+
+        execution_guards = summary.get("execution_guards") if isinstance(summary.get("execution_guards"), dict) else {}
+        for field, label in {
+            "network_access": "network access",
+            "api_calls": "API calls",
+            "llm_calls": "LLM calls",
+            "package_install": "package installation",
+            "credentials_used": "credential use",
+            "repository_root_scanned": "repository-root scan",
+            "user_files_scanned": "user-file scan",
+            "git_internals_scanned": ".git scan",
+        }.items():
+            if execution_guards.get(field) is not False:
+                hard_errors.append(f"{label} guard must be false")
+        if execution_guards.get("offline_only") is not True:
+            hard_errors.append("offline_only guard must be true")
+        if execution_guards.get("approved_input_scope_only") is not True:
+            hard_errors.append("approved_input_scope_only guard must be true")
+
+        projection = summary.get("projection") if isinstance(summary.get("projection"), dict) else {}
+        metrics = summary.get("metrics") if isinstance(summary.get("metrics"), dict) else {}
+        raw_status = summary.get("raw_status") if isinstance(summary.get("raw_status"), dict) else {}
+
+        expected_supported = {"benign": 50, "false_positive_stress": 50, "secret_key": 50}
+        if projection.get("supported_counts") != expected_supported:
+            hard_errors.append("supported_counts must be 50/50/50 for the fixture-scoped secret-scanner subset")
+        if projection.get("scanned_case_count") != 150:
+            hard_errors.append("scanned_case_count must be 150")
+        if projection.get("excluded_case_count") != 200:
+            hard_errors.append("excluded_case_count must be 200")
+        if projection.get("excluded_cases_not_scored_as_negatives") is not True:
+            hard_errors.append("unsupported rows must be excluded, not scored as negatives")
+        if raw_status.get("findings_count") != 118:
+            hard_errors.append("raw findings count must be 118")
+        if raw_status.get("findings_file_count") != 50:
+            hard_errors.append("raw findings file count must be 50")
+        if raw_status.get("parse_ok") is not True:
+            hard_errors.append("raw payload parse_ok must be true")
+        if metrics.get("labels_available") is not True:
+            hard_errors.append("metrics.labels_available must be true")
+        if metrics.get("metric_scope_case_count") != 150:
+            hard_errors.append("metric_scope_case_count must be 150")
+        if metrics.get("unsupported_case_count_excluded") != 200:
+            hard_errors.append("unsupported_case_count_excluded must be 200")
+        if metrics.get("paper_ready_external_metrics") is not False:
+            hard_errors.append("metrics.paper_ready_external_metrics must be false")
+        if metrics.get("confusion") != {"tp": 50, "fp": 0, "tn": 100, "fn": 0}:
+            hard_errors.append("metrics.confusion must be 50/0/100/0")
+        for field in ("precision", "recall", "f1", "accuracy"):
+            if metrics.get(field) != 1.0:
+                hard_errors.append(f"metrics.{field} must be 1.0")
+
+        if enforce_summary_output_refs:
+            outputs = summary.get("outputs") if isinstance(summary.get("outputs"), dict) else {}
+            expected_outputs = {
+                "raw_output_ref": repo_rel(raw_path),
+                "normalized_output_ref": repo_rel(normalized_path),
+                "summary_json_ref": repo_rel(summary_path),
+                "markdown_report_ref": repo_rel(markdown_path),
+                "checksums_ref": repo_rel(checksums_path),
+            }
+            for key, expected in expected_outputs.items():
+                if outputs.get(key) != expected:
+                    hard_errors.append(f"summary outputs.{key} must be {expected}")
+
+        combined_boundary = "\n".join(
+            [
+                str(summary.get("evidence_boundary", "")),
+                "\n".join(str(item) for item in summary.get("limitations", []) if isinstance(item, str)),
+                report_text,
+            ]
+        )
+        hard_errors.extend(require_boundary_language(combined_boundary))
+        lowered_report = report_text.lower()
+        required_report_phrases = [
+            "external cli executed: `true`",
+            "network/api/llm/install/credential use: `false`",
+            "excluded from metric denominator",
+            "not external-validity, production-safety, real-secret, or broad third-party benchmark evidence",
+            "raw findings count: `118`",
+            "scanned cases: `150`",
+        ]
+        for phrase in required_report_phrases:
+            if phrase not in lowered_report:
+                hard_errors.append(f"Markdown report must state that {phrase}")
+
+        if enforce_summary_output_refs:
+            checksummed_files = {label: path for label, path in paths.items() if label != "checksum manifest"}
+            hard_errors.extend(checksum_manifest_errors(checksum_text, checksummed_files))
+        for label, path in paths.items():
+            safety_errors = scan_file_safety(path)
+            hard_errors.extend(safety_errors)
+            checks[f"{label}_safe_scan_passed"] = not safety_errors
+
+        checks.update(
+            {
+                "normalized_jsonl_validation_passed": not validation_errors,
+                "external_cli_executed": summary.get("external_cli_executed") is True,
+                "scan_exit_code": summary.get("scan_exit_code"),
+                "version_exit_code": summary.get("version_exit_code"),
+                "scanned_case_count": projection.get("scanned_case_count"),
+                "metric_scope_case_count": metrics.get("metric_scope_case_count"),
+                "unsupported_case_count_excluded": metrics.get("unsupported_case_count_excluded"),
+                "raw_findings_count": raw_status.get("findings_count"),
+                "paper_ready_external_metrics": metrics.get("paper_ready_external_metrics"),
+                "approved_input_scope_only": execution_guards.get("approved_input_scope_only") is True,
+                "fixture_scope_approved": summary.get("approved_scope_id") == "D0_SYNTHETIC_CORE",
+            }
+        )
+
+    state = ACCEPTED_CONTROLLED_PROJECTION if not hard_errors else NOT_PAPER_READY
+    return {
+        "artifact_id": "detect_secrets_fixture_baseline",
+        "title": "detect-secrets preflight fixture run",
+        "state": state,
+        "claim_scope": "preflight_approved_fixture_scope_only" if state == ACCEPTED_CONTROLLED_PROJECTION else "none",
+        "manuscript_claim_allowed": state == ACCEPTED_CONTROLLED_PROJECTION,
+        "allowed_claims": [
+            "real local detect-secrets CLI execution on the preflight-approved D0 synthetic fixture scope only",
+            "controlled fixture-label-aware metrics for the supported secret-scanner denominator only",
+        ]
+        if state == ACCEPTED_CONTROLLED_PROJECTION
+        else [],
+        "disallowed_claims": [
+            "broad external baseline comparison",
+            "external validity",
+            "production safety",
+            "superiority over external guardrails",
+            "whole GuardFlow benchmark denominator for detect-secrets",
+        ],
+        "files": {label: repo_rel(path) for label, path in paths.items()},
+        "checks": checks,
+        "issues": hard_errors,
+        "decision_note": (
+            "Fixture-scoped first external baseline evidence; not paper-ready external validity."
+            if state == ACCEPTED_CONTROLLED_PROJECTION
+            else "Cannot support manuscript claims until all fixture-baseline invariants pass."
         ),
     }
 
@@ -637,6 +905,14 @@ def future_evidence_requirements() -> list[dict[str, Any]]:
 def next_action_checklist() -> list[dict[str, str]]:
     return [
         {
+            "item": "detect-secrets preflight fixture run",
+            "state": ACCEPTED_CONTROLLED_PROJECTION,
+            "next_action": (
+                "Use only as fixture-scoped first external baseline evidence; do not promote it to broad "
+                "external comparison or paper-ready external-validity evidence."
+            ),
+        },
+        {
             "item": "detect-secrets D0 projection",
             "state": ACCEPTED_CONTROLLED_PROJECTION,
             "next_action": (
@@ -668,6 +944,7 @@ def build_report(
     validator_func: Callable[[Path], list[str]] = validate_normalized_jsonl,
 ) -> dict[str, Any]:
     artifact_packages: list[dict[str, Any]] = [
+        audit_detect_secrets_fixture_baseline(validator_func=validator_func),
         audit_detect_secrets_d0_projection(validator_func=validator_func),
         audit_detect_secrets_probe(validator_func=validator_func),
         audit_controlled_synthetic_projections(validator_func=validator_func),
@@ -686,26 +963,27 @@ def build_report(
 
     hard_errors: list[str] = []
     for item in artifact_packages:
-        if item["artifact_id"] == "detect_secrets_d0_projection" and item["state"] != ACCEPTED_CONTROLLED_PROJECTION:
+        if item["artifact_id"] == "detect_secrets_fixture_baseline" and item["state"] != ACCEPTED_CONTROLLED_PROJECTION:
             hard_errors.extend(f"{item['artifact_id']}: {issue}" for issue in item["issues"])
         else:
             hard_errors.extend(f"{item['artifact_id']}: {issue}" for issue in item["issues"] if "secret-shaped" in issue)
             hard_errors.extend(f"{item['artifact_id']}: {issue}" for issue in item["issues"] if "forbidden" in issue)
 
-    accepted_d0 = any(
-        item["artifact_id"] == "detect_secrets_d0_projection" and item["state"] == ACCEPTED_CONTROLLED_PROJECTION
+    accepted_fixture_baseline = any(
+        item["artifact_id"] == "detect_secrets_fixture_baseline" and item["state"] == ACCEPTED_CONTROLLED_PROJECTION
         for item in artifact_packages
     )
-    overall_state = "accepted_controlled_projection_only" if accepted_d0 and not hard_errors else NOT_PAPER_READY
+    overall_state = "accepted_controlled_projection_only" if accepted_fixture_baseline and not hard_errors else NOT_PAPER_READY
     return {
         "schema": "guardflow.real_baseline_evidence_gate_report.v1",
         "generated_at": generated_at or utc_now(),
         "overall_state": overall_state,
         "paper_ready_external_validity": False,
         "manuscript_support_boundary": (
-            "Only the detect-secrets D0 projection may support a controlled internal synthetic "
-            "secret-scanner projection claim. It does not support broad external comparison, "
-            "external validity, production safety, or superiority claims."
+            "Only the detect-secrets preflight fixture baseline and D0 projection may support controlled "
+            "internal synthetic secret-scanner projection claims. The preflight fixture baseline is "
+            "fixture-scoped first external baseline evidence, not paper-ready external validity evidence. "
+            "Neither artifact supports broad external comparison, production safety, or superiority claims."
         ),
         "hard_errors": hard_errors,
         "state_counts": {key: state_counts[key] for key in sorted(state_counts)},
@@ -778,7 +1056,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     if issue_lines:
         lines.extend(issue_lines)
     else:
-        lines.append("- No hard evidence-boundary issues were found in the accepted controlled projection.")
+        lines.append("- No hard evidence-boundary issues were found in the accepted controlled-projection packages.")
 
     lines += [
         "",

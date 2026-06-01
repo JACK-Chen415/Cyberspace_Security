@@ -2,6 +2,56 @@
   "artifact_packages": [
     {
       "allowed_claims": [
+        "real local detect-secrets CLI execution on the preflight-approved D0 synthetic fixture scope only",
+        "controlled fixture-label-aware metrics for the supported secret-scanner denominator only"
+      ],
+      "artifact_id": "detect_secrets_fixture_baseline",
+      "checks": {
+        "Markdown report_exists": true,
+        "Markdown report_safe_scan_passed": true,
+        "approved_input_scope_only": true,
+        "checksum manifest_exists": true,
+        "checksum manifest_safe_scan_passed": true,
+        "external_cli_executed": true,
+        "fixture_scope_approved": true,
+        "metric_scope_case_count": 150,
+        "normalized JSONL_exists": true,
+        "normalized JSONL_safe_scan_passed": true,
+        "normalized_jsonl_validation_passed": true,
+        "paper_ready_external_metrics": false,
+        "raw output_exists": true,
+        "raw output_safe_scan_passed": true,
+        "raw_findings_count": 118,
+        "scan_exit_code": 0,
+        "scanned_case_count": 150,
+        "summary JSON_exists": true,
+        "summary JSON_safe_scan_passed": true,
+        "unsupported_case_count_excluded": 200,
+        "version_exit_code": 0
+      },
+      "claim_scope": "preflight_approved_fixture_scope_only",
+      "decision_note": "Fixture-scoped first external baseline evidence; not paper-ready external validity.",
+      "disallowed_claims": [
+        "broad external baseline comparison",
+        "external validity",
+        "production safety",
+        "superiority over external guardrails",
+        "whole GuardFlow benchmark denominator for detect-secrets"
+      ],
+      "files": {
+        "Markdown report": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md",
+        "checksum manifest": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/artifact_checksums.sha256",
+        "normalized JSONL": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/normalized/detect_secrets_results.jsonl",
+        "raw output": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/raw/detect_secrets.json",
+        "summary JSON": "reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_summary.json"
+      },
+      "issues": [],
+      "manuscript_claim_allowed": true,
+      "state": "accepted_controlled_projection",
+      "title": "detect-secrets preflight fixture run"
+    },
+    {
+      "allowed_claims": [
         "real local detect-secrets CLI execution on the controlled D0-derived secret-scanner projection",
         "controlled internal synthetic projection metrics for supported secret-scanner rows only"
       ],
@@ -178,10 +228,15 @@
       "subject": "gitleaks/trufflehog/semgrep/ggshield benchmark comparison"
     }
   ],
-  "generated_at": "2026-06-01T14:24:52Z",
+  "generated_at": "2026-06-01T21:26:50Z",
   "hard_errors": [],
-  "manuscript_support_boundary": "Only the detect-secrets D0 projection may support a controlled internal synthetic secret-scanner projection claim. It does not support broad external comparison, external validity, production safety, or superiority claims.",
+  "manuscript_support_boundary": "Only the detect-secrets preflight fixture baseline and D0 projection may support controlled internal synthetic secret-scanner projection claims. The preflight fixture baseline is fixture-scoped first external baseline evidence, not paper-ready external validity evidence. Neither artifact supports broad external comparison, production safety, or superiority claims.",
   "next_action_checklist": [
+    {
+      "item": "detect-secrets preflight fixture run",
+      "next_action": "Use only as fixture-scoped first external baseline evidence; do not promote it to broad external comparison or paper-ready external-validity evidence.",
+      "state": "accepted_controlled_projection"
+    },
     {
       "item": "detect-secrets D0 projection",
       "next_action": "Use only as controlled synthetic secret-scanner projection evidence, not as broad external comparison or external-validity evidence.",
@@ -207,7 +262,7 @@
   "paper_ready_external_validity": false,
   "schema": "guardflow.real_baseline_evidence_gate_report.v1",
   "state_counts": {
-    "accepted_controlled_projection": 1,
+    "accepted_controlled_projection": 2,
     "not_paper_ready": 2,
     "readiness_only": 3,
     "requires_user_authorization": 1,
