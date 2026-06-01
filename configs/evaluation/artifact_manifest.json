@@ -819,6 +819,47 @@
       ]
     },
     {
+      "name": "threshold_calibration_diagnostics",
+      "description": "Stdlib-only read-only synthetic score-cutoff and risk-score-bin readiness diagnostics with no calibration or operating-point claim.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/threshold_calibration_diagnostics.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Config with dataset hash gate, existing source report, bounded candidate score cutoffs, bins, and conservative runtime flags."
+        },
+        {
+          "path": "scripts/run_threshold_calibration_diagnostics.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only post-hoc diagnostic runner over existing synthetic artifacts; does not import runtime detector code."
+        },
+        {
+          "path": "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable read-only synthetic score-cutoff and risk-score-bin readiness diagnostic report."
+        },
+        {
+          "path": "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing threshold/calibration readiness diagnostic report with explicit non-claims."
+        },
+        {
+          "path": "backend/tests/test_threshold_calibration_diagnostics.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for hash gating, read-only semantics, synthetic labels, no external calls, no runtime mutation, and conservative non-claims."
+        }
+      ]
+    },
+    {
       "name": "real_llm_protocols",
       "description": "Gated real-LLM protocol examples and committed skipped/smoke/minieval records.",
       "artifacts": [

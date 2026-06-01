@@ -406,15 +406,17 @@ Boundary:
 - Tools are simulated JSON proposals only.
 - No email, HTTP request, file write, shell command, or external LLM is executed.
 
-## Threshold Dry-Run and Policy-Triplet Sweep
+## Threshold, Policy-Triplet, and Readiness Diagnostics
 
-Purpose: inspect the threshold-sensitivity plan and rerun the bounded synthetic policy-action-threshold triplet sweep.
+Purpose: inspect the threshold-sensitivity plan, rerun the bounded synthetic policy-action-threshold triplet sweep, and regenerate the read-only threshold/calibration readiness diagnostic.
 
 Commands:
 
 ```bash
 python scripts/run_threshold_sensitivity_dry_run.py
 python scripts/run_threshold_sensitivity_policy_sweep.py
+python scripts/run_robustness_calibration_diagnostics.py
+python scripts/run_threshold_calibration_diagnostics.py
 ```
 
 Expected key outputs:
@@ -423,11 +425,17 @@ Expected key outputs:
 - `reports/threshold_sensitivity_dry_run_report.md`
 - `reports/threshold_sensitivity_policy_sweep_report.json`
 - `reports/threshold_sensitivity_policy_sweep_report.md`
+- `reports/robustness_calibration_diagnostics_report.json`
+- `reports/robustness_calibration_diagnostics_report.md`
+- `reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.json`
+- `reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md`
 
 Boundary:
 
 - The dry-run report is plan/scaffold evidence only.
 - The policy-triplet sweep is an isolated synthetic evaluation over enumerated action thresholds; it does not modify runtime defaults.
+- The threshold/calibration readiness diagnostic is stdlib-only and post-hoc: it reads the pinned synthetic dataset plus the existing robustness diagnostic artifact, summarizes candidate score cutoffs and risk-score bins, and does not import runtime detector code or apply thresholds to the runtime.
+- Risk-score bins are synthetic reliability/readiness diagnostics only. They are not calibrated probability curves and do not recommend a production operating point.
 
 ## Tests
 
@@ -442,6 +450,7 @@ pytest backend/tests/test_annotation_exports.py
 PYTHONPATH=backend pytest -q backend/tests/test_external_baseline_result_schema.py
 pytest backend/tests/test_paper_claims_consistency.py
 pytest backend/tests/test_threshold_sensitivity_dry_run.py backend/tests/test_threshold_sensitivity_policy_sweep.py
+pytest backend/tests/test_threshold_calibration_diagnostics.py
 ```
 
 Optional broader command:
@@ -467,7 +476,7 @@ Expected key output:
 - At least two real non-GuardFlow external baselines with pinned versions, configs, licenses, and generated outputs.
 - Independent human annotation, adjudication, inter-annotator agreement, and ethics/IRB decision where applicable.
 - Larger semi-realistic or public benchmark execution with open-weight or approved API-backed models.
-- Broader detector and policy calibration curves beyond the current bounded synthetic threshold evidence.
+- True detector/policy calibration curves beyond the current bounded synthetic threshold-readiness evidence.
 - Stronger red-team evidence for adaptive black-box and white-box evasion.
 - Real tool-chain sandbox, authorization, and side-effect containment validation.
 

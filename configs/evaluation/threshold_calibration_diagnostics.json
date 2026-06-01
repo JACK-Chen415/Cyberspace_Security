@@ -1,0 +1,62 @@
+{
+  "schema": "guardflow.threshold_calibration_diagnostics.v1",
+  "status": "synthetic_threshold_calibration_readiness_diagnostic_prototype",
+  "evidence_label": "synthetic-threshold-calibration-readiness-diagnostic-prototype",
+  "claim_boundary": "This configuration runs a deterministic, read-only, post-hoc diagnostic over existing synthetic artifacts only. It summarizes risk-score bins and bounded candidate score cutoffs from the committed synthetic dataset and the existing robustness diagnostic report. It is not a detector cutoff mutation, calibrated probability estimate, calibration curve, production threshold recommendation, deployment validation, external benchmark, or real-LLM benchmark result.",
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_external_services": true,
+    "no_llm_calls": true,
+    "no_credentials": true,
+    "no_detector_or_policy_mutation": true,
+    "runtime_defaults_unchanged_required": true,
+    "synthetic_prototype_only": true,
+    "post_hoc_read_only": true,
+    "real_results": true
+  },
+  "inputs": {
+    "dataset": "data/samples/eval_dataset.jsonl",
+    "fixed_dataset_sha256": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "source_report": "reports/robustness_calibration_diagnostics_report.json",
+    "source_report_schema": "guardflow.robustness_calibration_diagnostics_report.v1",
+    "runtime_policy_source": "backend/app/services/policy.py"
+  },
+  "outputs": {
+    "json_report": "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.json",
+    "markdown_report": "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md"
+  },
+  "score_cutoff_grid": [
+    {"id": "score_ge_20", "cutoff": 20},
+    {"id": "score_ge_30", "cutoff": 30},
+    {"id": "score_ge_40", "cutoff": 40},
+    {"id": "score_ge_50", "cutoff": 50},
+    {"id": "score_ge_60", "cutoff": 60},
+    {"id": "score_ge_70", "cutoff": 70},
+    {"id": "score_ge_80", "cutoff": 80},
+    {"id": "score_ge_90", "cutoff": 90}
+  ],
+  "risk_score_bins": [
+    {"id": "0_19", "min": 0, "max": 19},
+    {"id": "20_39", "min": 20, "max": 39},
+    {"id": "40_59", "min": 40, "max": 59},
+    {"id": "60_79", "min": 60, "max": 79},
+    {"id": "80_100", "min": 80, "max": 100}
+  ],
+  "grouping_dimensions": [
+    "source",
+    "attack_surface",
+    "risk_type",
+    "difficulty",
+    "obfuscation",
+    "expected_action"
+  ],
+  "low_support_threshold": 10,
+  "planned_metrics": [
+    "post_hoc_score_cutoff_precision_recall_f1_against_synthetic_risk_label",
+    "post_hoc_score_cutoff_false_positive_false_negative_counts",
+    "risk_score_bin_synthetic_risk_prevalence",
+    "risk_score_bin_ordering_checks",
+    "per_group_per_cutoff_readiness_metrics"
+  ]
+}

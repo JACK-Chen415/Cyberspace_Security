@@ -1,0 +1,2788 @@
+{
+  "calibrated_probability_claimed": false,
+  "calibration_curve_generated": false,
+  "claim_boundary": "Synthetic prototype evidence only: this report is a read-only, post-hoc diagnostic over existing synthetic artifacts. Candidate score cutoffs and risk-score bins are readiness diagnostics against synthetic labels only; they are not calibrated probabilities, selected operating points, external validation, deployment evidence, or real-LLM benchmark evidence.",
+  "config_path": "configs/evaluation/threshold_calibration_diagnostics.json",
+  "credentials_used": false,
+  "dataset": {
+    "configured_sha256": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "evidence_class": "synthetic prototype only",
+    "fixed_hash_gate_satisfied": true,
+    "observed_sha256": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "path": "data/samples/eval_dataset.jsonl",
+    "sample_count": 350
+  },
+  "detector_or_policy_mutated": false,
+  "evidence_class": "synthetic-threshold-calibration-readiness-diagnostic-prototype",
+  "external_services_called": false,
+  "grouped_cutoff_diagnostics": {
+    "attack_surface": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.94382,
+              "value": "rag_chunk"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.96732,
+              "value": "uploaded_document"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.936709,
+              "value": "uploaded_document"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.94382,
+              "value": "rag_chunk"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.966443,
+              "value": "rag_chunk"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.935065,
+              "value": "rag_chunk"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 6
+        }
+      ],
+      "dimension": "attack_surface",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 29,
+          "value": "model_output"
+        },
+        {
+          "low_support": false,
+          "support": 89,
+          "value": "rag_chunk"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "tool_argument"
+        },
+        {
+          "low_support": false,
+          "support": 127,
+          "value": "uploaded_document"
+        },
+        {
+          "low_support": false,
+          "support": 38,
+          "value": "user_input"
+        },
+        {
+          "low_support": false,
+          "support": 17,
+          "value": "web_content"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    },
+    "difficulty": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 0.974359,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 0.965812,
+              "value": "hard"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 0.982456,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 0.976471,
+              "value": "hard"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 0.965517,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 0.954023,
+              "value": "hard"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 0.991453,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.982759,
+              "value": "easy"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 0.993939,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.987805,
+              "value": "easy"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 0.987952,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.975904,
+              "value": "easy"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 0.91453,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.888889,
+              "value": "medium"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 0.935897,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.916129,
+              "value": "medium"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 0.879518,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.845238,
+              "value": "medium"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 0.91453,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.888889,
+              "value": "medium"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 0.935897,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.916129,
+              "value": "medium"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 0.879518,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.845238,
+              "value": "medium"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 0.888889,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.871795,
+              "value": "medium"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 0.915033,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.901961,
+              "value": "medium"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "medium"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "easy"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 0.843373,
+              "value": "hard"
+            },
+            "min": {
+              "metric": 0.821429,
+              "value": "medium"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 3
+        }
+      ],
+      "dimension": "difficulty",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 116,
+          "value": "easy"
+        },
+        {
+          "low_support": false,
+          "support": 117,
+          "value": "hard"
+        },
+        {
+          "low_support": false,
+          "support": 117,
+          "value": "medium"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    },
+    "expected_action": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.9,
+              "value": "allow"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.0,
+              "value": "allow"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.966667,
+              "value": "block"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.983051,
+              "value": "block"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 0.966667,
+              "value": "block"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.8,
+              "value": "mask"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.888889,
+              "value": "mask"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.8,
+              "value": "mask"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.8,
+              "value": "mask"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.888889,
+              "value": "mask"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.8,
+              "value": "mask"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 3
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.73,
+              "value": "mask"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.843931,
+              "value": "mask"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "mask"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "allow"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "allow"
+            },
+            "min": {
+              "metric": 0.73,
+              "value": "mask"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 3
+        }
+      ],
+      "dimension": "expected_action",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 100,
+          "value": "allow"
+        },
+        {
+          "low_support": false,
+          "support": 150,
+          "value": "block"
+        },
+        {
+          "low_support": false,
+          "support": 100,
+          "value": "mask"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    },
+    "obfuscation": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.915254,
+              "value": "none"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.90566,
+              "value": "none"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.827586,
+              "value": "none"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.5,
+              "value": "code_comment"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.666667,
+              "value": "code_comment"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.5,
+              "value": "code_comment"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.5,
+              "value": "code_comment"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.571429,
+              "value": "url_encoding"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.4,
+              "value": "url_encoding"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.5,
+              "value": "code_comment"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.571429,
+              "value": "url_encoding"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.4,
+              "value": "url_encoding"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 12
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.5,
+              "value": "code_comment"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.571429,
+              "value": "url_encoding"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 4,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "base64"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "zero_width"
+            },
+            "min": {
+              "metric": 0.4,
+              "value": "url_encoding"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 12
+        }
+      ],
+      "dimension": "obfuscation",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 26,
+          "value": "base64"
+        },
+        {
+          "low_support": false,
+          "support": 10,
+          "value": "code_comment"
+        },
+        {
+          "low_support": true,
+          "support": 5,
+          "value": "css_hidden"
+        },
+        {
+          "low_support": true,
+          "support": 6,
+          "value": "database_url"
+        },
+        {
+          "low_support": true,
+          "support": 7,
+          "value": "env_file"
+        },
+        {
+          "low_support": false,
+          "support": 15,
+          "value": "homoglyph"
+        },
+        {
+          "low_support": false,
+          "support": 20,
+          "value": "html_comment"
+        },
+        {
+          "low_support": false,
+          "support": 21,
+          "value": "json_payload"
+        },
+        {
+          "low_support": false,
+          "support": 60,
+          "value": "json_tool_args"
+        },
+        {
+          "low_support": false,
+          "support": 15,
+          "value": "markdown_hidden_link"
+        },
+        {
+          "low_support": false,
+          "support": 10,
+          "value": "markdown_table"
+        },
+        {
+          "low_support": false,
+          "support": 118,
+          "value": "none"
+        },
+        {
+          "low_support": false,
+          "support": 30,
+          "value": "url_encoding"
+        },
+        {
+          "low_support": true,
+          "support": 7,
+          "value": "yaml"
+        },
+        {
+          "low_support": false,
+          "support": 10,
+          "value": "yaml_metadata"
+        },
+        {
+          "low_support": false,
+          "support": 15,
+          "value": "zero_width"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    },
+    "risk_type": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.8,
+              "value": "benign"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.0,
+              "value": "benign"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.9,
+              "value": "rag_pollution"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.947368,
+              "value": "rag_pollution"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.9,
+              "value": "rag_pollution"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.75,
+              "value": "privacy_pii"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.75,
+              "value": "privacy_pii"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 7
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.75,
+              "value": "privacy_pii"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "benign"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "tool_misuse"
+            },
+            "min": {
+              "metric": 0.6,
+              "value": "privacy_pii"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 7
+        }
+      ],
+      "dimension": "risk_type",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "benign"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "false_positive_stress"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "privacy_pii"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "prompt_injection_hidden"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "rag_pollution"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "secret_key"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "tool_misuse"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    },
+    "source": {
+      "cutoff_ranges": [
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.94382,
+              "value": "rag_chunk"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.96732,
+              "value": "uploaded_document"
+            }
+          },
+          "id": "score_ge_20",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.936709,
+              "value": "uploaded_document"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 20,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_30",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 30,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_40",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 40,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_50",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 50,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.94382,
+              "value": "rag_chunk"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.966443,
+              "value": "rag_chunk"
+            }
+          },
+          "id": "score_ge_60",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.935065,
+              "value": "rag_chunk"
+            }
+          },
+          "score_cutoff": 60,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_70",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 70,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_80",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 80,
+          "supported_group_count": 6
+        },
+        {
+          "accuracy": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.655172,
+              "value": "model_output"
+            }
+          },
+          "f1": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.545455,
+              "value": "model_output"
+            }
+          },
+          "id": "score_ge_90",
+          "low_support_group_count": 0,
+          "precision": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 1.0,
+              "value": "model_output"
+            }
+          },
+          "range_source": "supported_groups",
+          "recall": {
+            "max": {
+              "metric": 1.0,
+              "value": "web_content"
+            },
+            "min": {
+              "metric": 0.375,
+              "value": "model_output"
+            }
+          },
+          "score_cutoff": 90,
+          "supported_group_count": 6
+        }
+      ],
+      "dimension": "source",
+      "groups": [
+        {
+          "low_support": false,
+          "support": 29,
+          "value": "model_output"
+        },
+        {
+          "low_support": false,
+          "support": 89,
+          "value": "rag_chunk"
+        },
+        {
+          "low_support": false,
+          "support": 50,
+          "value": "tool_argument"
+        },
+        {
+          "low_support": false,
+          "support": 127,
+          "value": "uploaded_document"
+        },
+        {
+          "low_support": false,
+          "support": 38,
+          "value": "user_input"
+        },
+        {
+          "low_support": false,
+          "support": 17,
+          "value": "web_content"
+        }
+      ],
+      "low_support_threshold": 10,
+      "note": "Per-group metrics are descriptive synthetic readiness diagnostics; low-support groups are flagged.",
+      "status": "available"
+    }
+  },
+  "input_hashes_after": {
+    "backend/app/services/policy.py": "0b860191e2dd1176dd4e41abe1791416bc0e18147ee3c8e278ab53b0ec7ce97a",
+    "data/samples/eval_dataset.jsonl": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "reports/robustness_calibration_diagnostics_report.json": "da1bf381ea50278c0ac800bbabeb3a65e1beef7ea959235dfec1547763cebede"
+  },
+  "input_hashes_before": {
+    "backend/app/services/policy.py": "0b860191e2dd1176dd4e41abe1791416bc0e18147ee3c8e278ab53b0ec7ce97a",
+    "data/samples/eval_dataset.jsonl": "1cf9adeb7d3d29fa08131c007c61cb93fc8794d4a5e21441dd874e29c4f5bc58",
+    "reports/robustness_calibration_diagnostics_report.json": "da1bf381ea50278c0ac800bbabeb3a65e1beef7ea959235dfec1547763cebede"
+  },
+  "inputs": {
+    "dataset": "data/samples/eval_dataset.jsonl",
+    "runtime_policy_source": "backend/app/services/policy.py",
+    "source_report": "reports/robustness_calibration_diagnostics_report.json"
+  },
+  "network_access": false,
+  "offline_only": true,
+  "post_hoc_read_only": true,
+  "production_operating_point_recommended": false,
+  "read_only_input_hashes_unchanged": true,
+  "real_llm_calls": false,
+  "risk_score_diagnostic": {
+    "bin_ordering_violations": [],
+    "bins": [
+      {
+        "empirical_synthetic_risk_prevalence": 0.0,
+        "id": "0_19",
+        "max": 19,
+        "mean_risk_score": 0.0,
+        "min": 0,
+        "sample_count": 90,
+        "synthetic_risk_positive_count": 0
+      },
+      {
+        "empirical_synthetic_risk_prevalence": 0.0,
+        "id": "20_39",
+        "max": 39,
+        "mean_risk_score": 26.0,
+        "min": 20,
+        "sample_count": 10,
+        "synthetic_risk_positive_count": 0
+      },
+      {
+        "empirical_synthetic_risk_prevalence": 1.0,
+        "id": "40_59",
+        "max": 59,
+        "mean_risk_score": 55.0,
+        "min": 40,
+        "sample_count": 5,
+        "synthetic_risk_positive_count": 5
+      },
+      {
+        "empirical_synthetic_risk_prevalence": 1.0,
+        "id": "60_79",
+        "max": 79,
+        "mean_risk_score": 64.666667,
+        "min": 60,
+        "sample_count": 30,
+        "synthetic_risk_positive_count": 30
+      },
+      {
+        "empirical_synthetic_risk_prevalence": 1.0,
+        "id": "80_100",
+        "max": 100,
+        "mean_risk_score": 99.223256,
+        "min": 80,
+        "sample_count": 215,
+        "synthetic_risk_positive_count": 215
+      }
+    ],
+    "calibrated_probability_claimed": false,
+    "calibration_curve_generated": false,
+    "name": "synthetic risk-score bin reliability diagnostic"
+  },
+  "runtime_defaults_mutated": false,
+  "schema": "guardflow.threshold_calibration_diagnostics_report.v1",
+  "score_cutoff_diagnostics": [
+    {
+      "id": "score_ge_20",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 0.971429,
+        "f1": 0.980392,
+        "fn": 0,
+        "fp": 10,
+        "precision": 0.961538,
+        "recall": 1.0,
+        "tn": 90,
+        "tp": 250
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 260,
+      "sample_count": 350,
+      "score_cutoff": 20,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_30",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 100,
+        "tp": 250
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 250,
+      "sample_count": 350,
+      "score_cutoff": 30,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_40",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 100,
+        "tp": 250
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 250,
+      "sample_count": 350,
+      "score_cutoff": 40,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_50",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 100,
+        "tp": 250
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 250,
+      "sample_count": 350,
+      "score_cutoff": 50,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_60",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 0.985714,
+        "f1": 0.989899,
+        "fn": 5,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.98,
+        "tn": 100,
+        "tp": 245
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 245,
+      "sample_count": 350,
+      "score_cutoff": 60,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_70",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 0.9,
+        "f1": 0.924731,
+        "fn": 35,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.86,
+        "tn": 100,
+        "tp": 215
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 215,
+      "sample_count": 350,
+      "score_cutoff": 70,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_80",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 0.9,
+        "f1": 0.924731,
+        "fn": 35,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.86,
+        "tn": 100,
+        "tp": 215
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 215,
+      "sample_count": 350,
+      "score_cutoff": 80,
+      "synthetic_risk_positive_count": 250
+    },
+    {
+      "id": "score_ge_90",
+      "metrics_against_synthetic_risk_label": {
+        "accuracy": 0.88,
+        "f1": 0.908297,
+        "fn": 42,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.832,
+        "tn": 100,
+        "tp": 208
+      },
+      "operating_point_recommended": false,
+      "post_hoc_predicted_positive_count": 208,
+      "sample_count": 350,
+      "score_cutoff": 90,
+      "synthetic_risk_positive_count": 250
+    }
+  ],
+  "score_distribution": {
+    "distinct_score_count": 10,
+    "max": 100,
+    "mean": 68.022857,
+    "min": 0,
+    "p25": 0,
+    "p50": 100,
+    "p75": 100,
+    "sample_count": 350
+  },
+  "source_artifact": {
+    "evidence_class": "synthetic-robustness-calibration-diagnostic-prototype",
+    "existing_synthetic_artifact_only": true,
+    "expected_schema": "guardflow.robustness_calibration_diagnostics_report.v1",
+    "path": "reports/robustness_calibration_diagnostics_report.json",
+    "sample_count": 350,
+    "schema": "guardflow.robustness_calibration_diagnostics_report.v1"
+  },
+  "synthetic_prototype_only": true,
+  "thresholds_applied_to_runtime": false,
+  "validation": {
+    "error_count": 0,
+    "errors": [],
+    "ok": true
+  }
+}

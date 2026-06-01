@@ -128,7 +128,8 @@ Current WP3 status on 2026-06-01:
 - Done: the main report surfaces point estimates alongside bootstrap bands for GuardFlow and the offline baseline scaffolds.
 - Done: `configs/evaluation/threshold_sensitivity.example.json`, `docs/THRESHOLD_SENSITIVITY_PROTOCOL.md`, and `scripts/run_threshold_sensitivity_dry_run.py` define the threshold-sensitivity plan and read-only checker.
 - Done: `configs/evaluation/threshold_sensitivity_policy_triplets.json` and `scripts/run_threshold_sensitivity_policy_sweep.py` run a four-triplet policy action threshold sweep on the pinned 350-row synthetic dataset, generating `reports/threshold_sensitivity_policy_sweep_report.json` and `reports/threshold_sensitivity_policy_sweep_report.md`.
-- Still pending: detector score cutoff sweeps, severity/source-exposure sweeps, calibration curves, broader per-threshold reports, and uncertainty estimates beyond bootstrap resampling on the same synthetic set.
+- Done: `configs/evaluation/threshold_calibration_diagnostics.json` and `scripts/run_threshold_calibration_diagnostics.py` add a stdlib-only, read-only post-hoc score-cutoff and risk-score-bin readiness diagnostic over existing synthetic artifacts, generating `reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.json` and `.md` without runtime mutation or calibrated-probability/operating-point claims.
+- Still pending: true detector cutoff experiments, severity/source-exposure sweeps, real calibration curves on suitable data, and uncertainty estimates beyond bootstrap resampling on the same synthetic set.
 
 Acceptance gate:
 
