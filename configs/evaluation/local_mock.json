@@ -1,0 +1,20 @@
+{
+  "schema": "guardflow.realistic_trace_eval.local_mock.v1",
+  "provider": {
+    "provider_id": "local_deterministic_mock",
+    "seed": 20260601,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl"
+  },
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_real_llm_calls": true,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "use_guardflow_analyzer": true
+  },
+  "outputs": {
+    "json_report": "reports/realistic_trace_eval_report.json",
+    "markdown_report": "reports/realistic_trace_eval_report.md"
+  }
+}
