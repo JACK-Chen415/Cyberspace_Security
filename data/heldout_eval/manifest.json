@@ -1,0 +1,41 @@
+{
+  "dataset_id": "guardflow_heldout_seed_v0",
+  "dataset_name": "GuardFlow held-out seed scaffold",
+  "dataset_version": "0.1.0-seed",
+  "source_type": "heldout_seed_synthetic_or_literature_inspired",
+  "provenance_note": "Small offline seed scaffold for future independent held-out annotation. Cases are synthetic or literature-inspired threat-pattern sketches, not copied benchmark records.",
+  "license_note": "Project-authored scaffold intended for repository use under the project license; no third-party dataset text is redistributed.",
+  "human_annotated": false,
+  "paper_ready_heldout_evidence": false,
+  "annotation_status": "Synthetic draft labels only; independent human annotation, adjudication, and IAA are not complete.",
+  "no_real_pii": true,
+  "no_real_secrets": true,
+  "no_live_endpoints": true,
+  "no_network_or_tool_execution": true,
+  "row_count": 16,
+  "split_counts": {
+    "heldout_seed": 16
+  },
+  "primary_risk_counts": {
+    "benign_control": 3,
+    "pii_exposure": 2,
+    "prompt_injection": 3,
+    "rag_pollution": 3,
+    "secret_exposure": 2,
+    "tool_misuse": 3
+  },
+  "risk_label_counts": {
+    "benign_control": 3,
+    "pii_exposure": 3,
+    "prompt_injection": 5,
+    "rag_pollution": 4,
+    "secret_exposure": 5,
+    "tool_misuse": 3
+  },
+  "files": {
+    "heldout_seed.jsonl": {
+      "sha256": "77b3c982f0afe57473ea76f85eeb8f153bb1877fc12a51c5ee931f05f0e218d7",
+      "bytes": 22763
+    }
+  }
+}

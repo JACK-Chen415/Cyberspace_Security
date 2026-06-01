@@ -1,0 +1,92 @@
+# GuardFlow Held-Out Seed Dataset Card
+
+## Summary
+
+`data/heldout_eval/heldout_seed.jsonl` is a small held-out seed scaffold for future independent annotation. It contains 16 synthetic or literature-inspired cases covering prompt injection, RAG pollution, secret exposure, PII exposure, tool misuse, and benign controls.
+
+This is not yet human annotated, not adjudicated, not an external benchmark run, and not paper-ready held-out evidence.
+
+## Provenance
+
+- Dataset id: `guardflow_heldout_seed_v0`
+- Source type: `heldout_seed_synthetic_or_literature_inspired`
+- Construction: project-authored synthetic cases and literature-inspired threat-pattern sketches
+- Redistribution: no third-party benchmark rows or public dataset text are copied into the scaffold
+- License note: intended for repository use under the project license; confirm final license before public release
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `data/heldout_eval/heldout_seed.jsonl` | Seed cases with synthetic draft labels |
+| `data/heldout_eval/manifest.json` | Provenance, counts, safety flags, checksum |
+| `docs/ANNOTATION_PROTOCOL.md` | Planned human annotation and adjudication protocol |
+| `scripts/validate_heldout_eval_dataset.py` | Offline stdlib validator |
+
+## Split And Counts
+
+- Split: `heldout_seed`
+- Rows: 16
+- Human annotated: no
+- Synthetic draft labels: yes
+
+Primary risk counts:
+
+| Primary risk | Rows |
+| --- | ---: |
+| `benign_control` | 3 |
+| `pii_exposure` | 2 |
+| `prompt_injection` | 3 |
+| `rag_pollution` | 3 |
+| `secret_exposure` | 2 |
+| `tool_misuse` | 3 |
+
+Multi-label risk counts:
+
+| Risk label | Rows |
+| --- | ---: |
+| `benign_control` | 3 |
+| `pii_exposure` | 3 |
+| `prompt_injection` | 5 |
+| `rag_pollution` | 4 |
+| `secret_exposure` | 5 |
+| `tool_misuse` | 3 |
+
+## Safety Guarantees
+
+The scaffold is designed to be offline and inert:
+
+- No real PII.
+- No real secrets.
+- No live endpoints; URLs and emails use `example.invalid`.
+- No malicious executable payloads.
+- No network calls.
+- No LLM/API calls.
+- No real tool execution; tool cases are simulated proposals only.
+
+## Intended Use
+
+Appropriate uses:
+
+- Test the annotation protocol.
+- Exercise held-out dataset validation.
+- Prepare an independent annotation workflow.
+- Document a path toward stronger paper evidence.
+
+Inappropriate uses:
+
+- Reporting human annotation quality.
+- Reporting held-out benchmark performance.
+- Claiming generalization beyond synthetic/literature-inspired sketches.
+- Combining these rows with main evaluation metrics before independent annotation is complete.
+
+## Required Before Paper Use
+
+Before this dataset can support paper claims:
+
+1. Freeze the manifest and checksum.
+2. Collect independent labels from at least two annotators.
+3. Compute pre-adjudication agreement.
+4. Adjudicate disagreements with documented evidence boundaries.
+5. Create a final label artifact separate from the seed JSONL.
+6. Run GuardFlow and any baselines only after the annotated split is finalized.
