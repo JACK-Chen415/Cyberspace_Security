@@ -584,6 +584,54 @@
       ]
     },
     {
+      "name": "robustness_calibration_diagnostics",
+      "description": "Deterministic offline robustness and synthetic risk-score diagnostics with conservative non-claims.",
+      "artifacts": [
+        {
+          "path": "docs/ROBUSTNESS_CALIBRATION_DIAGNOSTICS.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer-facing protocol for bounded robustness and risk-score diagnostics."
+        },
+        {
+          "path": "configs/evaluation/robustness_calibration_diagnostics.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Config with dataset hash gate, conservative runtime flags, grouping dimensions, and risk-score bins."
+        },
+        {
+          "path": "scripts/run_robustness_calibration_diagnostics.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Default-policy in-process analyzer runner for synthetic robustness and risk-score diagnostics."
+        },
+        {
+          "path": "reports/robustness_calibration_diagnostics_report.json",
+          "kind": "file",
+          "required": false,
+          "availability": "generated_ignored",
+          "description": "Machine-readable robustness and synthetic risk-score diagnostic report when generated; ignored by git."
+        },
+        {
+          "path": "reports/robustness_calibration_diagnostics_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing robustness and synthetic risk-score diagnostic report."
+        },
+        {
+          "path": "backend/tests/test_robustness_calibration_diagnostics.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for offline semantics, determinism, hash gate, report shape, and conservative claims."
+        }
+      ]
+    },
+    {
       "name": "real_llm_protocols",
       "description": "Gated real-LLM protocol examples and committed skipped/smoke/minieval records.",
       "artifacts": [
