@@ -1,0 +1,83 @@
+{
+  "candidates": [
+    {
+      "candidate_family": "local_secret_scanner",
+      "command": "detect-secrets --version",
+      "executable_path": "detect-secrets",
+      "execution_status": "version_checked",
+      "external_tools_executed": false,
+      "installed": true,
+      "skip_reason": "",
+      "status": "version_checked",
+      "tool_name": "detect-secrets",
+      "version": "1.5.0",
+      "version_probe_executed": true
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "command": "gitleaks version",
+      "executable_path": null,
+      "execution_status": "skipped_missing_tool",
+      "external_tools_executed": false,
+      "installed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "status": "skipped_missing_tool",
+      "tool_name": "gitleaks",
+      "version": "",
+      "version_probe_executed": false
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "command": "trufflehog --version",
+      "executable_path": null,
+      "execution_status": "skipped_missing_tool",
+      "external_tools_executed": false,
+      "installed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "status": "skipped_missing_tool",
+      "tool_name": "trufflehog",
+      "version": "",
+      "version_probe_executed": false
+    },
+    {
+      "candidate_family": "local_static_analysis",
+      "command": "semgrep --version",
+      "executable_path": null,
+      "execution_status": "skipped_missing_tool",
+      "external_tools_executed": false,
+      "installed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "status": "skipped_missing_tool",
+      "tool_name": "semgrep",
+      "version": "",
+      "version_probe_executed": false
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "command": "ggshield --version",
+      "executable_path": null,
+      "execution_status": "skipped_missing_tool",
+      "external_tools_executed": false,
+      "installed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "status": "skipped_missing_tool",
+      "tool_name": "ggshield",
+      "version": "",
+      "version_probe_executed": false
+    }
+  ],
+  "schema": "guardflow.external_baseline_environment_probe_report.v1",
+  "summary": {
+    "benchmark_comparison_executed": false,
+    "candidate_count": 5,
+    "dataset_scan_executed": false,
+    "evidence_boundary": "Install-free environment readiness probe only; no external baseline metric, no benchmark comparison, no repository scan, no dataset scan.",
+    "executed_count": 1,
+    "external_tools_executed": false,
+    "generated_at": "2026-06-01T11:08:56.693510Z",
+    "installed_count": 1,
+    "no_installs": true,
+    "no_network": true,
+    "repository_scan_executed": false
+  }
+}

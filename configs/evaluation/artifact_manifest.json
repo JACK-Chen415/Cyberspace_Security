@@ -548,18 +548,18 @@
           "description": "Stdlib-only install-free readiness probe for candidate external baseline CLIs."
         },
         {
-          "path": "reports/external_baseline_environment_probe_report.json",
-          "kind": "file",
-          "required": false,
-          "availability": "generated_ignored",
-          "description": "Machine-readable environment readiness report with PATH/version discovery only when generated; ignored by git."
-        },
-        {
-          "path": "reports/external_baseline_environment_probe_report.md",
+          "path": "reports/external_baselines/environment_probe/external_baseline_environment_probe_report.json",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Human-readable environment readiness report with skipped missing tools."
+          "description": "Machine-readable install-free environment readiness report with PATH/version discovery only."
+        },
+        {
+          "path": "reports/external_baselines/environment_probe/external_baseline_environment_probe_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Human-readable install-free environment readiness report with skipped missing tools."
         },
         {
           "path": "backend/tests/test_external_baseline_environment_probe.py",

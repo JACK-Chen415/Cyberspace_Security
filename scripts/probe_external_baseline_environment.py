@@ -10,17 +10,29 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Callable
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_JSON_REPORT = ROOT / "reports" / "external_baseline_environment_probe_report.json"
-DEFAULT_MARKDOWN_REPORT = ROOT / "reports" / "external_baseline_environment_probe_report.md"
+DEFAULT_REPORT_DIR = ROOT / "reports" / "external_baselines" / "environment_probe"
+DEFAULT_JSON_REPORT = DEFAULT_REPORT_DIR / "external_baseline_environment_probe_report.json"
+DEFAULT_MARKDOWN_REPORT = DEFAULT_REPORT_DIR / "external_baseline_environment_probe_report.md"
+EVIDENCE_BOUNDARY = (
+    "Install-free environment readiness probe only; no external baseline metric, "
+    "no benchmark comparison, no repository scan, no dataset scan."
+)
+
+LOCAL_PATH_PATTERNS = (
+    re.compile(r"(?<![\w.-])/(?:home|Users)/[A-Za-z0-9._-]+/[^\s'\"|)]+", re.I),
+    re.compile(r"(?<![\w.-])/mnt/[a-z]/Users/[A-Za-z0-9._-]+/[^\s'\"|)]+", re.I),
+    re.compile(r"\b[A-Za-z]:\\Users\\[^\\\s]+\\[^\s'\"|)]+", re.I),
+)
 
 
 @dataclass(frozen=True)
@@ -29,7 +41,6 @@ class CandidateSpec:
     candidate_family: str
     executable_name: str
     version_args: tuple[str, ...]
-    runnable_offline: bool
     missing_reason: str
 
 
@@ -39,7 +50,6 @@ CANDIDATE_SPECS: tuple[CandidateSpec, ...] = (
         candidate_family="local_secret_scanner",
         executable_name="detect-secrets",
         version_args=("--version",),
-        runnable_offline=True,
         missing_reason="not found on PATH by install-free local probe",
     ),
     CandidateSpec(
@@ -47,15 +57,6 @@ CANDIDATE_SPECS: tuple[CandidateSpec, ...] = (
         candidate_family="local_secret_scanner",
         executable_name="gitleaks",
         version_args=("version",),
-        runnable_offline=True,
-        missing_reason="not found on PATH by install-free local probe",
-    ),
-    CandidateSpec(
-        tool_name="semgrep",
-        candidate_family="local_static_analysis",
-        executable_name="semgrep",
-        version_args=("--version",),
-        runnable_offline=True,
         missing_reason="not found on PATH by install-free local probe",
     ),
     CandidateSpec(
@@ -63,32 +64,45 @@ CANDIDATE_SPECS: tuple[CandidateSpec, ...] = (
         candidate_family="local_secret_scanner",
         executable_name="trufflehog",
         version_args=("--version",),
-        runnable_offline=True,
         missing_reason="not found on PATH by install-free local probe",
     ),
     CandidateSpec(
-        tool_name="promptguard",
-        candidate_family="optional_prompt_guardrail",
-        executable_name="promptguard",
+        tool_name="semgrep",
+        candidate_family="local_static_analysis",
+        executable_name="semgrep",
         version_args=("--version",),
-        runnable_offline=False,
-        missing_reason="not found on PATH; no known local CLI/runtime is confirmed for this optional family",
+        missing_reason="not found on PATH by install-free local probe",
     ),
     CandidateSpec(
-        tool_name="llm-guard",
-        candidate_family="optional_prompt_guardrail",
-        executable_name="llm-guard",
+        tool_name="ggshield",
+        candidate_family="local_secret_scanner",
+        executable_name="ggshield",
         version_args=("--version",),
-        runnable_offline=False,
-        missing_reason="not found on PATH; no known local CLI/runtime is confirmed for this optional family",
+        missing_reason="not found on PATH by install-free local probe",
     ),
 )
+
+
+def _redacted_path(match: re.Match[str]) -> str:
+    raw_path = match.group(0)
+    if "\\" in raw_path:
+        basename = PureWindowsPath(raw_path).name
+    else:
+        basename = Path(raw_path).name
+    return f"<redacted-local-path>/{basename or 'tool'}"
+
+
+def sanitize_local_paths(text: str) -> str:
+    sanitized = text
+    for pattern in LOCAL_PATH_PATTERNS:
+        sanitized = pattern.sub(_redacted_path, sanitized)
+    return sanitized
 
 
 def safe_display_path(executable_path: str | None) -> str | None:
     if not executable_path:
         return None
-    return Path(executable_path).name
+    return PureWindowsPath(executable_path).name if "\\" in executable_path else Path(executable_path).name
 
 
 def repo_rel(path: Path) -> str:
@@ -101,7 +115,7 @@ def repo_rel(path: Path) -> str:
 def first_nonempty_line(*texts: str) -> str:
     for text in texts:
         for line in text.splitlines():
-            stripped = line.strip()
+            stripped = sanitize_local_paths(line.strip())
             if stripped:
                 return stripped
     return ""
@@ -126,18 +140,22 @@ def run_candidate_probe(
         "command": command_display(spec.executable_name, spec.version_args),
         "installed": installed,
         "executable_path": safe_display_path(executable_path),
+        "status": "pending",
         "version": "",
-        "runnable_offline": spec.runnable_offline,
-        "execution_status": "skipped",
+        "version_probe_executed": False,
+        "execution_status": "pending",
         "skip_reason": "",
         "external_tools_executed": False,
     }
 
     if not installed:
+        record["status"] = "skipped_missing_tool"
+        record["execution_status"] = "skipped_missing_tool"
         record["skip_reason"] = spec.missing_reason
         return record
 
     version_command = [executable_path, *spec.version_args]
+    record["version_probe_executed"] = True
     try:
         completed = run_func(
             version_command,
@@ -147,18 +165,23 @@ def run_candidate_probe(
             timeout=timeout_seconds,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        record["execution_status"] = "version_failed"
-        record["skip_reason"] = f"version probe failed: {exc}"
+        record["status"] = "version_probe_failed"
+        record["execution_status"] = "version_probe_failed"
+        record["skip_reason"] = sanitize_local_paths(f"safe version/help probe failed: {exc}")
         return record
 
     record["version"] = first_nonempty_line(completed.stdout, completed.stderr)
     if completed.returncode == 0:
+        record["status"] = "version_checked"
         record["execution_status"] = "version_checked"
         record["skip_reason"] = ""
     else:
-        record["execution_status"] = "version_failed"
+        record["status"] = "version_probe_failed"
+        record["execution_status"] = "version_probe_failed"
         failure_detail = record["version"] or f"return code {completed.returncode}"
-        record["skip_reason"] = f"version probe returned non-zero exit status: {failure_detail}"
+        record["skip_reason"] = sanitize_local_paths(
+            f"safe version/help probe returned non-zero exit status: {failure_detail}"
+        )
     return record
 
 
@@ -181,17 +204,14 @@ def build_report(
     summary = {
         "candidate_count": len(candidates),
         "installed_count": sum(1 for item in candidates if item["installed"] is True),
-        "executed_count": sum(
-            1
-            for item in candidates
-            if item["execution_status"] in {"version_checked", "version_failed"}
-        ),
+        "executed_count": sum(1 for item in candidates if item["version_probe_executed"] is True),
         "external_tools_executed": False,
-        "evidence_boundary": (
-            "Install-free environment and protocol readiness only; this snapshot records "
-            "PATH/version discovery for candidate external baselines and does not report "
-            "scores, comparisons, or benchmark evidence."
-        ),
+        "no_installs": True,
+        "no_network": True,
+        "repository_scan_executed": False,
+        "dataset_scan_executed": False,
+        "benchmark_comparison_executed": False,
+        "evidence_boundary": EVIDENCE_BOUNDARY,
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
     return {
@@ -212,28 +232,34 @@ def render_markdown(report: dict[str, object]) -> str:
         f"- `installed_count`: `{summary['installed_count']}`",
         f"- `executed_count` (version checks only): `{summary['executed_count']}`",
         f"- `external_tools_executed`: `{str(summary['external_tools_executed']).lower()}`",
+        f"- `no_installs`: `{str(summary['no_installs']).lower()}`",
+        f"- `no_network`: `{str(summary['no_network']).lower()}`",
+        f"- `repository_scan_executed`: `{str(summary['repository_scan_executed']).lower()}`",
+        f"- `dataset_scan_executed`: `{str(summary['dataset_scan_executed']).lower()}`",
+        f"- `benchmark_comparison_executed`: `{str(summary['benchmark_comparison_executed']).lower()}`",
         f"- `evidence_boundary`: {summary['evidence_boundary']}",
         "",
         "This report is readiness-only. It does not claim external-baseline scores, "
-        "comparative performance, or benchmark evidence.",
+        "comparative performance, benchmark evidence, or any scan of repository, user, "
+        "dataset, or secret-bearing files.",
         "",
         "## Candidate Table",
         "",
-        "| Tool | Family | Command | Installed | Executable Path | Version | Runnable Offline | Execution Status | Skip Reason | External Tools Executed |",
-        "|---|---|---|---:|---|---|---:|---|---|---:|",
+        "| Tool | Family | Command | Installed | Executable Path | Status | Version | Version Probe Executed | Skip Reason | External Tools Executed |",
+        "|---|---|---|---:|---|---|---|---:|---|---:|",
     ]
     for candidate in candidates:
         lines.append(
-            "| {tool_name} | {candidate_family} | {command} | {installed} | {executable_path} | {version} | {runnable_offline} | {execution_status} | {skip_reason} | {external_tools_executed} |".format(
-                tool_name=candidate["tool_name"],
-                candidate_family=candidate["candidate_family"],
-                command=candidate["command"],
+            "| {tool_name} | {candidate_family} | {command} | {installed} | {executable_path} | {status} | {version} | {version_probe_executed} | {skip_reason} | {external_tools_executed} |".format(
+                tool_name=markdown_cell(candidate["tool_name"]),
+                candidate_family=markdown_cell(candidate["candidate_family"]),
+                command=markdown_cell(candidate["command"]),
                 installed=str(candidate["installed"]).lower(),
-                executable_path=candidate["executable_path"] or "",
-                version=candidate["version"] or "",
-                runnable_offline=str(candidate["runnable_offline"]).lower(),
-                execution_status=candidate["execution_status"],
-                skip_reason=candidate["skip_reason"] or "",
+                executable_path=markdown_cell(candidate["executable_path"] or ""),
+                status=markdown_cell(candidate["status"]),
+                version=markdown_cell(candidate["version"] or ""),
+                version_probe_executed=str(candidate["version_probe_executed"]).lower(),
+                skip_reason=markdown_cell(candidate["skip_reason"] or ""),
                 external_tools_executed=str(candidate["external_tools_executed"]).lower(),
             )
         )
@@ -245,9 +271,14 @@ def render_markdown(report: dict[str, object]) -> str:
             "- Missing tools are reported as skipped, not as zero-result baselines.",
             "- `executed_count` counts version-check commands only; no benchmark scan or comparison run is performed here.",
             "- Executable paths are redacted to the binary name so the committed report does not expose local machine paths.",
+            "- Version output and error text are sanitized for local user paths before being written.",
         ]
     )
     return "\n".join(lines) + "\n"
+
+
+def markdown_cell(value: object) -> str:
+    return sanitize_local_paths(str(value)).replace("\n", " ").replace("|", r"\|")
 
 
 def write_json_report(report: dict[str, object], path: Path) -> Path:

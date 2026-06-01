@@ -34,12 +34,14 @@ def test_missing_tools_are_skipped_without_scores():
     assert summary["installed_count"] == 0
     assert summary["executed_count"] == 0
     assert summary["external_tools_executed"] is False
-    assert "readiness only" in summary["evidence_boundary"].lower()
+    assert "environment readiness probe only" in summary["evidence_boundary"].lower()
 
     for candidate in report["candidates"]:
-        assert candidate["execution_status"] == "skipped"
+        assert candidate["status"] == "skipped_missing_tool"
+        assert candidate["execution_status"] == "skipped_missing_tool"
         assert candidate["skip_reason"]
-        assert "not found on PATH" in candidate["skip_reason"] or "optional family" in candidate["skip_reason"]
+        assert "not found on PATH" in candidate["skip_reason"]
+        assert candidate["version_probe_executed"] is False
         assert candidate["external_tools_executed"] is False
         assert "score" not in candidate
 
@@ -70,9 +72,10 @@ def test_installed_tool_version_is_captured_without_scanning_data(tmp_path):
     assert candidate["installed"] is True
     assert candidate["executable_path"] == "detect-secrets"
     assert candidate["version"] == "detect-secrets 1.5.0"
+    assert candidate["status"] == "version_checked"
     assert candidate["execution_status"] == "version_checked"
     assert candidate["skip_reason"] == ""
-    assert candidate["runnable_offline"] is True
+    assert candidate["version_probe_executed"] is True
     assert len(commands) == 1
 
     json_path = tmp_path / "report.json"
@@ -99,6 +102,11 @@ def test_main_writes_reports_and_keeps_paths_sanitized(tmp_path, monkeypatch):
             "installed_count": 0,
             "executed_count": 0,
             "external_tools_executed": False,
+            "no_installs": True,
+            "no_network": True,
+            "repository_scan_executed": False,
+            "dataset_scan_executed": False,
+            "benchmark_comparison_executed": False,
             "evidence_boundary": "Install-free environment and protocol readiness only.",
             "generated_at": "2026-06-01T00:00:00Z",
         },
@@ -111,3 +119,34 @@ def test_main_writes_reports_and_keeps_paths_sanitized(tmp_path, monkeypatch):
     assert json_path.exists()
     assert md_path.exists()
     assert "".join(["/", "home", "/"]) not in json_path.read_text(encoding="utf-8")
+
+
+def test_local_paths_are_redacted_from_version_and_error_text():
+    mod = load_module()
+    spec = mod.CandidateSpec(
+        tool_name="example",
+        candidate_family="local_secret_scanner",
+        executable_name="example",
+        version_args=("--version",),
+        missing_reason="not found",
+    )
+
+    def fake_run(command, check, capture_output, text, timeout):
+        return subprocess.CompletedProcess(
+            command,
+            1,
+            stdout="",
+            stderr="failed at /home/alice/.local/bin/example with C:\\Users\\Alice\\bin\\example\n",
+        )
+
+    report = mod.build_report(
+        specs=(spec,),
+        which_func=lambda executable: "/home/alice/.local/bin/example",
+        run_func=fake_run,
+    )
+    serialized = json.dumps(report)
+
+    assert report["candidates"][0]["executable_path"] == "example"
+    assert "/home/alice" not in serialized
+    assert "C:\\Users\\Alice" not in serialized
+    assert "<redacted-local-path>/example" in serialized

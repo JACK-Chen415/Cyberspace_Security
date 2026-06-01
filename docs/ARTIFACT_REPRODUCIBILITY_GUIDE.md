@@ -192,14 +192,14 @@ python scripts/probe_external_baseline_environment.py
 
 Expected key outputs:
 
-- `reports/external_baseline_environment_probe_report.json`
-- `reports/external_baseline_environment_probe_report.md`
+- `reports/external_baselines/environment_probe/external_baseline_environment_probe_report.json`
+- `reports/external_baselines/environment_probe/external_baseline_environment_probe_report.md`
 - `candidate_count`, `installed_count`, and `executed_count` for PATH/version discovery only
 - `external_tools_executed`: `false`
 
 Boundary:
 
-- This probe is readiness-only and does not execute baseline scans or produce scores.
+- This probe is an install-free environment readiness probe only; it reports no external baseline metric, no benchmark comparison, no repository scan, and no dataset scan.
 - Missing tools are reported as skipped, not as zero-result baselines.
 - Executable paths are redacted to binary names so the committed report does not expose local machine paths.
 
