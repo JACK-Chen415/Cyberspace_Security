@@ -77,11 +77,53 @@
           "description": "Held-out seed scaffold manifest."
         },
         {
+          "path": "data/heldout_eval/annotation_template.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Blank held-out annotation template; no completed human labels or IAA evidence."
+        },
+        {
+          "path": "docs/ANNOTATION_PROTOCOL.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Planned independent annotation, adjudication, and IAA protocol."
+        },
+        {
           "path": "reports/heldout_dataset_card.md",
           "kind": "file",
           "required": true,
           "availability": "committed",
           "description": "Dataset card for the held-out seed scaffold."
+        },
+        {
+          "path": "scripts/validate_heldout_eval_dataset.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib validator for the held-out seed scaffold."
+        },
+        {
+          "path": "scripts/validate_annotation_exports.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib validator for blank annotation templates and future exports."
+        },
+        {
+          "path": "scripts/compute_annotation_agreement.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib IAA calculator that reports unavailable when labels are absent."
+        },
+        {
+          "path": "backend/tests/test_annotation_exports.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for annotation export validation and agreement calculation."
         },
         {
           "path": "data/realistic_eval/schema.json",

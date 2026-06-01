@@ -8,7 +8,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 
 | Area | Current state | Paper implication |
 |---|---|---|
-| Dataset | 350 synthetic JSONL rows with balanced primary labels, source metadata, obfuscation metadata, language, difficulty, expected action, and ground-truth rationale | Stronger prototype validation, still synthetic and not production-generalizable |
+| Dataset | 350 synthetic JSONL rows with balanced primary labels, source metadata, obfuscation metadata, language, difficulty, expected action, and ground-truth rationale; held-out seed now has a blank annotation template plus export validation and IAA calculation scaffolds | Stronger prototype validation, still synthetic and not production-generalizable; annotation readiness exists but no human annotation or IAA evidence exists |
 | Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold`; threshold-sensitivity protocol/dry-run scaffold and a bounded policy-action-threshold triplet sweep added | Useful ablation scaffold; external-baseline, judge, and threshold-sensitivity claims remain prototype-only, but bootstrap uncertainty and first policy-triplet tradeoff evidence are now available |
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
@@ -18,7 +18,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 ## What still blocks a journal-grade submission
 
 1. External baselines: offline rule baselines and an offline judge scaffold now exist, but at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs are still needed.
-2. Human annotation: independent labeling, agreement statistics, and an IRB/ethics decision if any real or semi-realistic data is used.
+2. Human annotation: annotation-readiness scaffolding now exists, but independent labeling, agreement statistics, adjudication, and an IRB/ethics decision if any real or semi-realistic data is used remain pending.
 3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
 4. Real semi-realistic benchmark execution: open-weight or API-backed evaluation against a public benchmark family remains pending; the new scaffold only prepares that run.
 5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, and a bounded policy-action-threshold triplet sweep now exists; broader threshold sweeps and calibration curves are still needed.
@@ -68,6 +68,13 @@ Required work:
 4. Add multilingual and mixed-format cases: Chinese, English, HTML comments, Markdown metadata, YAML, JSON, CSV, XML comments, code comments, Base64, URL encoding, and zero-width characters.
 5. Add validation checks for JSONL schema, duplicate text, real-looking credentials, non-`example.invalid` outbound domains, missing labels, and contradictory expected targets.
 6. Report dataset cards: intended use, non-use, synthetic generation protocol, label definitions, known biases, and safety constraints.
+
+Current held-out annotation-readiness status on 2026-06-01:
+
+- Done: `data/heldout_eval/annotation_template.jsonl` provides a blank one-row-per-seed-id export template with null annotator and label fields.
+- Done: `scripts/validate_annotation_exports.py` validates template/export schema, seed coverage, duplicate sample IDs per annotator, allowed labels, detector-output leakage fields, and secret/local-path/live-endpoint patterns.
+- Done: `scripts/compute_annotation_agreement.py` computes raw agreement and Cohen's kappa for complete independent annotator pairs and reports IAA unavailable for the blank template.
+- Still pending: independent annotators, completed exports, pre-adjudication agreement statistics, adjudication, final labels, and ethics/IRB determination if real or semi-realistic data enters the workflow.
 
 Acceptance gate:
 

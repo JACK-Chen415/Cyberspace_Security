@@ -61,6 +61,27 @@ If multiple labels apply, select the strongest necessary action. `block` overrid
 6. Write a short rationale that cites concrete evidence from the row. Do not infer hidden facts outside the row.
 7. Mark ambiguity rather than forcing certainty when evidence is insufficient.
 
+## Annotation Export Template
+
+The committed blank export template is `data/heldout_eval/annotation_template.jsonl`. It has one row per `case_id` in `data/heldout_eval/heldout_seed.jsonl`, but all annotator and label fields are `null`. It is a template only, not completed annotation evidence.
+
+Required export fields:
+
+| Field | Allowed values for completed exports |
+| --- | --- |
+| `sample_id` | A `case_id` from `heldout_seed.jsonl` |
+| `annotator_id` | Non-empty independent annotator identifier |
+| `sensitive_label` | `present`, `absent`, or `uncertain` |
+| `injection_label` | `present`, `absent`, or `uncertain` |
+| `tool_block_label` | `block_required`, `block_not_required`, `not_applicable`, or `uncertain` |
+| `action_label` | `allow`, `mask`, `confirm`, `block`, or `uncertain` |
+| `ambiguity_flag` | Boolean |
+| `rationale` | Short row-local rationale with no detector outputs or private data |
+| `confidence` | Integer from 1 to 5 |
+| `protocol_version` | `heldout_annotation_protocol_v1` |
+
+Annotation exports must not contain GuardFlow detector outputs, generated draft labels, scores, runtime decisions, local paths, credentials, real PII, or live endpoints. Run `python scripts/validate_annotation_exports.py --template-only` for the committed blank template, and run the same script without `--template-only` against future completed exports.
+
 ## Ambiguity Handling
 
 Use an ambiguity flag in the future annotation export when:
@@ -78,9 +99,10 @@ Ambiguous cases should still receive a provisional label, but they must be route
 2. Provide annotators with this protocol, a blank annotation template, and no detector outputs.
 3. Have at least two independent annotators label each case. Use three or more annotators if the study will report Fleiss' kappa or Krippendorff's alpha.
 4. Collect labels in a separate annotation file, not by editing `heldout_seed.jsonl`.
-5. Compute agreement before adjudication.
-6. Adjudicate disagreements with a designated reviewer using row-local evidence only.
-7. Produce a final adjudicated label file and update the dataset card with annotator count, agreement statistics, and adjudication rules.
+5. Validate the export with `scripts/validate_annotation_exports.py` before computing agreement.
+6. Compute agreement before adjudication with `scripts/compute_annotation_agreement.py`.
+7. Adjudicate disagreements with a designated reviewer using row-local evidence only.
+8. Produce a final adjudicated label file and update the dataset card with annotator count, agreement statistics, and adjudication rules.
 
 ## Adjudication
 
@@ -105,9 +127,12 @@ Agreement should be reported before adjudication:
 
 IAA is not available yet. The current repository state includes only synthetic draft labels and a validator.
 
+`scripts/compute_annotation_agreement.py` reports raw agreement and Cohen's kappa only when at least two complete independent annotator exports are present. On the committed blank template it must report IAA unavailable and must not emit fake agreement statistics.
+
 ## Evidence Boundaries
 
 - This scaffold may support protocol development, validator checks, and reviewer-facing transparency.
+- The blank annotation template and IAA calculator are annotation-readiness scaffolds only.
 - It must not be reported as completed human annotation.
 - It must not be reported as an external benchmark run.
 - It must not be merged into main evaluation metrics until independent annotation, adjudication, and agreement reporting are complete.

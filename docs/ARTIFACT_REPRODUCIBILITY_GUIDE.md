@@ -53,6 +53,7 @@ Commands:
 ```bash
 python scripts/validate_eval_dataset.py
 python scripts/validate_heldout_eval_dataset.py
+python scripts/validate_annotation_exports.py --template-only
 python scripts/validate_realistic_eval_dataset.py
 ```
 
@@ -60,6 +61,7 @@ Expected key outputs:
 
 - Synthetic evaluation dataset validation passes for `data/samples/eval_dataset.jsonl`.
 - Held-out seed manifest validation passes for `data/heldout_eval/heldout_seed.jsonl`.
+- Blank annotation template validation passes for `data/heldout_eval/annotation_template.jsonl`.
 - Realistic fixture manifest/schema validation passes for `data/realistic_eval/fixtures/dev_minimal.jsonl`.
 
 Primary committed artifacts:
@@ -68,7 +70,19 @@ Primary committed artifacts:
 - `reports/dataset_card.md`
 - `reports/heldout_dataset_card.md`
 - `data/heldout_eval/manifest.json`
+- `data/heldout_eval/annotation_template.jsonl`
 - `data/realistic_eval/manifest.json`
+
+The annotation agreement helper is intentionally not an evidence generator until completed independent annotator exports exist:
+
+```bash
+python scripts/compute_annotation_agreement.py
+```
+
+Expected key output on the committed blank template:
+
+- IAA unavailable for each annotation field.
+- No raw agreement or Cohen's kappa value is reported as held-out evidence.
 
 ## Synthetic Evaluation
 
@@ -225,6 +239,7 @@ Focused commands:
 
 ```bash
 pytest backend/tests/test_artifact_manifest.py
+pytest backend/tests/test_annotation_exports.py
 pytest backend/tests/test_paper_claims_consistency.py
 pytest backend/tests/test_threshold_sensitivity_dry_run.py backend/tests/test_threshold_sensitivity_policy_sweep.py
 ```

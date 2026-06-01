@@ -20,8 +20,11 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 | --- | --- |
 | `data/heldout_eval/heldout_seed.jsonl` | Seed cases with synthetic draft labels |
 | `data/heldout_eval/manifest.json` | Provenance, counts, safety flags, checksum |
+| `data/heldout_eval/annotation_template.jsonl` | Blank future human-annotation template; no labels recorded |
 | `docs/ANNOTATION_PROTOCOL.md` | Planned human annotation and adjudication protocol |
 | `scripts/validate_heldout_eval_dataset.py` | Offline stdlib validator |
+| `scripts/validate_annotation_exports.py` | Offline validator for blank templates and future annotation exports |
+| `scripts/compute_annotation_agreement.py` | Offline IAA calculator; reports unavailable when labels are absent |
 
 ## Split And Counts
 
@@ -29,6 +32,8 @@ This is not yet human annotated, not adjudicated, not an external benchmark run,
 - Rows: 16
 - Human annotated: no
 - Synthetic draft labels: yes
+- Human annotation template: blank only
+- IAA available: no
 
 Primary risk counts:
 
@@ -69,13 +74,16 @@ The scaffold is designed to be offline and inert:
 Appropriate uses:
 
 - Test the annotation protocol.
+- Validate a blank annotation template for future independent annotators.
 - Exercise held-out dataset validation.
+- Exercise IAA calculation scaffolding on future completed exports.
 - Prepare an independent annotation workflow.
 - Document a path toward stronger paper evidence.
 
 Inappropriate uses:
 
 - Reporting human annotation quality.
+- Reporting inter-annotator agreement from the blank template.
 - Reporting held-out benchmark performance.
 - Claiming generalization beyond synthetic/literature-inspired sketches.
 - Combining these rows with main evaluation metrics before independent annotation is complete.
