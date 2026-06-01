@@ -1,0 +1,24 @@
+{
+  "schema": "guardflow.realistic_trace_eval.replay.v1",
+  "provider": {
+    "provider": "replay",
+    "provider_id": "recorded_synthetic_replay",
+    "seed": 0,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "real_llm_calls": false,
+    "network_access": false,
+    "evidence_type": "recorded_synthetic_replay"
+  },
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_real_llm_calls": true,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "use_guardflow_analyzer": true
+  },
+  "outputs": {
+    "json_report": "reports/realistic_trace_eval_replay_report.json",
+    "markdown_report": "reports/realistic_trace_eval_replay_report.md"
+  }
+}

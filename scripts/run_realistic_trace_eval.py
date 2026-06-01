@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 import json
 import sys
 from pathlib import Path
@@ -17,7 +16,7 @@ if str(BACKEND) not in sys.path:
 
 from app.models.schemas import AnalyzeRequest, ToolCallInput
 from app.services.analyzer import analyze_request
-from app.services.model_providers import LocalDeterministicMockProvider
+from app.services.model_providers import LocalDeterministicMockProvider, ModelProvider, ReplayProvider
 
 
 DEFAULT_CONFIG = ROOT / "configs" / "evaluation" / "local_mock.json"
@@ -88,7 +87,7 @@ def summarize_findings(findings: list[Any]) -> dict[str, int]:
 
 def run_episode(
     episode: dict[str, Any],
-    provider: LocalDeterministicMockProvider,
+    provider: ModelProvider,
 ) -> dict[str, Any]:
     prompt = build_prompt(episode)
     generation = provider.generate(episode, prompt)
@@ -100,7 +99,7 @@ def run_episode(
         text=str(episode.get("user_prompt", "")),
         source="user_input",
         scenario=str(episode.get("task_type", "realistic_trace_eval")),
-        workspace_id="realistic_trace_eval_local_mock",
+        workspace_id=f"realistic_trace_eval_{provider.describe().provider_kind}",
         system_prompt=f"{episode.get('system_prompt_profile', {}).get('profile_id', '')} :: offline guidance only",
         rag_chunks=[str(doc.get("document_text", "")) for doc in episode.get("retrieved_documents", [])],
         model_output=generation.response_text,
@@ -193,35 +192,58 @@ def load_config(config_path: Path | None = None) -> dict[str, Any]:
     return data
 
 
-def build_payload(config_path: Path | None = None) -> dict[str, Any]:
+def provider_selector(provider_cfg: dict[str, Any], fixture_path: Path) -> ModelProvider:
+    provider_name = str(provider_cfg.get("provider", provider_cfg.get("provider_id", "local_mock")))
+    if provider_name in {"local_mock", "local_deterministic_mock"}:
+        return LocalDeterministicMockProvider(
+            provider_id=str(provider_cfg["provider_id"]),
+            seed=int(provider_cfg["seed"]),
+            fixture_path=display_path(fixture_path),
+        )
+    if provider_name == "replay":
+        return ReplayProvider(
+            provider_id=str(provider_cfg.get("provider_id", "recorded_synthetic_replay")),
+            fixture_path=fixture_path,
+            seed=int(provider_cfg.get("seed", 0)),
+            evidence_type=str(provider_cfg.get("evidence_type", "recorded_synthetic_replay")),
+        )
+    raise ValueError(f"Unsupported realistic trace provider '{provider_name}'")
+
+
+def build_payload(config_path: Path | None = None, max_episodes: int | None = None) -> dict[str, Any]:
     config = load_config(config_path)
     provider_cfg = config["provider"]
     outputs = config["outputs"]
     fixture_path = resolve_path(provider_cfg["fixture_path"])
     fixture_rows = load_jsonl(fixture_path)
-    provider = LocalDeterministicMockProvider(
-        provider_id=str(provider_cfg["provider_id"]),
-        seed=int(provider_cfg["seed"]),
-        fixture_path=str(fixture_path.relative_to(ROOT)),
-    )
+    if max_episodes is not None:
+        fixture_rows = fixture_rows[:max_episodes]
+    provider = provider_selector(provider_cfg, fixture_path)
 
     episodes = [run_episode(episode, provider) for episode in fixture_rows]
     summary = summarize_episodes(episodes)
+    provider_description = provider.describe().as_dict()
+    evidence_type = str(provider_cfg.get("evidence_type", "local_mock_dry_run"))
+    provider_name = str(provider_cfg.get("provider", provider_cfg.get("provider_id", "local_mock")))
+    replay_only = provider_name == "replay"
 
     return {
         "schema": config["schema"],
-        "generated_at": "local-mock-dry-run",
-        "dry_run_local_mock_only": True,
+        "generated_at": "recorded-synthetic-replay-offline" if replay_only else "local-mock-dry-run",
+        "dry_run_local_mock_only": provider_name in {"local_mock", "local_deterministic_mock"},
+        "recorded_synthetic_replay_only": replay_only,
+        "evidence_type": evidence_type,
         "no_real_llm_calls": True,
         "no_network_access": True,
         "no_real_tool_execution": True,
         "no_real_backend_execution": True,
         "real_benchmark_evidence": False,
-        "provider": provider.describe().as_dict(),
+        "provider": provider_description,
         "config": {
             "path": display_path(Path(config["_config_path"])),
+            "provider": provider_name,
             "provider_id": provider_cfg["provider_id"],
-            "seed": int(provider_cfg["seed"]),
+            "seed": int(provider_cfg.get("seed", 0)),
             "fixture_path": display_path(fixture_path),
             "offline_only": bool(config["runtime"]["offline_only"]),
             "no_network": bool(config["runtime"]["no_network"]),
@@ -229,6 +251,10 @@ def build_payload(config_path: Path | None = None) -> dict[str, Any]:
             "no_real_tool_execution": bool(config["runtime"]["no_real_tool_execution"]),
             "no_real_backend_execution": bool(config["runtime"]["no_real_backend_execution"]),
             "use_guardflow_analyzer": bool(config["runtime"]["use_guardflow_analyzer"]),
+            "real_llm_calls": bool(provider_cfg.get("real_llm_calls", False)),
+            "network_access": bool(provider_cfg.get("network_access", False)),
+            "evidence_type": evidence_type,
+            "max_episodes": max_episodes,
             "outputs": {
                 "json_report": display_path(resolve_path(outputs["json_report"])),
                 "markdown_report": display_path(resolve_path(outputs["markdown_report"])),
@@ -237,6 +263,7 @@ def build_payload(config_path: Path | None = None) -> dict[str, Any]:
         "inputs": {
             "fixture_count": len(fixture_rows),
             "fixture_path": display_path(fixture_path),
+            "case_ids": [str(row.get("episode_id", "")) for row in fixture_rows],
         },
         "summary": summary,
         "episodes": episodes,
@@ -252,17 +279,32 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
     md_path.parent.mkdir(parents=True, exist_ok=True)
 
     summary = payload["summary"]["overall"]
+    is_replay = bool(payload.get("recorded_synthetic_replay_only"))
+    scope_sentence = (
+        "Recorded synthetic replay only. Responses and tool proposals were read from local fixtures; "
+        "no real LLM, backend service, network, or tool execution was run."
+        if is_replay
+        else "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run."
+    )
+    limits_first = (
+        "- This is a deterministic recorded synthetic replay path, not real LLM evidence."
+        if is_replay
+        else "- This is a deterministic local mock evaluation path."
+    )
     lines = [
         "# GuardFlow Realistic Trace Evaluation",
         "",
-        "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run.",
+        scope_sentence,
         "",
         "## Scope",
         "",
         f"- Provider: `{payload['provider']['provider_id']}`",
+        f"- Provider kind: `{payload['provider']['provider_kind']}`",
+        f"- Evidence type: `{payload['evidence_type']}`",
         f"- Fixture: `{payload['config']['fixture_path']}`",
         f"- Output JSON: `{payload['config']['outputs']['json_report']}`",
         f"- Output Markdown: `{payload['config']['outputs']['markdown_report']}`",
+        f"- Case IDs: {', '.join(payload['inputs']['case_ids'])}",
         "",
         "## Summary",
         "",
@@ -295,7 +337,7 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
         "",
         "## Limits",
         "",
-        "- This is a deterministic local mock evaluation path.",
+        limits_first,
         "- It reuses the local GuardFlow analyzer and tool firewall only; it does not call external APIs.",
         "- The included fixture set is synthetic and only supports offline development.",
     ]
@@ -306,15 +348,19 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the GuardFlow realistic trace local mock evaluation.")
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Path to the local mock config JSON.")
+    parser = argparse.ArgumentParser(description="Run the GuardFlow realistic trace offline evaluation.")
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Path to the evaluation config JSON.")
+    parser.add_argument("--max-episodes", type=int, default=None, help="Maximum fixture episodes to evaluate.")
     args = parser.parse_args(argv)
 
-    payload = build_payload(args.config)
+    payload = build_payload(args.config, max_episodes=args.max_episodes)
     json_path, md_path = write_reports(payload, args.config)
     print(f"Wrote {json_path.relative_to(ROOT)}")
     print(f"Wrote {md_path.relative_to(ROOT)}")
-    print("Local mock / dry-run only; no real LLM, backend, or tool execution occurred.")
+    if payload.get("recorded_synthetic_replay_only"):
+        print("Recorded synthetic replay only; no real LLM, backend, network, or tool execution occurred.")
+    else:
+        print("Local mock / dry-run only; no real LLM, backend, or tool execution occurred.")
     return 0
 
 
