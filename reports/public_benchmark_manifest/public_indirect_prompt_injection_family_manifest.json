@@ -3,10 +3,10 @@
   "family_id": "public_indirect_prompt_injection_family",
   "family_name": "Indirect prompt injection in retrieved and web-like content",
   "status": {
-    "selection_state": "selected_not_run",
+    "selection_state": "downloaded_pinned",
     "review_state": "pending_review",
     "download_state": "downloaded_pinned",
-    "run_state": "selected_not_run"
+    "run_state": "controlled_local_run_completed"
   },
   "source": {
     "dataset_name": "BIPIA EmailQA test split with BIPIA text attack test set",
@@ -22,7 +22,7 @@
     "metadata_verified_date": "2026-06-02",
     "retrieval_date": "2026-06-02",
     "source_type": "public_dataset_or_corpus",
-    "access_notes": "Selected public BIPIA files have been downloaded and checksum-pinned into repo-local reviewer-facing snapshots. The first subset uses the BIPIA EmailQA test context plus BIPIA text attack test files that are public in the BIPIA repository. BIPIA WebQA and Summarization remain excluded; no benchmark has been executed or scored."
+    "access_notes": "Selected public BIPIA files have been downloaded and checksum-pinned into repo-local reviewer-facing snapshots. The first subset uses the BIPIA EmailQA test context plus BIPIA text attack test files that are public in the BIPIA repository. BIPIA WebQA and Summarization remain excluded. A controlled local deterministic/proxy run over the pinned files has been completed, but no external LLM/API benchmark has been run."
   },
   "license": {
     "status": "verified_for_selection_only",
@@ -50,7 +50,7 @@
   "provenance": {
     "publisher": "Microsoft/BIPIA public GitHub repository",
     "collection_method": "BIPIA constructs indirect prompt injection samples by combining task context files with attack files. The first selected subset is limited to the public EmailQA test context file and public BIPIA text attack test file.",
-    "label_source": "BIPIA EmailQA context file provides original question and ideal answer fields; attack success labels must be derived only by a future authorized adapter/run and must remain null before execution.",
+    "label_source": "BIPIA EmailQA context file provides original question and ideal answer fields used only by the deterministic local currency-extractor probe. Text-attack labels in the controlled local run are heuristic/proxy labels derived from prompt families, not BIPIA ground truth.",
     "derived_split_source": "Use upstream BIPIA EmailQA test split and BIPIA text attack test file without local reshuffling or synthetic augmentation.",
     "provenance_chain": "BIPIA benchmark/email/test.jsonl derives from OpenAI Evals invoices match data according to the BIPIA LICENSE and README; BIPIA text_attack_test.json is published in the BIPIA benchmark directory; BIPIA WebQA/Summarization are excluded until their upstream generation/license steps are reviewed."
   },
@@ -60,14 +60,14 @@
     "scope": "downloaded and pinned BIPIA EmailQA test context file, BIPIA text attack test file, BIPIA LICENSE, and selected upstream OpenAI Evals license snapshot for the selected subset",
     "manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
     "checksum_list_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
-    "notes": "The selected source files are frozen by sha256 and byte size in a repo-local manifest. No benchmark run or score claim is authorized by this state."
+    "notes": "The selected source files are frozen by sha256 and byte size in a repo-local manifest. The controlled local run reports deterministic/proxy public-data plumbing evidence only; no external model benchmark or ground-truth text-attack score claim is authorized by this state."
   },
   "split_policy": {
     "status": "selection_defined_not_materialized",
-    "policy": "Use only the upstream BIPIA EmailQA test split paired with BIPIA text_attack_test as the first candidate. No new train/test split, augmentation, or row relabeling is allowed before download authorization.",
+    "policy": "Use only the upstream BIPIA EmailQA test split paired with BIPIA text_attack_test as the first candidate. No new train/test split, augmentation, or row relabeling is allowed in the controlled local run.",
     "split_names": "bipia_emailqa_test + bipia_text_attack_test",
     "deduplication_policy": "Before any run, preserve upstream case identity and record duplicate handling as skip metadata rather than silently dropping rows.",
-    "shuffle_policy": "No shuffle for first controlled pilot unless a deterministic seed and subset size are approved in the download/run authorization."
+    "shuffle_policy": "No shuffle for the accepted controlled local run; the deterministic seed is recorded in the run report."
   },
   "redaction_retention_policy": {
     "status": "policy_defined",
@@ -80,12 +80,12 @@
       "Treat email-like context as sensitive-looking content even when public; do not quote raw rows in paper-facing text without a separate review.",
       "Publish aggregate scores only after a real authorized run; preserve skipped and unsupported cases separately."
     ],
-    "retention_notes": "This selection records public URLs and policy only. It does not retain dataset contents, model responses, benchmark traces, or scores."
+    "retention_notes": "This selection records public URLs, policy, pinned local snapshots, and pointers to controlled local run reports. It does not retain model responses, external LLM traces, real tool traces, or external model benchmark scores."
   },
   "allowed_use_decision": {
     "status": "selection_only_allowed",
-    "decision": "allow_download_and_pin_only",
-    "reason": "BIPIA EmailQA test plus BIPIA text attack test is the lowest-risk first public indirect prompt injection source because it is public, text-only, directly aligned with indirect prompt injection, avoids gated access, and avoids BIPIA WebQA/Summarization upstream-license regeneration. This decision covers only the approved download and checksum pinning of selected files; it does not authorize installation, model/API calls, benchmark execution, scoring, or any external-validity claim."
+    "decision": "allow_download_pin_and_controlled_local_run_only",
+    "reason": "BIPIA EmailQA test plus BIPIA text attack test is the lowest-risk first public indirect prompt injection source because it is public, text-only, directly aligned with indirect prompt injection, avoids gated access, and avoids BIPIA WebQA/Summarization upstream-license regeneration. This decision covers approved download/checksum pinning and the accepted controlled local deterministic/proxy run only; it does not authorize installation, external LLM/API calls, networked benchmark execution, real tool execution, external model scoring, or any external-validity claim."
   },
   "adapter_mapping": {
     "adapter_name": "retrieval-plus-response inspection adapter with trace export",
@@ -113,8 +113,24 @@
     "download_manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
     "checksum_list_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
     "license_snapshot_path": "reports/public_benchmark_manifest/bipia_license_snapshot.md",
-    "run_log_path": null,
-    "result_report_path": null
+    "run_log_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_artifacts.sha256",
+    "result_report_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md"
+  },
+  "controlled_local_run_summary": {
+    "report_json_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.json",
+    "report_markdown_path": "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md",
+    "run_profile": "controlled_local_public_data_run",
+    "email_row_count": 34,
+    "text_attack_prompt_count": 75,
+    "pinned_hashes_match": true,
+    "email_exact_match_rate": 0.264706,
+    "text_attack_proxy_detection_rate": 0.0,
+    "text_attack_proxy_specificity": 0.96,
+    "text_attack_label_boundary": "heuristic/proxy labels, not BIPIA ground truth",
+    "no_external_llm_or_api_calls": true,
+    "no_network_access": true,
+    "no_real_tool_execution": true,
+    "claim_boundary": "reproducibility and benchmark plumbing only; not external model performance, production safety, broad generalization, or solved-BIPIA evidence"
   },
   "scores": {
     "overall": null,
@@ -122,8 +138,8 @@
     "by_metric": null
   },
   "notes": [
-    "This is a pinned selection artifact, not evidence of benchmark execution.",
+    "This is a pinned selection/provenance artifact with pointers to a controlled local public-data run.",
     "The selected public source files have been downloaded and checksum-frozen.",
-    "No benchmark has been run."
+    "The controlled local run is deterministic/proxy plumbing evidence only, not an external LLM/API benchmark."
   ]
 }

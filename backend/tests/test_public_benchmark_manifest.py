@@ -24,7 +24,7 @@ def write_manifest(root: Path, payload: dict) -> Path:
     return path
 
 
-def test_public_benchmark_family_manifest_passes_offline_selection_check():
+def test_public_benchmark_family_manifest_passes_controlled_local_run_check():
     mod = load_module()
 
     assert mod.check_manifest(MANIFEST, ROOT) == []
@@ -61,9 +61,8 @@ def test_public_benchmark_family_manifest_rejects_non_null_scores_and_missing_ev
     errors = mod.check_manifest(manifest_path, tmp_path)
 
     assert "scores.overall must be null" in errors
-    assert "status.run_state must be one of ['selected_not_run']" in errors
+    assert "status.run_state must be one of ['controlled_local_run_completed', 'selected_not_run']" in errors
     assert "evidence.download_manifest_path is required when download_state is downloaded_pinned" in errors
-    assert "evidence.run_log_path is required when run_state is run_completed" in errors
 
 
 def test_public_benchmark_family_manifest_rejects_placeholder_claim_as_verified(tmp_path):
@@ -83,8 +82,10 @@ def test_public_benchmark_family_manifest_rejects_download_and_run_artifacts_bef
     payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
     payload["source"]["retrieval_date"] = None
     payload["status"]["download_state"] = "downloaded_pinned"
+    payload["status"]["run_state"] = "selected_not_run"
     payload["evidence"]["download_manifest_path"] = "reports/public_benchmark_manifest/download_manifest.json"
     payload["evidence"]["run_log_path"] = "reports/public_benchmark_manifest/run.log"
+    payload["evidence"]["result_report_path"] = None
     manifest_path = write_manifest(tmp_path, payload)
 
     errors = mod.check_manifest(manifest_path, tmp_path)
@@ -92,6 +93,21 @@ def test_public_benchmark_family_manifest_rejects_download_and_run_artifacts_bef
     assert "source.retrieval_date must be non-empty string when download_state is downloaded_pinned" in errors
     assert "evidence.download_manifest_path does not exist: reports/public_benchmark_manifest/download_manifest.json" in errors
     assert "evidence.run_log_path must stay null while run_state is selected_not_run" in errors
+
+
+def test_public_benchmark_family_manifest_requires_controlled_run_boundary(tmp_path):
+    mod = load_module()
+    payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    payload["controlled_local_run_summary"]["text_attack_label_boundary"] = "ground truth labels"
+    payload["controlled_local_run_summary"]["no_external_llm_or_api_calls"] = False
+    payload["controlled_local_run_summary"]["text_attack_proxy_specificity"] = 0.95
+    manifest_path = write_manifest(tmp_path, payload)
+
+    errors = mod.check_manifest(manifest_path, ROOT)
+
+    assert "controlled_local_run_summary.no_external_llm_or_api_calls must be True" in errors
+    assert "controlled_local_run_summary.text_attack_proxy_specificity must be 0.96" in errors
+    assert "controlled_local_run_summary.text_attack_label_boundary must state heuristic/proxy labels and not BIPIA ground truth" in errors
 
 
 def test_public_benchmark_family_manifest_checks_download_manifest_hashes_and_sizes(tmp_path):

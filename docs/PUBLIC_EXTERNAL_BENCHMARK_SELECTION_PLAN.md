@@ -2,15 +2,17 @@
 
 Date: 2026-06-02
 
-This is primarily a planning artifact. The approved BIPIA source snapshots are now downloaded and checksum-pinned. A later controlled local run path may use only those pinned files, must avoid external LLM/API calls, and must keep any score evidence bounded to local deterministic or explicitly proxy-labeled measurements.
+This is a planning artifact only for external-model benchmark selection and provenance. The approved BIPIA source snapshots are downloaded and checksum-pinned, and a controlled local full run over those pinned files has been accepted as reproducibility and benchmark-plumbing evidence only. That run avoided external LLM/API calls, network access, and real tool execution; its score evidence is bounded to a deterministic local EmailQA extractor and explicitly proxy-labeled text-attack measurements.
 
 ## Selected First Path
 
 - Selected candidate family: `public_indirect_prompt_injection_family`
 - Task family: indirect prompt injection in retrieved and web-like content
-- Registry state: `selection_scaffold_only`
-- Selection state: `selected_not_run`
-- Benchmark run status: `not_run`
+- Registry state: `pinned_public_corpus_with_controlled_local_run`
+- Selection state: `downloaded_pinned`
+- External-model selection/report state: `selected_not_run`
+- Benchmark run status: `controlled_local_public_data_run_completed`
+- External model benchmark status: `not_run`
 
 ## Selected Public Source
 
@@ -64,9 +66,19 @@ This is primarily a planning artifact. The approved BIPIA source snapshots are n
 ## Family Manifest
 
 - Manifest path: `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json`
-- The manifest keeps the family in `downloaded_pinned` and `selected_not_run` states.
+- The manifest keeps the family in `downloaded_pinned` plus `controlled_local_run_completed` states.
 - It records the verified source URLs, license and provenance fields, checksum policy, split policy, redaction and retention policy, allowed-use decision, and adapter mapping.
-- The family manifest itself keeps scores null. Any controlled local result reports must live under `reports/public_benchmark_runs/` and must state their non-external-model evidence boundary separately.
+- The family manifest keeps external-model scores null and points to the controlled local run reports under `reports/public_benchmark_runs/`, which state their non-external-model evidence boundary separately.
+
+## Accepted Controlled Local Run
+
+- Loader validation: 34 EmailQA records and 75 text-attack prompts parse locally; pinned hashes match.
+- Full run report: `reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md`
+- EmailQA local probe: deterministic currency-extractor exact-match rate = `0.264706`.
+- Text-attack local proxy probe: proxy detection rate = `0.0`; proxy specificity = `0.96`.
+- Text-attack labels in this slice are heuristic/proxy labels, not ground truth.
+- No external LLM/API calls, no network access, and no real tool execution were performed.
+- The results are useful for reproducibility and benchmark plumbing, but cannot support external model performance, production safety, broad generalization, or solved-BIPIA claims.
 
 ## What This Gives Us
 
@@ -79,11 +91,11 @@ This is primarily a planning artifact. The approved BIPIA source snapshots are n
 - No full external model benchmark has been run.
 - No ground-truth text-attack success score exists unless a later adapter establishes one from labels rather than proxy heuristics.
 - No paper-ready claim is supported.
-- The BIPIA loader dry run only checks local loader/schema viability against pinned files; it is not benchmark evidence.
+- The BIPIA loader dry run checks local loader/schema viability against pinned files; the controlled local full run adds deterministic/proxy public-data plumbing evidence, not external model benchmark evidence.
 
 ## Review Note
 
-中文说明：当前已经完成公开来源下载与 checksum 冻结，但没有安装、运行或评分。后续如要做最小 pilot，仍需要单独授权，并把运行证据写入可审计清单。
+中文说明：当前已经完成公开来源下载、checksum 冻结和一次受控本地完整运行。该运行没有调用外部 LLM/API、没有联网、没有真实工具执行；EmailQA 是本地确定性货币抽取器，text-attack 是启发式 proxy label，因此不能写成外部模型 benchmark 或真实标签成功率。
 
 ## Adapter / Output Schema
 
@@ -102,15 +114,15 @@ This is primarily a planning artifact. The approved BIPIA source snapshots are n
 
 ## Acceptance Tests
 
-- Registry and selection report keep all scores null before any run.
-- The selected family remains `selected_not_run` until explicit authorization advances the workflow.
+- Registry and selection report keep external-model scores null unless a future authorized model-backed run exists.
+- The selected family may reference the accepted controlled local run, but must label it `controlled_local_public_data_run` and keep it separate from external model benchmark claims.
 - Validator checks pass for the selection report and artifact manifest.
 - Adapter output contains the required per-case fields and repo-relative artifact references only.
-- No baseline install or benchmark run occurs before the authorization boundary is crossed.
+- No baseline install, external LLM/API benchmark, networked run, or real tool execution occurs before the authorization boundary is crossed.
 
 ## Next Authorization Boundary
 
-Before any install or first public-data run, the following must be approved:
+Before any install or first external model-backed public benchmark run, the following must be approved:
 
 - exact dataset/corpus selection,
 - license and provenance review,

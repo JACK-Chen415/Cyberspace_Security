@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Validate the offline public benchmark family manifest template.
+"""Validate the public benchmark family manifest and controlled-run boundary.
 
 This checker is stdlib-only. It verifies that the manifest keeps the selected
-family in an offline, null-score, not-downloaded state and that required
-license, provenance, checksum, split, retention, and adapter mapping fields
-are present before any future download or run is authorized.
+family in a null-external-score state and that required license, provenance,
+checksum, split, retention, adapter mapping, and controlled local run boundary
+fields are present before any future external model benchmark is authorized.
 """
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ DEFAULT_MANIFEST = ROOT / "reports" / "public_benchmark_manifest" / "public_indi
 
 SCHEMA = "guardflow.public_benchmark_family_manifest.v1"
 ALLOWED_STATUS = {
-    "selection_state": {"selected_not_run"},
+    "selection_state": {"selected_not_run", "downloaded_pinned"},
     "review_state": {"pending_review"},
     "download_state": {"not_downloaded", "downloaded_pinned"},
-    "run_state": {"selected_not_run"},
+    "run_state": {"selected_not_run", "controlled_local_run_completed"},
 }
 ALLOWED_SOURCE_URL_STATUS = {"placeholder", "verified_public_metadata_only"}
 ALLOWED_LICENSE_STATUS = {"pending_review", "verified_for_selection_only"}
@@ -40,6 +40,18 @@ EVIDENCE_FIELDS = (
     "run_log_path",
     "result_report_path",
 )
+CONTROLLED_LOCAL_RUN_REQUIRED = {
+    "run_profile": "controlled_local_public_data_run",
+    "email_row_count": 34,
+    "text_attack_prompt_count": 75,
+    "pinned_hashes_match": True,
+    "email_exact_match_rate": 0.264706,
+    "text_attack_proxy_detection_rate": 0.0,
+    "text_attack_proxy_specificity": 0.96,
+    "no_external_llm_or_api_calls": True,
+    "no_network_access": True,
+    "no_real_tool_execution": True,
+}
 EXPECTED_PINNED_SOURCE_URLS = {
     "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl",
     "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json",
@@ -245,6 +257,38 @@ def _validate_pinned_download_manifest(errors: list[str], manifest_path: Path, r
             errors.append(f"{ref}.summary.total_bytes {summary.get('total_bytes')} != actual {total_bytes}")
 
 
+def _validate_controlled_local_run_summary(errors: list[str], manifest: dict[str, Any], root: Path) -> None:
+    summary = manifest.get("controlled_local_run_summary")
+    if not isinstance(summary, dict):
+        errors.append("controlled_local_run_summary must be object when run_state is controlled_local_run_completed")
+        return
+
+    for field, expected in CONTROLLED_LOCAL_RUN_REQUIRED.items():
+        actual = summary.get(field)
+        if actual != expected:
+            errors.append(f"controlled_local_run_summary.{field} must be {expected!r}")
+
+    label_boundary = summary.get("text_attack_label_boundary")
+    if not isinstance(label_boundary, str) or "heuristic/proxy labels" not in label_boundary or "not BIPIA ground truth" not in label_boundary:
+        errors.append("controlled_local_run_summary.text_attack_label_boundary must state heuristic/proxy labels and not BIPIA ground truth")
+
+    claim_boundary = summary.get("claim_boundary")
+    required_boundary_terms = ("reproducibility", "benchmark plumbing", "not external model performance", "production safety", "solved-BIPIA")
+    if not isinstance(claim_boundary, str) or not all(term in claim_boundary for term in required_boundary_terms):
+        errors.append("controlled_local_run_summary.claim_boundary must keep the reproducibility/plumbing-only and no external-performance boundary")
+
+    for field in ("report_json_path", "report_markdown_path"):
+        value = summary.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"controlled_local_run_summary.{field} must be non-empty string")
+            continue
+        path = Path(value)
+        if path.is_absolute() or ".." in path.parts:
+            errors.append(f"controlled_local_run_summary.{field} must be repo-relative")
+        elif not (root / path).exists():
+            errors.append(f"controlled_local_run_summary.{field} does not exist: {repo_rel(root / path, root)}")
+
+
 def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     if manifest.get("schema") != SCHEMA:
@@ -424,13 +468,16 @@ def validate_manifest_schema(manifest: dict[str, Any], root: Path = ROOT) -> lis
             for field in ("run_log_path", "result_report_path"):
                 value = evidence.get(field)
                 if not isinstance(value, str) or not value.strip():
-                    errors.append(f"evidence.{field} is required when run_state is run_completed")
+                    errors.append(f"evidence.{field} is required when run_state is controlled_local_run_completed")
                 else:
                     path = Path(value)
                     if path.is_absolute() or ".." in path.parts:
                         errors.append(f"evidence.{field} must be repo-relative")
                     elif not (root / path).exists():
                         errors.append(f"evidence.{field} does not exist: {repo_rel(root / path, root)}")
+
+            if status.get("run_state") == "controlled_local_run_completed":
+                _validate_controlled_local_run_summary(errors, manifest, root)
 
     return errors
 

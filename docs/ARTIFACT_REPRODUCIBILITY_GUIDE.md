@@ -1,6 +1,6 @@
 # GuardFlow Artifact Reproducibility Guide
 
-Date: 2026-06-01
+Date: 2026-06-02
 
 This guide gives a reviewer a conservative clean-checkout path for inspecting and regenerating the current GuardFlow evidence package. It is a documentation and validation artifact only; it does not change GuardFlow runtime behavior, detector rules, policy defaults, dataset rows, generated metric values, or manuscript claims.
 
@@ -24,9 +24,9 @@ Do not place credentials, private endpoints, personal home-directory paths, or l
 
 Some JSON report files under `reports/` are generated locally and ignored by git. The manifest labels those as `generated_ignored` and does not require them to be present in a clean checkout before the corresponding command is run.
 
-The same manifest now also records the pinned BIPIA public benchmark snapshots under `data/public_benchmarks/bipia/` plus the reviewer-facing checksum and license snapshot reports in `reports/public_benchmark_manifest/`. Those files support download pinning only; they do not add benchmark execution evidence.
+The same manifest now also records the pinned BIPIA public benchmark snapshots under `data/public_benchmarks/bipia/` plus the reviewer-facing checksum and license snapshot reports in `reports/public_benchmark_manifest/`. Those files support public-corpus provenance and checksum pinning only.
 
-The BIPIA loader dry run under `reports/public_benchmark_bipia_loader_dry_run/` validates local loader/schema viability only; it does not add benchmark execution evidence, scores, or paper-ready claims.
+The BIPIA loader dry run under `reports/public_benchmark_bipia_loader_dry_run/` validates local loader/schema viability only. The controlled local run under `reports/public_benchmark_runs/` adds deterministic/proxy public-data plumbing evidence, not external LLM/API benchmark evidence, production-safety evidence, broad-generalization evidence, or ground-truth text-attack success evidence.
 
 ## Clean-Checkout Rehearsal Package
 
@@ -361,6 +361,10 @@ Expected key outputs:
 - `reports/public_benchmark_runs/public_bipia_controlled_benchmark_smoke_report.json`
 - `reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.json`
 - matching Markdown reports and `.sha256` sidecars in `reports/public_benchmark_runs/`
+- loader/full selected-file validation: 34 EmailQA records and 75 text-attack prompts parse locally; pinned hashes match
+- full selected-file EmailQA deterministic currency-extractor exact-match rate: `0.264706`
+- full selected-file text-attack proxy detection rate: `0.0`
+- full selected-file text-attack proxy specificity: `0.96`
 
 Boundary:
 

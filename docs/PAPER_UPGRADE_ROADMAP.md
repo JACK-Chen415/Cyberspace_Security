@@ -1,6 +1,6 @@
 # GuardFlow Paper Upgrade Roadmap
 
-Date: 2026-06-01
+Date: 2026-06-02
 
 Purpose: upgrade GuardFlow from a polished demo report into a stronger research-paper candidate while keeping all claims evidence-aligned. The current baseline is a 350-sample synthetic evaluation with metadata plus a separate offline toy RAG/Agent harness, not a production benchmark. The claim boundary and allowed wording for the accepted gate reports are consolidated in `docs/PAPER_EVIDENCE_MATRIX.md`.
 
@@ -13,6 +13,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 | Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
 | Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
 | Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
+| Public BIPIA corpus and controlled local run | Selected BIPIA EmailQA/text-attack files are checksum-pinned; 34 EmailQA records and 75 text-attack prompts parse locally; controlled local full run reports EmailQA deterministic currency-extractor exact-match rate = 0.264706, text-attack proxy detection rate = 0.0, and proxy specificity = 0.96 | Useful public-data provenance, loader, and benchmark-plumbing evidence only; no external LLM/API calls, no network access, no real tool execution, and text-attack labels are heuristic/proxy labels rather than ground truth |
 | Authorized real-LLM pilot | 30 synthetic cases executed through a Doubao-compatible API path in 3 controlled batches; 23/30 expected-action matches, 13 blocked episodes, and no real tool/backend execution | Useful wiring and readiness evidence only; does not establish public benchmark performance, generalization, external validity, production safety, or a paper-ready real-LLM benchmark |
 | Auditability and threat model | Source-aware events, explainable audit trace, formal threat-model package, deterministic trust-boundary SVG, error analysis, robustness report, per-category metrics, and the gate reports/matrix in `docs/PAPER_EVIDENCE_MATRIX.md` | Reviewer-facing threat boundary is stronger; external validation and real-world evidence remain pending |
 
@@ -21,7 +22,7 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 1. External baselines: offline rule baselines, an offline judge scaffold, and a normalized result schema/validator now exist, but at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs are still needed.
 2. Human annotation: annotation-readiness scaffolding now exists, but independent labeling, agreement statistics, adjudication, and an IRB/ethics decision if any real or semi-realistic data is used remain pending.
 3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
-4. Real semi-realistic benchmark execution: the 30-case authorized real-LLM pilot exercised provider wiring on synthetic cases, but open-weight or API-backed evaluation against a licensed, pinned public benchmark family remains pending.
+4. Real semi-realistic benchmark execution: the 30-case authorized real-LLM pilot exercised provider wiring on synthetic cases, and the BIPIA controlled local run exercised pinned public-data parsing/scoring plumbing, but open-weight or API-backed evaluation against a licensed, pinned public benchmark family remains pending.
 5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, and a bounded policy-action-threshold triplet sweep now exists; broader threshold sweeps and calibration curves are still needed.
 6. Related-work and citation completion: finish the security literature map and align every claim to a defensible source.
 7. Artifact package: locked dependencies, run commands, generated reports, and a reviewer-friendly reproducibility guide.
@@ -29,14 +30,17 @@ Purpose: upgrade GuardFlow from a polished demo report into a stronger research-
 
 ## WP2-scaffold status
 
-Current WP2-scaffold status on 2026-06-01:
+Current WP2-scaffold status on 2026-06-02:
 
 - Done: `scripts/run_semirealistic_eval_scaffold.py` provides the dry-run orchestration path with local fixtures, deterministic stub provider behavior, prompt construction, tool proposal parsing, GuardFlow-style inspection, and report generation.
 - Done: `docs/SEMI_REALISTIC_EVALUATION_PLAN.md` records the target question, hypotheses, candidate public benchmark families, safety constraints, metrics, and future artifact requirements.
 - Done: `configs/evaluation/public_benchmark_candidates.json`, `scripts/run_public_benchmark_readiness.py`, and `reports/public_benchmark_readiness/*` provide a selection-only public benchmark registry with license-review and user-authorization states but no execution evidence.
+- Done: selected BIPIA EmailQA and text-attack public files are pinned in `data/public_benchmarks/bipia/` with checksum/license provenance in `reports/public_benchmark_manifest/`.
+- Done: `reports/public_benchmark_bipia_loader_dry_run/*` and `reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.*` record a controlled local BIPIA run over the pinned files: 34 EmailQA rows and 75 text-attack prompts parse locally; EmailQA deterministic currency-extractor exact-match rate is 0.264706; text-attack proxy detection rate is 0.0; proxy specificity is 0.96.
 - Done: `reports/real_llm_authorized_pilot_30/*` records a 30-case authorized real-LLM pilot over synthetic cases in three controlled batches; it is non-benchmark readiness evidence and is not merged into official benchmark tables.
-- Still pending: a real open-weight or API-backed evaluation against a public benchmark family, with pinned model/config details and no synthetic-only caveats.
+- Still pending: a real open-weight or API-backed evaluation against a public benchmark family, with pinned model/config details and no synthetic-only or proxy-label caveats.
 - Still pending: artifact review for the real benchmark run, including checksums, exact model identifiers, and any required ethics or sandbox evidence.
+- Boundary: the current BIPIA text-attack labels are heuristic/proxy labels, not ground truth; the controlled local run made no external LLM/API calls, no network access, and no real tool execution, so it cannot support external model performance, solved-BIPIA, production-safety, or broad-generalization claims.
 
 ## WP4a status: formal threat-model package
 
@@ -220,4 +224,4 @@ Before submission, the manuscript must pass these checks:
 4. Threat model, non-goals, and failure conditions are explicit.
 5. Limitations include synthetic-data circularity, lack of real deployments, lack of real tool execution, and detector brittleness.
 6. Figures and captions state sample count, synthetic-data boundary, and local-latency scope.
-7. The paper explains what remains unproven even after the benchmark, offline baseline scaffolds, bootstrap CIs, and toy harness are added.
+7. The paper explains what remains unproven even after the benchmark, offline baseline scaffolds, bootstrap CIs, toy harness, authorized real-LLM pilot, and controlled local BIPIA public-data run are added.

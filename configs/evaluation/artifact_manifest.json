@@ -725,7 +725,7 @@
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Machine-readable selection report with one selected_not_run family and null scores."
+          "description": "Machine-readable historical selection report with one selected_not_run family and null scores; current BIPIA controlled-local-run state is tracked in the public benchmark family manifest."
         },
         {
           "path": "reports/public_benchmark_selection/public_benchmark_selection_report.md",
@@ -1070,14 +1070,14 @@
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Machine-readable selection manifest with verified BIPIA EmailQA/TextAttack source URLs, license/provenance fields, null scores, and selected_not_run status."
+                    "description": "Machine-readable selection/provenance manifest with verified BIPIA EmailQA/TextAttack source URLs, license/provenance fields, null external-model scores, and controlled-local-run boundary."
         },
         {
           "path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
-          "description": "Markdown explanation of the offline selection manifest, verified source scope, and evidence boundary."
+                    "description": "Markdown explanation of the selected BIPIA source scope, controlled local run, and evidence boundary."
         },
         {
           "path": "scripts/check_public_benchmark_manifest.py",

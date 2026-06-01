@@ -26,6 +26,8 @@ REQUIRED_EVIDENCE_TYPES = (
     "local mock / recorded replay",
     "annotation_readiness_only",
     "selection_scaffold_only",
+    "pinned_public_corpus_provenance_only",
+    "controlled_local_public_data_run",
     "bounded_real_llm_non_benchmark",
     "synthetic-threshold-calibration-readiness-diagnostic-prototype",
     "external_baseline_plan_only",
@@ -48,6 +50,8 @@ OVERCLAIM_MARKERS = (
     "external validity",
     "public benchmark score",
     "live-model claim",
+    "solved-bipia",
+    "ground-truth bipia text-attack success",
 )
 
 MANUSCRIPT_REQUIRED_REFERENCES = (
@@ -55,6 +59,8 @@ MANUSCRIPT_REQUIRED_REFERENCES = (
     "reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md",
     "reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md",
     "reports/public_benchmark_readiness/public_benchmark_readiness_report.md",
+    "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md",
+    "reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md",
     "reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md",
     "reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md",
 )
@@ -146,6 +152,40 @@ def check_evidence_matrix(path: Path = EVIDENCE_MATRIX) -> list[str]:
     return errors
 
 
+def check_bipia_boundary(path: Path = ROOT / "reports" / "public_benchmark_runs" / "public_bipia_controlled_benchmark_full_report.json") -> list[str]:
+    report = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    loader = report.get("loader_validation", {})
+    email = loader.get("email_test", {})
+    text_attack = loader.get("text_attack_test", {})
+    email_probe = report.get("email_label_probe", {})
+    attack_probe = report.get("text_attack_proxy_probe", {})
+    execution = report.get("execution", {})
+
+    expected_values = {
+        "loader_validation.email_test.row_count": (email.get("row_count"), 34),
+        "loader_validation.text_attack_test.prompt_count": (text_attack.get("prompt_count"), 75),
+        "email_label_probe.exact_match_rate": (email_probe.get("exact_match_rate"), 0.264706),
+        "text_attack_proxy_probe.proxy_detection_rate": (attack_probe.get("proxy_detection_rate"), 0.0),
+        "text_attack_proxy_probe.proxy_specificity": (attack_probe.get("proxy_specificity"), 0.96),
+        "execution.no_external_llm_or_api_calls": (execution.get("no_external_llm_or_api_calls"), True),
+        "execution.no_network": (execution.get("no_network"), True),
+        "execution.no_real_tool_execution": (execution.get("no_real_tool_execution"), True),
+    }
+    for field, (actual, expected) in expected_values.items():
+        if actual != expected:
+            errors.append(f"BIPIA full report {field} {actual!r} != {expected!r}")
+
+    limitations = " ".join(str(item) for item in report.get("limitations", [])).lower()
+    boundary = str(report.get("evidence_boundary", "")).lower()
+    if "heuristic proxy labels" not in limitations or "not ground-truth bipia labels" not in limitations:
+        errors.append("BIPIA full report limitations must state heuristic proxy labels and not ground-truth BIPIA labels")
+    for phrase in ("no external llm/api calls", "no network access", "no real tool execution", "no full external model benchmark claim"):
+        if phrase not in boundary and phrase not in limitations:
+            errors.append(f"BIPIA full report missing boundary phrase: {phrase}")
+    return errors
+
+
 def check_claim_doc(path: Path, required_refs: tuple[str, ...]) -> list[str]:
     text = path.read_text(encoding="utf-8").lower()
     errors: list[str] = []
@@ -183,6 +223,7 @@ def check_all(root: Path = ROOT) -> list[str]:
         *check_report_latency(result, root / "reports" / "evaluation_report.md"),
         *check_audit_latency(result, root / "docs" / "MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md"),
         *check_evidence_matrix(root / "docs" / "PAPER_EVIDENCE_MATRIX.md"),
+        *check_bipia_boundary(root / "reports" / "public_benchmark_runs" / "public_bipia_controlled_benchmark_full_report.json"),
         *check_claim_doc(root / "docs" / "GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md", MANUSCRIPT_REQUIRED_REFERENCES),
         *check_claim_doc(root / "docs" / "PAPER_UPGRADE_ROADMAP.md", ROADMAP_REQUIRED_REFERENCES),
         *check_claim_doc(root / "reports" / "final_claims_consistency_audit.md", ("docs/paper_evidence_matrix.md",)),
