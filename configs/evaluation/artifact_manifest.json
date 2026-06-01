@@ -50,6 +50,27 @@
           "description": "Focused tests for the clean-checkout rehearsal runner and report sanitization."
         },
         {
+          "path": "docs/REVIEWER_REPRODUCIBILITY_QUICKSTART.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer bootstrap quickstart for the safe no-write and temp-output reproducibility path."
+        },
+        {
+          "path": "scripts/run_reviewer_reproducibility_quickstart.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only reviewer quickstart runner that sequences safe checks and temp-output gates."
+        },
+        {
+          "path": "backend/tests/test_reviewer_reproducibility_quickstart.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the reviewer quickstart runner, temp-output routing, and report sanitization."
+        },
+        {
           "path": "reports/reproducibility/clean_checkout_rehearsal/clean_checkout_rehearsal_report.json",
           "kind": "file",
           "required": true,
@@ -62,6 +83,20 @@
           "required": true,
           "availability": "generated_committed",
           "description": "Reviewer-facing Markdown clean-checkout rehearsal report."
+        },
+        {
+          "path": "reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable reviewer quickstart report with only repo-relative or redacted paths."
+        },
+        {
+          "path": "reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing Markdown quickstart report."
         }
       ]
     },

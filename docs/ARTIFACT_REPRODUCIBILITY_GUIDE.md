@@ -32,6 +32,8 @@ The BIPIA label-grounding packet under `reports/public_benchmark_label_grounding
 
 The public BIPIA model-benchmark preflight under `reports/public_bipia_model_benchmark_preflight/` is an authorization-gated no-call readiness check. It prepares the exact first later model-backed smoke run contract, but does not call an external API, local/open-weight model, network endpoint, downloader, or benchmark runner.
 
+The reviewer quickstart package under `reports/reproducibility/reviewer_quickstart/` is a partial reproducibility path. It sequences the committed manifest/metric/provenance checks plus the safe no-write or temp-output gates, but it does not close the dependency-lock, container, or full reproduction gaps.
+
 ## Clean-Checkout Rehearsal Package
 
 Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.
@@ -62,6 +64,39 @@ Boundary:
 - The runner sets conservative subprocess defaults that remove common provider credential variables, blank proxy variables, and disable HTTP-backed GuardFlow evaluation.
 - Report-writing subcommands that support output overrides are redirected to a transient scratch directory so the rehearsal does not rewrite legacy evidence artifacts.
 - The committed rehearsal reports must contain only repo-relative paths or redacted placeholders, never local absolute paths, API keys, bearer tokens, endpoint IDs, or secret-shaped values.
+
+## Reviewer Quickstart Package
+
+Purpose: give a reviewer a short, honest bootstrap path that exercises the safe reviewer checks end to end without dirtying the checkout by default. The runner uses check-only or temp-output modes for the gate commands, and it writes its own report outside the repository unless `--output-dir` is set explicitly.
+
+Default command:
+
+```bash
+python scripts/run_reviewer_reproducibility_quickstart.py
+```
+
+Expected key outputs:
+
+- a temp-directory JSON/Markdown pair for the runner report
+- `report_output=temp` in the console summary
+- `checkout_clean_by_default=true`
+
+Committed reviewer-facing report refresh:
+
+```bash
+python scripts/run_reviewer_reproducibility_quickstart.py --output-dir reports/reproducibility/reviewer_quickstart
+```
+
+Expected key outputs:
+
+- `reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.json`
+- `reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.md`
+
+Boundary:
+
+- The quickstart checks only the committed manifest, metric consistency, public benchmark manifest, real-baseline evidence gate, external-baseline preflight, and public BIPIA preflight readiness path.
+- The real-baseline and external-baseline gates are redirected to scratch; the BIPIA preflight runs `--check-only`.
+- The quickstart is reviewer bootstrap evidence only. It does not resolve the Python dependency lock/container gap, does not install packages, and does not claim full reproducibility.
 
 ## Artifact Manifest Check
 
