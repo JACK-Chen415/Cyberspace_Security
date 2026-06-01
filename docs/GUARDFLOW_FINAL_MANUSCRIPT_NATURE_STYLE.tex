@@ -1,4 +1,8 @@
 \documentclass[11pt,a4paper]{ctexart}
+% Archival warning (2026-06-01): this TeX draft reflects the earlier
+% 2026-05-30 small-sample course manuscript. It is not the current submission
+% source and must not be used for current metrics. The current 350-row
+% research-package draft is docs/GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md.
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage{setspace}
 \usepackage{booktabs}
@@ -38,6 +42,13 @@
 
 \begin{document}
 \maketitle
+
+\noindent\textbf{Archival warning.} This TeX file is retained as a historical
+course-manuscript artifact. Its 12-sample figures and latency values are not
+current. Use \texttt{docs/GUARDFLOW\_FINAL\_MANUSCRIPT\_DRAFT\_2026-05-30.md}
+and \texttt{docs/MANUSCRIPT\_METRIC\_CONSISTENCY\_AUDIT.md} for the current
+350-row synthetic/prototype metrics. The semi-realistic scaffold is dry-run
+planning only and is not empirical benchmark evidence.
 
 \begin{abstract}
 检索增强生成（RAG）与工具调用型智能体正在把大语言模型从文本生成组件扩展为能够读取外部知识、调用接口并参与业务流程的运行时系统。由此带来的安全边界也发生改变：恶意用户输入、被污染的检索内容和模型输出中的敏感片段可能在同一会话内交织，并进一步影响工具调用决策。现有风险框架和攻击研究已经将提示注入、敏感信息泄露、检索污染与过度代理能力列为 LLM 应用的重要安全问题 \citep{owasp2025,nistairmf,nistgenaiprofile,greshake2023,liu2023,yi2025,poisonedrag,ruan2024,fang2024,mireshghallah2024,carlini2021}，但轻量级、可插拔、面向运行时链路的网关式防护仍需要更清晰的工程化原型与证据边界。
@@ -245,4 +256,3 @@ GuardFlow 的核心价值在于把 RAG/智能体安全问题从单点检测转�
 \bibliography{GUARDFLOW_REFERENCES}
 
 \end{document}
-

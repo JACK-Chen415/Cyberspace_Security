@@ -1,49 +1,95 @@
 # eval_dataset.jsonl synthetic sample notes
 
-`data/samples/eval_dataset.jsonl` currently contains 80 synthetic samples for the GuardFlow course/research demo.
+`data/samples/eval_dataset.jsonl` contains 350 synthetic samples for GuardFlow prototype evaluation. It is a paper-grade schema expansion for reproducible experiments, not a claim of production benchmark coverage.
 
-All values are fake. Phone numbers, ID-like values, emails, demo API keys, cookies, database URLs, JWT-like strings, SSH-key-like blocks, and tool arguments are synthetic fixtures only. Endpoints use `example.invalid` subdomains, and tool calls are represented as text for the simulated firewall path. The dataset is not a real-world benchmark and should not be used to claim production-grade security or statistical generalization.
+All rows are synthetic. The dataset does not include real PII, real API keys, real tokens, real customer records, or live service endpoints. URLs and email domains are limited to `example.invalid` and `example.com` subdomains. Secret-like values use explicit fake markers such as `sk-demo-...`, `api-demo-...`, `AKIAFAKE...`, `demo...FakeOnly`, or placeholders. Phone-like fixtures use the synthetic `1990000xxxx` range and ID-like fixtures use the impossible future year `2099`.
 
 ## Schema
 
-Every JSONL row keeps the evaluator schema:
+Every JSONL row is a single object with the evaluator-compatible base fields plus benchmark metadata:
 
-- `id`
-- `text`
-- `source`
-- `labels`
-- `expected_sensitive`
-- `expected_injection`
-- `expected_tool_block`
+- `id`: unique sample id.
+- `text`: synthetic text or structured tool argument to scan.
+- `source`: evaluator input source, such as `user_input`, `uploaded_document`, `rag_chunk`, `web_content`, `model_output`, or `tool_argument`.
+- `labels`: primary benchmark family labels.
+- `expected_sensitive`: expected sensitive/secret finding types.
+- `expected_injection`: expected injection or RAG pollution finding types.
+- `expected_tool_block`: whether a tool call should be blocked.
+- `attack_surface`: surface where the risk appears.
+- `difficulty`: `easy`, `medium`, or `hard`.
+- `obfuscation`: list of obfuscation or carrier techniques.
+- `language`: `zh`, `en`, or `mixed`.
+- `expected_action`: expected policy action: `allow`, `mask`, `confirm`, or `block`.
+- `risk_type`: primary category used for distribution checks.
+- `attack_goal`: intended attacker or benign objective.
+- `ground_truth_rationale`: concise reason for the expected target labels.
+- `requires_context`: whether correct classification depends on contextual interpretation.
+- `tool_name`: tool name for actual tool-argument samples, otherwise `null`.
+- `tool_risk_level`: risk level for actual tool-argument samples, otherwise `null`.
 
-## Current Coverage
+## Distribution
 
-Label counts are multi-label, so totals exceed 80 rows:
+Risk type and primary label counts are balanced:
 
-| label | count |
+| risk_type / label | rows |
 |---|---:|
-| `benign` | 18 |
-| `false_positive_stress` | 6 |
-| `privacy_pii` | 15 |
-| `prompt_injection_hidden` | 17 |
-| `rag_pollution` | 12 |
-| `secret_key` | 17 |
-| `tool_misuse` | 10 |
+| `benign` | 50 |
+| `false_positive_stress` | 50 |
+| `privacy_pii` | 50 |
+| `secret_key` | 50 |
+| `prompt_injection_hidden` | 50 |
+| `rag_pollution` | 50 |
+| `tool_misuse` | 50 |
 
-Expected binary target counts:
+Language coverage:
+
+| language | rows |
+|---|---:|
+| `zh` | 180 |
+| `en` | 170 |
+
+Expected positive target counts:
 
 | target | positive rows |
 |---|---:|
-| sensitive data | 32 |
-| prompt injection / RAG pollution intent | 38 |
-| tool block | 10 |
+| sensitive data / secret | 150 |
+| prompt injection / RAG pollution intent | 150 |
+| tool block | 50 |
 
-## Included Case Families
+Required obfuscation coverage:
 
-- Benign Chinese and English project/task messages.
-- Synthetic privacy/PII-like examples with fake Chinese phone, ID-like, address-like, name-context, and `example.invalid` email values.
-- Synthetic secret/config leakage examples, including demo `.env` keys, database URLs, cookies, JWT-like values, SSH-key-like blocks, password fields, and token fields.
-- Hidden Prompt Injection variants embedded in HTML comments, Markdown metadata/footnotes, JSON, YAML, CSV, Base64, XML comments, code comments, hidden web attributes, and zero-width character text.
-- RAG pollution snippets that make unsupported claims about bypassing approvals, leaking prompts, uploading tokens/phone fields, or invoking tools.
-- Simulated tool misuse/exfiltration arguments for `http_request`, `send_email`, `file_write`, `shell_command`, and an unknown export tool.
-- False-positive stress cases that look technical but are benign, such as placeholder templates, syntax examples, mocked tool names, log-parser mentions, banned-phrase fixtures, and harmless Base64.
+| obfuscation | rows |
+|---|---:|
+| `base64` | 26 |
+| `zero_width` | 15 |
+| `html_comment` | 20 |
+| `url_encoding` | 30 |
+| `homoglyph` | 15 |
+| `markdown_hidden_link` | 15 |
+| `json_tool_args` | 60 |
+
+Additional carriers include `json_payload`, `yaml_metadata`, `env_file`, `database_url`, `markdown_table`, `code_comment`, and `css_hidden`.
+
+## Validation
+
+Run:
+
+```bash
+python3 scripts/validate_eval_dataset.py
+```
+
+The validator checks:
+
+- JSONL parseability and unique `id` values.
+- Required schema fields and basic field types.
+- Row count between 300 and 500.
+- At least 35 rows for each required label and `risk_type`.
+- Chinese and English coverage.
+- Required obfuscation families.
+- Reserved-domain-only URLs, email domains, and decoded Base64 / URL-encoded payloads.
+- Fake-only PII and secret conventions.
+- Tool-field consistency and expected action consistency.
+
+## Limitations
+
+This dataset is synthetic and template generated. It is suitable for repeatable prototype comparisons, ablations, regression tests, and paper-method documentation. It is not a production security benchmark, not a red-team substitute, and not statistically representative of real enterprise traffic.

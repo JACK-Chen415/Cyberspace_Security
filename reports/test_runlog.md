@@ -46,14 +46,18 @@ Verified on 2026-05-30.
 - `pypdf` artifact inspection
   - Result: poster pages=1/images=1; report pages=10/images=10
 
-## 2026-05-30 Evaluation Dataset Expansion Addendum
+## 2026-06-01 Research Package Integration Addendum
 
+- `python3 scripts/validate_eval_dataset.py`
+  - Result: validated 350 synthetic-only JSONL samples with metadata and reserved/example-domain safety checks.
 - `python3 scripts/run_evaluation.py`
-  - Result: generated `reports/evaluation_report.md` and `reports/evaluation_summary.json` from 80 synthetic-only JSONL samples.
+  - Result: generated `reports/evaluation_report.md`, `reports/evaluation_summary.json`, `reports/error_analysis.md`, `reports/robustness_report.md`, and `reports/per_category_metrics.csv` from 350 synthetic-only JSONL samples.
+- `python3 scripts/run_toy_rag_agent_eval.py`
+  - Result: generated `reports/rag_agent_harness_report.md` and `reports/rag_agent_harness_report.json` with no real LLM, network, email, file, or shell side effects.
 
 ## Notes
 
 - The evaluation report prefers a running backend, then an in-process GuardFlow analyzer, and only falls back to offline heuristics if dependencies are unavailable.
-- Current evaluation data uses 80 synthetic-only JSONL rows; it does not include real personal data, credentials, exfiltration endpoints, or real tool execution.
+- Current evaluation data uses 350 synthetic-only JSONL rows; it does not include real personal data, credentials, exfiltration endpoints, or real tool execution.
 - `scripts/smoke_test.sh` now self-starts in live localhost mode when socket access is available and otherwise falls back to direct in-process route calls with the same synthetic endpoint checks.
 - This WSL sandbox still denies localhost socket creation/binding, so the archived smoke evidence uses the direct route fallback rather than a live server.

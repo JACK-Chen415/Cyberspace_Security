@@ -32,7 +32,8 @@
 - `cd backend && source .venv/bin/activate && PYTHONPATH=. python -m compileall -q app ../scripts/asgi_smoke_test.py`: passed.
 - `npm run build` in `frontend/`: passed.
 - `bash scripts/smoke_test.sh`: passed via direct in-process route fallback in this sandbox; evidence archived in `reports/smoke_test_runlog.md`.
-- `python3 scripts/run_evaluation.py`: generated `reports/evaluation_report.md` from the 80-row synthetic dataset, with an in-process backend `full_guardflow` result.
+- `python3 scripts/run_evaluation.py`: generated `reports/evaluation_report.md`, `reports/evaluation_summary.json`, `reports/error_analysis.md`, `reports/robustness_report.md`, and `reports/per_category_metrics.csv` from the 350-row synthetic dataset, with an in-process backend `full_guardflow` result.
+- `python3 scripts/run_toy_rag_agent_eval.py`: generated the offline toy RAG/Agent harness reports with no real LLM, network, email, file, or shell side effects.
 - `cd deliverables/presentation && npm run qa`: passed for the 10-slide PPTX deck.
 - PDF validation with `pypdf`: course report has 6 pages; poster has 1 page; both contain extractable GuardFlow text.
 - `bash scripts/package_deliverables.sh`: generated `reports/guardflow_deliverables.zip`.
@@ -49,6 +50,6 @@
 
 ## Safety Verification
 
-All test data is synthetic. The evaluation dataset contains 80 synthetic rows only. Tool calls are simulated and do not send email, perform HTTP requests, write dangerous files, or execute shell commands.
+All test data is synthetic. The evaluation dataset contains 350 synthetic rows only. Tool calls are simulated and do not send email, perform HTTP requests, write dangerous files, or execute shell commands.
 
 High-risk raw input should not be stored directly in `audit_sessions.original_text`, serialized audit summaries, or audit export payloads. Persist masked text, normalized finding metadata, fingerprints, and aggregate statistics instead.

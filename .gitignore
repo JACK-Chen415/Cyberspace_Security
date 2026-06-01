@@ -45,6 +45,9 @@ pnpm-debug.log*
 reports/*.json
 reports/*.csv
 !reports/evaluation_summary.json
+!reports/bootstrap_confidence_intervals.csv
+!reports/per_category_metrics.csv
+!reports/rag_agent_harness_report.json
 
 # Final competition deliverables intentionally stay versionable.
 !deliverables/artifacts/

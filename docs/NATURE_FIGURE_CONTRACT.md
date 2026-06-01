@@ -7,12 +7,12 @@ Scope: Figure planning only. No figure generation is performed here because the 
 
 | Item | Requirement |
 |---|---|
-| Figure role | Support the bounded manuscript claim: GuardFlow is a runnable, auditable prototype for RAG/Agent runtime risk control in a 12-sample synthetic evaluation |
+| Figure role | Support the bounded manuscript claim: GuardFlow is a runnable, auditable prototype for RAG/Agent runtime risk control in a 350-sample synthetic evaluation plus a toy RAG/Agent harness |
 | Style | Clean white-background scientific figures; restrained blue/teal/amber/red palette; editable vector text |
 | Required exports after backend choice | SVG, PDF, TIFF, and PNG preview |
 | Width targets | Single-column 89 mm for simple panels; double-column 183 mm for composite figures |
 | Text | English labels inside figures; Chinese figure captions in manuscript are acceptable |
-| Statistical boundary | Every quantitative panel must show `n=12 synthetic samples` or denominator labels such as `9/9` and `3/3` |
+| Statistical boundary | Every quantitative panel must show `n=350 synthetic samples` for the benchmark or toy-harness denominator labels such as `3/3` and `4/4` |
 | Review boundary | No panel may imply production-grade deployment, external product comparison, causal propagation proof, or broad real-world generalization |
 
 ## Figure 1: Runtime gateway architecture
@@ -49,7 +49,7 @@ Scope: Figure planning only. No figure generation is performed here because the 
 
 ## Figure 3: Synthetic evaluation results
 
-**Core conclusion:** In the 12-sample synthetic validation set, the full GuardFlow pipeline improves leakage blocking and high-risk tool blocking relative to internal ablation baselines, within the stated prototype boundary.
+**Core conclusion:** In the 350-sample synthetic validation set, the full GuardFlow pipeline improves leakage blocking and high-risk tool blocking relative to internal ablation baselines, while exposing false-positive and homoglyph failure modes within the stated prototype boundary.
 
 **Archetype:** Quantitative grid.
 
@@ -59,11 +59,11 @@ Scope: Figure planning only. No figure generation is performed here because the 
 | B | Leakage blocking and high-risk tool blocking by mode | `reports/evaluation_summary.json` and manuscript Section 7 |
 | C | Confusion-count table or compact heatmap for `full_guardflow` | Manuscript TP/FP/FN/TN table |
 
-**Required labels:** `n=12 synthetic samples`; `Internal ablation baselines`; `Latency excludes LLM inference, retrieval, network, persistence, real tools, and concurrency`.
+**Required labels:** `n=350 synthetic samples`; `Internal ablation baselines`; `Latency excludes LLM inference, retrieval, network, persistence, real tools, and concurrency`.
 
-**Review constraints:** Do not use "production performance". Do not compare against external security products. Show denominators where rates come from small counts: `9/9`, `3/3`, `5/0/1/6`, `6/1/0/5`. If a precision value is undefined, label it `N/A`; do not plot it as zero or one.
+**Review constraints:** Do not use "production performance". Do not compare against external security products. Show denominators where rates come from count-based claims: sensitive `150/20/0/180`, injection `135/35/15/165`, leakage `240/45/10/55`, and tool block `50/0/0/300`. If a precision value is undefined, label it `N/A`; do not plot it as zero or one.
 
-**Proposed caption:** Figure 3. GuardFlow evaluation on a 12-sample synthetic validation set. The full pipeline reaches sensitive-data F1 of 90.9%, prompt-injection F1 of 92.3%, leakage blocking of 9/9 and high-risk tool blocking of 3/3 against internal ablation baselines. Results are limited to the synthetic local evaluation and do not establish production generalization.
+**Proposed caption:** Figure 3. GuardFlow evaluation on a 350-sample synthetic validation set. The full pipeline reaches sensitive-data F1 of 93.8%, prompt-injection F1 of 84.4%, leakage blocking recall of 96.0%, and high-risk simulated tool false-allow rate of 0.0% against internal ablation baselines. Results are limited to the synthetic local evaluation and do not establish production generalization.
 
 ## Figure 4: Policy action and tool firewall evidence
 

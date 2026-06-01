@@ -1,4 +1,6 @@
-# GuardFlow 引文对齐审计
+# GuardFlow 引文对齐审计（历史课程稿）
+
+> Historical note (2026-06-01): this audit reflects the earlier 2026-05-30 small-sample course manuscript and its 12-sample synthetic evaluation. It is not the current metric/source-alignment audit. Current alignment for the 350-row synthetic benchmark, offline toy RAG/Agent harness, and dry-run semi-realistic scaffold is maintained in `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` and `reports/final_claims_consistency_audit.md`.
 
 审计对象：`deliverables/report/report_source.md`  
 审计角色：引文对齐审计子 agent  
@@ -6,10 +8,11 @@
 
 ## 审计边界
 
-- 本审计按主稿主要段落和关键声明检查“声明是否由当前引用支撑”，重点覆盖 OWASP/NIST 背景、间接提示注入、RAG poisoning、Agent 工具风险、隐私泄露/secret extraction、以及 GuardFlow 12-sample synthetic evaluation 边界。
+- 本审计按 2026-05-30 课程稿主要段落和关键声明检查“声明是否由当时引用支撑”，重点覆盖 OWASP/NIST 背景、间接提示注入、RAG poisoning、Agent 工具风险、隐私泄露/secret extraction、以及历史 GuardFlow 12-sample synthetic evaluation 边界。
 - 支撑强度采用：强 / 中 / 弱 / 需补强。
 - 本轮未修改主稿；只给出下一轮修订建议。
 - 外部文献按摘要、题名、官方页面和主稿引用语义做对齐判断；GuardFlow 自身实验结论按项目内部数据与主稿限定语判断。
+- 当前 350-row synthetic benchmark、分组指标、错误分析和 toy RAG/Agent harness 的数字对齐不在本文件维护；请使用 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md`。
 
 ## 总览
 
@@ -18,7 +21,7 @@
 | 参考文献是否均被正文引用 | 通过 | [1]-[11] 均在正文出现；无明显孤儿参考文献。 |
 | 正文引用是否均有参考文献条目 | 通过 | 正文使用 [1]、[2,3]、[4,5]、[7]、[8,9]、[10]、[11]、[1-3]，均可映射到参考文献。 |
 | 外部风险背景引用 | 基本通过 | OWASP/NIST、prompt injection、RAG poisoning、Agent 风险、隐私泄露均有对应来源。 |
-| GuardFlow 自身实验结论 | 可用但需边界保护 | 主稿已写明 12 条合成样本、本地 in-process、内部消融基线；仍建议补内部报告/数据集引用。 |
+| GuardFlow 自身实验结论 | 历史可用但需边界保护 | 2026-05-30 课程稿写明 12 条合成样本、本地 in-process、内部消融基线；该行不描述当前 350-row research-package 指标。 |
 | 潜在过度声明 | 可控 | “毫秒级”“改善”“相一致”等表述可保留，但必须绑定本地小样本边界；“候选关联路径”措辞已较安全。 |
 
 ## 分段声明审计
@@ -26,7 +29,7 @@
 | 位置 | 声明摘要 | 当前引用 | 支撑强度 | 风险说明 | 建议动作 |
 |---|---|---:|---|---|---|
 | 摘要 | RAG 与工具增强 Agent 扩展 LLM 应用运行时边界，带来间接注入、隐私凭证、输出和工具参数外传风险。 | 无 | 中 | 摘要通常可不逐句引用，但该背景性声明在正文已有 [1]-[11] 支撑。 | 可保留；若目标期刊要求摘要可含引用，可加 [1,4,7,8,10]。 |
-| 摘要 | GuardFlow 在 12 条合成样本上达到敏感 F1 90.9%、注入 F1 92.3%、泄露阻断 9/9、工具阻断 3/3、平均 0.68 ms。 | 无 | 强（内部数据） | 该声明不能由外部文献支撑，只能由 `reports/evaluation_report.md`、`reports/evaluation_summary.json` 和评测脚本支撑。 | 在可复现性或结果段显式引用内部产物路径；摘要保留“12 条合成样本”和“本地 in-process”限定。 |
+| 摘要 | 历史课程稿称 GuardFlow 在 12 条合成样本上达到敏感 F1 90.9%、注入 F1 92.3%、泄露阻断 9/9、工具阻断 3/3、平均 0.68 ms。 | 无 | 历史内部数据 | 该声明只属于 2026-05-30 小样本课程稿，不能作为当前研究包指标；当前数字见 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md`。 | 若继续使用旧课程稿，摘要必须保留“12 条合成样本”和“本地 in-process”限定；当前投稿稿应改用 350-row 指标。 |
 | 引言 | OWASP 将 Prompt Injection、Sensitive Information Disclosure、Excessive Agency、向量/嵌入相关风险列入 LLM Top 10。 | [1] | 强 | 与 OWASP LLM Top 10 风险清单语义匹配；但“向量/嵌入相关风险”的具体名称需保持与 v2025 条目一致。 | 下一轮核对 [1] 的 v2025 条目中文译名，避免把旧版/新版条目混写。 |
 | 引言 | NIST AI RMF 和 GenAI Profile 强调治理、映射、度量、管理、风险控制和审计机制。 | [2,3] | 强 | NIST AI RMF 的 Govern/Map/Measure/Manage 支撑充分；GenAI Profile 支撑生成式 AI 特定风险。 | 可保留；建议在相关工作中保留框架名称英文，降低译名歧义。 |
 | 引言 | 网页、邮件或文档中的间接指令可能影响 LLM 集成应用。 | [4,5] | 强 | Greshake 等直接覆盖 indirect prompt injection；Liu 等覆盖 LLM-integrated applications 的 prompt injection。 | 可保留。 |
@@ -54,15 +57,15 @@
 | 方法 5.4 | 风险评分公式和阈值决定 allow/confirm/mask/block。 | 无 | 强（代码实现） | 纯实现声明；应与 `backend/app/services/policy.py` 一致。 | 建议下一轮交叉核对代码默认值和表 10 参数，避免实现漂移。 |
 | 方法 5.5 | 同一指纹共现可展示同会话同指纹关联边和候选关联路径，但不能单独证明因果传播。 | 无 | 强（自我限制） | “候选关联路径”措辞安全；因果限制已写明。 | 保留；若新增图，应图注也写“candidate association”。 |
 | 方法 5.6 | 工具防火墙只检查模拟工具，不发送真实 HTTP/邮件、不执行 shell。 | 无 | 强（安全边界） | 这是伦理与演示边界声明，非常重要。 | 保留；答辩材料同步使用该表述。 |
-| 实验 6.1 | 数据集为 12 条合成样本，覆盖 benign、PII、secret、隐藏注入、RAG pollution、tool misuse。 | 无 | 强（内部数据） | 需由 `data/samples/eval_dataset.jsonl` 支撑。 | 在结果或可复现性中引用数据集路径；不要称为 benchmark。 |
+| 实验 6.1 | 历史课程稿数据集为 12 条合成样本，覆盖 benign、PII、secret、隐藏注入、RAG pollution、tool misuse。 | 无 | 历史内部数据 | 该行描述早期课程稿，不描述当前 `data/samples/eval_dataset.jsonl` 的 350-row synthetic benchmark。 | 当前稿请使用 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 中的 dataset and target counts。 |
 | 实验 6.1 | 样本构造与检测规则来自同一迭代，存在循环评测风险，仅验证链路，不证明真实泛化。 | 无 | 强（自我限制） | 这是关键防御性限定。 | 保留，且不要在摘要/结论弱化。 |
 | 实验 6.2 | `no_protection` 等五种模式为内部消融基线，Precision zero-division 记为 N/A。 | 无 | 强（实验协议） | 由评测脚本和报告支撑；无须外部引用。 | 建议补脚本路径 `scripts/run_evaluation.py`。 |
-| 结果 | full_guardflow 在 12 样本上敏感 F1 90.9%、注入 F1 92.3%、泄露阻断 9/9、工具阻断 3/3。 | 无 | 强（内部数据） | 数字必须与 `reports/evaluation_summary.json` 一致；若重跑结果变化，主稿要同步。 | 下一轮修订前重跑评测并校验 JSON、表格、摘要三处一致。 |
+| 结果 | 历史课程稿的 full_guardflow 在 12 样本上敏感 F1 90.9%、注入 F1 92.3%、泄露阻断 9/9、工具阻断 3/3。 | 无 | 历史内部数据 | 数字只适用于早期小样本课程稿；当前 `reports/evaluation_summary.json` 已对应 350-row synthetic benchmark。 | 当前稿以 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 校验 JSON、表格、摘要三处一致。 |
 | 结果 | 本地 in-process 模式保持毫秒级脚本调用时间，适合课堂答辩与本地演示。 | 无 | 中 | “毫秒级”由当前环境支撑，但易被误读为部署性能。主稿已限制不代表真实 RAG/LLM/HTTP/并发性能。 | 可保留；建议把“适合课堂答辩”改成“在当前本地脚本环境中开销较低”以更论文化。 |
 | 系统演示 | 五个内置场景能在前端展示来源、风险分、策略动作、证据、时间线和数据流图。 | 无 | 强（系统实现） | 需要由前端、演示脚本或截图支撑。 | 若最终稿加图，补审计页截图或流程图作为支撑。 |
 | 讨论 | GuardFlow 的设计与 NIST 风险管理思路和 OWASP LLM 风险分类相一致。 | [1-3] | 中 | “相一致”可接受；不是 NIST/OWASP 对 GuardFlow 的认可。 | 保留“相一致/对齐”，不要写“符合认证/满足标准”。 |
 | 讨论 | 指纹采用截断 SHA-256 而非 keyed HMAC，低熵字段可能字典反推。 | 无 | 强（安全限制） | 该限制合理且重要；无需外部引用。 | 保留；生产化路线建议写 HMAC、密钥轮换、生命周期。 |
-| 结论 | 完整管线相较内部消融基线改善了提示注入识别、泄露阻断和工具误放指标。 | 无 | 中 | “改善”只对 12 样本内部基线成立。主稿已限定“当前 12 条合成样本”。 | 保留限定；避免在摘要或标题使用“低延迟生产级防护”。 |
+| 结论 | 历史课程稿称完整管线相较内部消融基线改善了提示注入识别、泄露阻断和工具误放指标。 | 无 | 历史中等 | 该“改善”只对 2026-05-30 的 12 样本内部基线成立，不是当前 350-row 指标说明。 | 当前稿仍需保留 synthetic-only、prototype-only、非生产级泛化限定；不要使用“低延迟生产级防护”。 |
 
 ## 重点风险清单
 
@@ -82,13 +85,13 @@
 2. 对 [5]、[6]、[7] 做一次最终元数据核验：作者、题名、会议/期刊、年份、DOI/URL。
 3. 在威胁模型末尾补引用 [4,7-9]，让攻击者能力假设与已有文献更紧密对齐。
 4. 在系统设计图和数据流图的图注中写明：实现性声明来自 GuardFlow 原型，外部文献只支撑问题背景。
-5. 继续保留所有小样本、合成数据、本地 in-process、内部基线和非生产级泛化限制。
+5. 若维护历史课程稿，继续保留所有小样本、合成数据、本地 in-process、内部基线和非生产级泛化限制；若维护当前研究包，改以 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 的 350-row 指标和 toy-harness denominators 为准。
 
 ## 可进入下一轮修订 / 需补强项结论
 
 结论：可进入下一轮修订，但不建议直接定稿。
 
-当前主稿的引文对齐总体可用：外部引用能够支撑主要风险背景，GuardFlow 自身结果也已被小样本和本地环境限定。下一轮的主要工作不是大改论证，而是补强证据锚点和元数据一致性：为内部评测数字加项目产物路径，核对 [5]-[7] 的出版信息，确保所有图注和摘要继续保留“12 条合成样本 / 本地 in-process / 非生产级泛化”的边界。
+以 2026-05-30 课程稿为对象时，引文对齐总体可用：外部引用能够支撑主要风险背景，GuardFlow 自身结果也已被小样本和本地环境限定。该结论不适用于当前 350-row research-package 稿；当前主稿、表格、图注和摘要应以 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md` 为准，并继续保留 synthetic-only、prototype-only 和非生产级泛化边界。
 
 ## 后续落实记录
 
@@ -96,6 +99,6 @@
 
 - 已在主稿实验协议中加入内部证据锚点：`data/samples/eval_dataset.jsonl`、`scripts/run_evaluation.py`、`reports/evaluation_summary.json`、`reports/evaluation_report.md`。
 - 已在威胁模型段落补入 [4,7-9]，使攻击者能力假设与间接提示注入、RAG 污染和 Agent 工具风险文献对齐。
-- 已将结果段延迟结论改写为“当前本地脚本环境中的平均调用时间为 0.68 ms、P95 调用时间为 1.52 ms”，并保留真实 RAG/LLM/HTTP/并发性能排除项。
+- 已将历史课程稿结果段延迟结论改写为“当时本地脚本环境中的平均调用时间为 0.68 ms、P95 调用时间为 1.52 ms”，并保留真实 RAG/LLM/HTTP/并发性能排除项。当前研究包延迟指标见 `docs/MANUSCRIPT_METRIC_CONSISTENCY_AUDIT.md`。
 - 已更新 [1] 为 OWASP GenAI Security Project 官方 2025 LLM Top 10 页面，[5] 为 arXiv 最新作者列表与修订年份说明，[7] 为 USENIX Security 25 正式会议信息与页面。
 - 已重新生成 `deliverables/report/GuardFlow_Course_Report.html` 与 `deliverables/artifacts/GuardFlow_Course_Report.pdf`。

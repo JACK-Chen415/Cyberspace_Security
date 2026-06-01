@@ -112,9 +112,9 @@ Run:
 python3 scripts/run_evaluation.py
 ```
 
-The script reads `data/samples/eval_dataset.jsonl` and writes `reports/evaluation_report.md`. It prefers a running backend, then an in-process GuardFlow analyzer, and only falls back to offline heuristics when dependencies are unavailable.
+The script reads `data/samples/eval_dataset.jsonl` and writes `reports/evaluation_report.md`, `reports/evaluation_summary.json`, `reports/error_analysis.md`, `reports/robustness_report.md`, and `reports/per_category_metrics.csv`. It prefers a running backend, then an in-process GuardFlow analyzer, and only falls back to offline heuristics when dependencies are unavailable.
 
-The current evaluation file contains 80 synthetic samples across benign Chinese/English project messages, fake PII, demo secret/config leaks, hidden Prompt Injection variants, RAG pollution, simulated tool misuse, and benign false-positive stress cases. These samples are for reproducible course/demo validation only; they are not a production benchmark and do not use real personal data, real credentials, real exfiltration endpoints, or real tool execution.
+The current evaluation file contains 350 synthetic samples with metadata for category, attack surface, obfuscation, language, difficulty, expected action, attack goal, and rationale. These samples are for reproducible prototype validation only; they are not a production benchmark and do not use real personal data, real credentials, real exfiltration endpoints, or real tool execution. The separate toy RAG/Agent harness can be regenerated with `python3 scripts/run_toy_rag_agent_eval.py`. A semi-realistic scaffold is also available via `python3 scripts/run_semirealistic_eval_scaffold.py`, but it is dry-run/planning only and does not count as empirical benchmark evidence.
 
 ## Test Commands
 

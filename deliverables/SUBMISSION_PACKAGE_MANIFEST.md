@@ -45,3 +45,7 @@
 ## 提交建议
 
 提交 `reports/guardflow_deliverables.zip`，并保留本清单、QA 文档和图件 source data 作为可复核证据。最终生成二进制交付物统一放在 `deliverables/artifacts/`；源码、HTML、图件和 QA 证据保留在各自目录。压缩包保留这些可复核材料，但排除 `node_modules`、`__pycache__`、构建目录和 Python 字节码缓存。
+
+## 2026-06-01 研究升级说明
+
+当前研究包的数值来源已更新为 350 条合成样本评估与离线 toy RAG/Agent harness：以 `reports/evaluation_summary.json`、`reports/evaluation_report.md`、`reports/error_analysis.md`、`reports/robustness_report.md`、`reports/per_category_metrics.csv`、`reports/rag_agent_harness_report.*`、`reports/semirealistic_eval_scaffold_report.*` 和 `docs/GUARDFLOW_FINAL_MANUSCRIPT_DRAFT_2026-05-30.md` 为准。`reports/semirealistic_eval_scaffold_report.*` 只是 dry-run/planning 证据，不是经验评估。早期课程 PDF/HTML/PPT/图件二进制可能仍反映 2026-05-30 的旧小样本展示，需在重新投稿或打包前再生成。

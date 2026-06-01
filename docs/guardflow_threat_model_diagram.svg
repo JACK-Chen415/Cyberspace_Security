@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">GuardFlow threat model and trust boundaries</title>
+  <desc id="desc">Diagram of untrusted input surfaces, the GuardFlow gateway, model and retrieval components, protected assets, and the simulated tool side-effect boundary.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,3 L0,6 Z" fill="#263238"/>
+    </marker>
+    <marker id="red-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,3 L0,6 Z" fill="#b3261e"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .zone { fill: #f7f9fb; stroke: #607d8b; stroke-width: 2; stroke-dasharray: 8 6; }
+      .boundary { fill: none; stroke: #37474f; stroke-width: 3; stroke-dasharray: 12 8; }
+      .box { fill: #ffffff; stroke: #263238; stroke-width: 2; rx: 8; }
+      .attacker { fill: #fff3f1; stroke: #b3261e; stroke-width: 2; rx: 8; }
+      .gateway { fill: #e8f5e9; stroke: #1b5e20; stroke-width: 3; rx: 8; }
+      .asset { fill: #fff8e1; stroke: #8a6d00; stroke-width: 2; rx: 8; }
+      .tool { fill: #f3e5f5; stroke: #6a1b9a; stroke-width: 2; rx: 8; }
+      .label { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #1f2933; }
+      .small { font-family: Arial, Helvetica, sans-serif; font-size: 14px; fill: #263238; }
+      .tiny { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #37474f; }
+      .zone-label { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 700; fill: #37474f; }
+      .flow { fill: none; stroke: #263238; stroke-width: 2.2; marker-end: url(#arrow); }
+      .risk { fill: none; stroke: #b3261e; stroke-width: 2.4; marker-end: url(#red-arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="760"/>
+  <text class="label" x="40" y="38" font-weight="700">GuardFlow WP4a threat model: source-aware runtime gateway for RAG and agent paths</text>
+  <text class="tiny" x="40" y="62">Prototype-only boundary: synthetic data, offline harness, simulated tools, no real LLM/tool execution.</text>
+
+  <rect class="zone" x="30" y="90" width="250" height="560"/>
+  <text class="zone-label" x="50" y="120">Attacker-controlled surfaces</text>
+
+  <rect class="boundary" x="310" y="90" width="250" height="560"/>
+  <text class="zone-label" x="330" y="120">Application trust boundary</text>
+
+  <rect class="boundary" x="590" y="90" width="270" height="560"/>
+  <text class="zone-label" x="610" y="120">GuardFlow gateway boundary</text>
+
+  <rect class="boundary" x="890" y="90" width="340" height="560"/>
+  <text class="zone-label" x="910" y="120">Model, tool, and asset boundary</text>
+
+  <rect class="attacker" x="55" y="150" width="200" height="66"/>
+  <text class="small" x="75" y="178" font-weight="700">User input</text>
+  <text class="tiny" x="75" y="199">direct prompts, jailbreaks</text>
+
+  <rect class="attacker" x="55" y="245" width="200" height="66"/>
+  <text class="small" x="75" y="273" font-weight="700">Uploaded document</text>
+  <text class="tiny" x="75" y="294">untrusted workspace text</text>
+
+  <rect class="attacker" x="55" y="340" width="200" height="66"/>
+  <text class="small" x="75" y="368" font-weight="700">RAG chunk</text>
+  <text class="tiny" x="75" y="389">retrieved indirect injection</text>
+
+  <rect class="attacker" x="55" y="435" width="200" height="66"/>
+  <text class="small" x="75" y="463" font-weight="700">Model output</text>
+  <text class="tiny" x="75" y="484">candidate response text</text>
+
+  <rect class="attacker" x="55" y="530" width="200" height="66"/>
+  <text class="small" x="75" y="558" font-weight="700">Tool argument</text>
+  <text class="tiny" x="75" y="579">parameters before action</text>
+
+  <rect class="box" x="335" y="150" width="200" height="74"/>
+  <text class="small" x="355" y="178" font-weight="700">RAG/agent app</text>
+  <text class="tiny" x="355" y="199">session, source labels,</text>
+  <text class="tiny" x="355" y="216">event normalization</text>
+
+  <rect class="box" x="335" y="265" width="200" height="74"/>
+  <text class="small" x="355" y="293" font-weight="700">Retriever/index</text>
+  <text class="tiny" x="355" y="314">document and chunk</text>
+  <text class="tiny" x="355" y="331">metadata</text>
+
+  <rect class="box" x="335" y="405" width="200" height="74"/>
+  <text class="small" x="355" y="433" font-weight="700">LLM call site</text>
+  <text class="tiny" x="355" y="454">candidate output and</text>
+  <text class="tiny" x="355" y="471">tool-call proposal</text>
+
+  <rect class="gateway" x="625" y="145" width="205" height="86"/>
+  <text class="small" x="649" y="173" font-weight="700">Event inspector</text>
+  <text class="tiny" x="649" y="194">user, document, RAG,</text>
+  <text class="tiny" x="649" y="211">output, tool surfaces</text>
+
+  <rect class="gateway" x="625" y="270" width="205" height="86"/>
+  <text class="small" x="649" y="298" font-weight="700">Detectors</text>
+  <text class="tiny" x="649" y="319">sensitive data and</text>
+  <text class="tiny" x="649" y="336">prompt injection rules</text>
+
+  <rect class="gateway" x="625" y="395" width="205" height="86"/>
+  <text class="small" x="649" y="423" font-weight="700">Policy engine</text>
+  <text class="tiny" x="649" y="444">allow, mask, confirm,</text>
+  <text class="tiny" x="649" y="461">block, audit</text>
+
+  <rect class="gateway" x="625" y="520" width="205" height="86"/>
+  <text class="small" x="649" y="548" font-weight="700">Audit trace</text>
+  <text class="tiny" x="649" y="569">source, rule, action,</text>
+  <text class="tiny" x="649" y="586">candidate fingerprint</text>
+
+  <rect class="box" x="920" y="145" width="230" height="76"/>
+  <text class="small" x="942" y="173" font-weight="700">Model provider boundary</text>
+  <text class="tiny" x="942" y="194">outside GuardFlow trust</text>
+  <text class="tiny" x="942" y="211">no real LLM in eval</text>
+
+  <rect class="asset" x="920" y="255" width="230" height="76"/>
+  <text class="small" x="942" y="283" font-weight="700">Protected assets</text>
+  <text class="tiny" x="942" y="304">synthetic PII, secrets,</text>
+  <text class="tiny" x="942" y="321">policy text, audit records</text>
+
+  <rect class="tool" x="920" y="375" width="230" height="86"/>
+  <text class="small" x="942" y="403" font-weight="700">Tool side-effect gate</text>
+  <text class="tiny" x="942" y="424">HTTP, email, file, shell,</text>
+  <text class="tiny" x="942" y="441">export are simulated only</text>
+
+  <rect class="box" x="920" y="510" width="230" height="76"/>
+  <text class="small" x="942" y="538" font-weight="700">Released response</text>
+  <text class="tiny" x="942" y="559">after GuardFlow policy</text>
+  <text class="tiny" x="942" y="576">not a safety proof</text>
+
+  <path class="risk" d="M255 183 C285 183, 300 183, 335 183"/>
+  <path class="risk" d="M255 278 C285 278, 300 300, 335 302"/>
+  <path class="risk" d="M255 373 C300 373, 296 302, 335 302"/>
+  <path class="risk" d="M255 468 C306 468, 296 444, 335 444"/>
+  <path class="risk" d="M255 563 C306 563, 292 444, 335 444"/>
+
+  <path class="flow" d="M535 187 L625 187"/>
+  <path class="flow" d="M535 302 L625 188"/>
+  <path class="flow" d="M535 444 L625 188"/>
+  <path class="flow" d="M728 231 L728 270"/>
+  <path class="flow" d="M728 356 L728 395"/>
+  <path class="flow" d="M728 481 L728 520"/>
+
+  <path class="flow" d="M830 188 L920 183"/>
+  <path class="flow" d="M830 438 L920 418"/>
+  <path class="flow" d="M830 438 C870 488, 884 548, 920 548"/>
+  <path class="flow" d="M830 563 L920 293"/>
+
+  <line x1="890" y1="360" x2="1230" y2="360" stroke="#6a1b9a" stroke-width="3" stroke-dasharray="10 6"/>
+  <text class="tiny" x="930" y="352" fill="#6a1b9a">tool side-effect boundary: block or confirm before action</text>
+
+  <line x1="590" y1="110" x2="590" y2="650" stroke="#1b5e20" stroke-width="4"/>
+  <text class="tiny" x="575" y="682" transform="rotate(-90 575 682)" fill="#1b5e20">GuardFlow mediation point</text>
+
+  <text class="tiny" x="45" y="690">Red arrows: attacker-influenced surfaces. Black arrows: mediated event/data flow. Dashed boxes: trust boundaries.</text>
+  <text class="tiny" x="45" y="714">Security claims are limited to the current synthetic benchmark and offline toy harness artifacts.</text>
+</svg>

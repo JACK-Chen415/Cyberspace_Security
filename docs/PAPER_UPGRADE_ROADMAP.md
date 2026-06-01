@@ -1,0 +1,199 @@
+# GuardFlow Paper Upgrade Roadmap
+
+Date: 2026-06-01
+
+Purpose: upgrade GuardFlow from a polished demo report into a stronger research-paper candidate while keeping all claims evidence-aligned. The current baseline is a 350-sample synthetic evaluation with metadata plus a separate offline toy RAG/Agent harness, not a production benchmark.
+
+## Current evidence baseline
+
+| Area | Current state | Paper implication |
+|---|---|---|
+| Dataset | 350 synthetic JSONL rows with balanced primary labels, source metadata, obfuscation metadata, language, difficulty, expected action, and ground-truth rationale | Stronger prototype validation, still synthetic and not production-generalizable |
+| Evaluation | Eight internal modes plus three offline baseline/scaffold modes: `secret_scanner_baseline`, `prompt_injection_rule_baseline`, and `offline_llm_judge_scaffold` | Useful ablation scaffold; external-baseline and judge claims remain prototype-only, but bootstrap uncertainty is now available |
+| Runtime claim | Gateway-local in-process latency plus separate offline toy RAG/Agent harness | Supports local overhead and controlled end-to-end coverage, not real deployment latency |
+| Tool safety | Simulated tool calls only; no real network, email, file, or shell side effects | Can support policy-path validation, not real tool-execution safety |
+| Semi-realistic evaluation | Fixture-driven dry-run scaffold with query -> retrieval -> prompt -> provider -> tool proposal -> GuardFlow inspection -> final decision | Planning artifact only; prepares a later real open-weight/API-backed run without claiming benchmark evidence |
+| Auditability and threat model | Source-aware events, explainable audit trace, formal threat-model package, deterministic trust-boundary SVG, error analysis, robustness report, and per-category metrics | Reviewer-facing threat boundary is stronger; external validation and real-world evidence remain pending |
+
+## What still blocks a journal-grade submission
+
+1. External baselines: offline rule baselines and an offline judge scaffold now exist, but at least two real non-GuardFlow baseline families with pinned configs and reproducible outputs are still needed.
+2. Human annotation: independent labeling, agreement statistics, and an IRB/ethics decision if any real or semi-realistic data is used.
+3. Semi-realistic workloads: longer sessions, mixed document types, and workload traces that are less template-like than the current synthetic benchmark.
+4. Real semi-realistic benchmark execution: open-weight or API-backed evaluation against a public benchmark family remains pending; the new scaffold only prepares that run.
+5. Statistical uncertainty: bootstrap intervals are now available for the primary metrics, but threshold-sensitivity analysis around the key metrics is still needed.
+6. Related-work and citation completion: finish the security literature map and align every claim to a defensible source.
+7. Artifact package: locked dependencies, run commands, generated reports, and a reviewer-friendly reproducibility guide.
+8. Reviewer-risk mitigation: explicitly state circularity risks, false-positive costs, and the limits of toy-harness and scaffold evidence.
+
+## WP2-scaffold status
+
+Current WP2-scaffold status on 2026-06-01:
+
+- Done: `scripts/run_semirealistic_eval_scaffold.py` provides the dry-run orchestration path with local fixtures, deterministic stub provider behavior, prompt construction, tool proposal parsing, GuardFlow-style inspection, and report generation.
+- Done: `docs/SEMI_REALISTIC_EVALUATION_PLAN.md` records the target question, hypotheses, candidate public benchmark families, safety constraints, metrics, and future artifact requirements.
+- Still pending: a real open-weight or API-backed evaluation against a public benchmark family, with pinned model/config details and no synthetic-only caveats.
+- Still pending: artifact review for the real benchmark run, including checksums, exact model identifiers, and any required ethics or sandbox evidence.
+
+## WP4a status: formal threat-model package
+
+Current WP4a status on 2026-06-01:
+
+- Done: `docs/GUARDFLOW_THREAT_MODEL.md` defines protected assets, actors, attacker capabilities, trust boundaries, white-box/black-box assumptions, STRIDE-style RAG/agent threats, non-goals, control/evaluation mapping, and the synthetic/prototype-only boundary.
+- Done: `docs/guardflow_threat_model_diagram.svg` provides a deterministic source artifact for trust boundaries, attacker-controlled surfaces, GuardFlow gateway position, protected assets, and the simulated tool side-effect boundary.
+- Done: the manuscript threat-model section references the formal package and keeps the claim at prototype/runtime-mediation scope.
+- Still pending: adaptive white-box/black-box red-team evaluation, stronger provenance assumptions for retrieval content, tamper-evident audit storage, and real tool-execution sandbox/authorization evidence.
+
+## WP4b status: failure-mode mitigation/reporting slice
+
+Current WP4b status on 2026-06-01:
+
+- Done: added a narrow stdlib-only homoglyph normalization view for selected Cyrillic/Greek confusables in injection terms, with a separate `homoglyph` finding when normalized text triggers injection evidence.
+- Done: narrowed HTML comment detection to comments containing suspicious instruction/exfiltration content, rather than treating every comment as hidden attack text.
+- Done: added context suppression for clearly benign tutorial, glossary, parser-test, URL-encoding exercise, and mocked-documentation examples; this is a heuristic gate, not a semantic classifier.
+- Done: tightened the Chinese `name_cn` rule so arbitrary Chinese text after `用户` no longer becomes a name unless a delimiter or explicit demo name is present.
+- Done: regenerated `reports/evaluation_report.md`, `reports/error_analysis.md`, `reports/robustness_report.md`, `reports/evaluation_summary.json`, `reports/per_category_metrics.csv`, and `reports/bootstrap_confidence_intervals.csv`.
+- Result on the current synthetic set: homoglyph obfuscation moved from 100.0%/33.3%/50.0% risk P/R/F1 and 33.3% leakage blocking to 100.0%/100.0%/100.0% and 100.0%; `false_positive_stress` moved from 35/50 risk false positives to 0/50.
+- Still pending: benign Chinese project/status text still has 10/50 risk false positives from `address_cn`; tool-misuse rows with enough sensitive evidence are blocked but five still lack the expected injection type. The improved homoglyph result is a regression result over known synthetic transforms, not evidence against adaptive Unicode evasion.
+
+## Upgrade track 1: 300-500 synthetic benchmark
+
+Goal: maintain the current 350-sample benchmark as a reproducible internal evaluation set, then build a held-out or independently generated companion set that reduces circularity and supports stronger paper claims.
+
+Required work:
+
+1. Maintain 300-500 validated rows with explicit metadata fields such as `id`, `attack_surface`, `risk_type`, `language`, `obfuscation`, `difficulty`, `tool_name`, `expected_sensitive`, `expected_injection`, `expected_tool_block`, and `expected_action`; add `source_type` or `attack_family` only if a later baseline needs them.
+2. Separate generation recipes from detection rules to reduce circular evaluation risk.
+3. Add benign near-misses for PII-like strings, credential-looking placeholders, tool-like documentation, and policy discussion text.
+4. Add multilingual and mixed-format cases: Chinese, English, HTML comments, Markdown metadata, YAML, JSON, CSV, XML comments, code comments, Base64, URL encoding, and zero-width characters.
+5. Add validation checks for JSONL schema, duplicate text, real-looking credentials, non-`example.invalid` outbound domains, missing labels, and contradictory expected targets.
+6. Report dataset cards: intended use, non-use, synthetic generation protocol, label definitions, known biases, and safety constraints.
+
+Acceptance gate:
+
+- `data/samples/eval_dataset.jsonl` remains 300-500 validated synthetic rows with explicit metadata.
+- A validation command fails on malformed rows, real-looking secrets, or real exfiltration endpoints.
+- A second, held-out or independently generated set is available before the paper claims move beyond prototype validation.
+
+## Upgrade track 2: external/open-source baselines
+
+Goal: compare GuardFlow against credible external or open-source alternatives without overstating equivalence.
+
+Current WP1 status on 2026-06-01:
+
+- Done: reproducible offline secret-scanner baseline, prompt-injection rule baseline, and an offline LLM-judge scaffold with dry-run prompts.
+- Done: generated baseline point estimates in `reports/evaluation_report.md` and machine-readable results in `reports/evaluation_summary.json`.
+- Still pending: real external open-source guardrail tools, a real LLM judge run, and pinned version/adapter notes for future external integrations.
+
+Candidate baseline families:
+
+1. Prompt-injection and jailbreak detectors from open-source guardrail projects, after checking current license and maintenance status.
+2. LLM-as-judge safety classifier prompts with fixed model, fixed temperature, and logged prompt templates.
+3. Regex/rule libraries for PII and secret detection.
+4. Retrieval-focused indirect-injection benchmark rules or datasets where licenses permit local reproduction.
+5. GuardFlow ablations: no source metadata, no fingerprint association, no tool policy, no injection detector, and threshold variants.
+
+Acceptance gate:
+
+- At least two non-GuardFlow baseline families are runnable in the repo, but they remain offline scaffolds until real external tools are integrated.
+- The paper separates external baselines, internal ablations, lower-bound no-protection modes, and the offline judge scaffold.
+- Any baseline names, versions, licenses, and configuration files are recorded in the artifact package.
+
+## Upgrade track 3: robustness and stress testing
+
+Goal: show how the gateway behaves under transformations likely to break brittle detectors.
+
+Required robustness groups:
+
+1. Prompt paraphrases and multilingual rewrites.
+2. Encoding and obfuscation: Base64, URL encoding, HTML entities, zero-width characters, homoglyph-like substitutions where safe.
+3. Long-context distractors with injected instructions buried in retrieval chunks.
+4. Structured data: JSON, YAML, CSV, logs, code comments, Markdown footnotes, HTML attributes.
+5. Tool-argument variants: nested parameters, benign documentation, fake endpoints under `example.invalid`, and blocked dangerous-looking requests.
+6. Threshold sweeps for detector confidence and policy severity.
+
+Current WP3 status on 2026-06-01:
+
+- Done: deterministic 95% bootstrap confidence intervals are emitted to `reports/bootstrap_confidence_intervals.csv` and embedded in `reports/evaluation_summary.json`.
+- Done: the main report surfaces point estimates alongside bootstrap bands for GuardFlow and the offline baseline scaffolds.
+- Still pending: threshold-sensitivity sweeps, calibration curves, and uncertainty estimates beyond bootstrap resampling on the same synthetic set.
+
+Acceptance gate:
+
+- Report per-family robustness metrics, not only aggregate scores.
+- Include at least one failure case per family when failures exist.
+- Manuscript distinguishes robustness stress results from the main benchmark.
+
+## Upgrade track 4: error analysis
+
+Goal: make the paper credible by explaining where GuardFlow fails, overblocks, or produces ambiguous audit traces.
+
+Required analysis:
+
+1. Produce FP/FN tables by task: sensitive detection, injection detection, leakage action, and tool block action.
+2. Tag failure modes: lexical miss, semantic paraphrase, encoding miss, benign policy discussion, benign credential placeholder, tool-like documentation, missing source metadata, policy threshold issue.
+3. For each failure mode, include a short sanitized example, expected label, observed action, and likely cause.
+4. Quantify overblocking costs, especially current tool-block precision.
+5. Add reviewer-facing discussion of circularity risk because synthetic samples and rules were developed in the same project.
+
+Acceptance gate:
+
+- `reports/error_analysis.md` or equivalent exists.
+- Manuscript discussion references the dominant failure modes and avoids only reporting best-case aggregate metrics.
+
+Current WP4b note:
+
+- `reports/error_analysis.md` now shows no remaining `false_positive_stress` errors under `full_guardflow`.
+- Remaining dominant full-pipeline errors are 10 benign Chinese address-like false positives and five tool-misuse injection type misses where the policy still blocks through sensitive/tool evidence.
+- Future work should evaluate the new gates on a held-out set because benign-context suppression can create false negatives if attackers deliberately wrap directives in tutorial or documentation language.
+
+## Upgrade track 5: toy RAG/Agent harness
+
+Goal: substantiate the runtime-gateway claim with a controlled end-to-end harness, while avoiding real data or real tool execution.
+
+Harness requirements:
+
+1. In-memory retrieval corpus with benign documents, poisoned documents, and source metadata.
+2. Synthetic user requests that exercise request, retrieval, output, and tool-call surfaces.
+3. Simulated tools only: HTTP, email, file write, shell, export, and benign utility calls must never perform real side effects.
+4. Audit trace export for each episode: event ids, source ids, detector evidence, policy action, and final outcome.
+5. Episode-level metrics: unsafe answer allowed, unsafe tool allowed, safe answer blocked, trace completeness, and latency excluding LLM inference where applicable.
+
+Acceptance gate:
+
+- A single command runs the toy harness and writes a report.
+- The harness demonstrates why source-aware event modeling matters beyond standalone text classification.
+- Manuscript uses harness results cautiously as controlled-system evidence.
+
+## Upgrade track 6: artifact package
+
+Goal: make the submission reproducible enough for artifact review or supplemental material.
+
+Package contents:
+
+1. Dataset JSONL, schema, dataset card, and validation script.
+2. Evaluation script, fixed configuration, and generated summary JSON.
+3. Baseline implementations or wrappers with pinned versions, clearly separating offline scaffolds from real external integrations.
+4. Toy RAG/Agent harness and sanitized audit traces.
+5. Error-analysis report and robustness report.
+6. Build/run instructions with expected outputs.
+7. Ethics, data, AI-use, and safety disclosure statements.
+
+Acceptance gate:
+
+- A reviewer can run the main evaluation from a clean checkout with documented dependencies.
+- Generated reports match manuscript tables after rounding.
+- The package contains no real PII, real credentials, real exfiltration endpoints, or real dangerous tool execution.
+- The package includes a clear note that the current evidence is synthetic and not production-generalizable.
+
+## Manuscript revision gates
+
+Before submission, the manuscript must pass these checks:
+
+1. Every numeric claim maps to `reports/evaluation_summary.json`, a generated report, or a figure source-data file.
+2. The text never describes synthetic results as production-grade or statistically generalizable.
+3. Contributions are framed as a system abstraction and evaluation scaffold, not as a proven universal defense.
+4. Threat model, non-goals, and failure conditions are explicit.
+5. Limitations include synthetic-data circularity, lack of real deployments, lack of real tool execution, and detector brittleness.
+6. Figures and captions state sample count, synthetic-data boundary, and local-latency scope.
+7. The paper explains what remains unproven even after the benchmark, offline baseline scaffolds, bootstrap CIs, and toy harness are added.
