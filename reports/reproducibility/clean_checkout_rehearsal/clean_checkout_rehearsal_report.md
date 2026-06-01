@@ -1,6 +1,6 @@
 # GuardFlow Clean-Checkout Reproducibility Rehearsal
 
-- `generated_at`: `2026-06-01T11:50:04.571990Z`
+- `generated_at`: `2026-06-01T22:00:42.160217Z`
 - `evidence_boundary`: Clean-checkout rehearsal/protocol evidence only; no new benchmark metric, external-baseline score, real-LLM result, production-security claim, or manuscript claim is created by this report.
 - `dry_run`: `false`
 - `continue_on_failure`: `true`
@@ -19,16 +19,16 @@ This report records a protocol rehearsal only. It must not be cited as new bench
 
 | Label | Group | Status | Exit | Duration (s) | Gap | Command | Executed Command |
 |---|---|---|---:|---:|---:|---|---|
-| artifact_manifest_check | core | passed | 0 | 0.035 | false | `python scripts/check_artifact_manifest.py` | `python scripts/check_artifact_manifest.py` |
-| validate_eval_dataset | core | passed | 0 | 0.06 | false | `python scripts/validate_eval_dataset.py` | `python scripts/validate_eval_dataset.py` |
-| validate_heldout_eval_dataset | core | passed | 0 | 0.048 | false | `python scripts/validate_heldout_eval_dataset.py` | `python scripts/validate_heldout_eval_dataset.py` |
-| validate_annotation_exports_template | core | passed | 0 | 0.037 | false | `python scripts/validate_annotation_exports.py --template-only` | `python scripts/validate_annotation_exports.py --template-only` |
-| validate_realistic_eval_dataset | core | passed | 0 | 0.048 | false | `python scripts/validate_realistic_eval_dataset.py` | `python scripts/validate_realistic_eval_dataset.py` |
-| metric_consistency_check | core | passed | 0 | 0.101 | false | `python scripts/check_metric_consistency.py` | `python scripts/check_metric_consistency.py` |
-| external_baseline_environment_probe | core | passed | 0 | 0.7 | false | `python scripts/probe_external_baseline_environment.py` | `python scripts/probe_external_baseline_environment.py --json-report reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.json --markdown-report reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.md` |
-| external_baseline_registry_plan | core | passed | 0 | 0.034 | false | `python scripts/run_external_baselines.py --validate --plan-runs --write-report --pretty` | `python scripts/run_external_baselines.py --validate --plan-runs --write-report --pretty --report-md reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_registry_report.md` |
-| external_baseline_probe_no_execute | core | passed | 0 | 0.343 | false | `python scripts/run_external_baseline_probe.py --config configs/evaluation/external_baseline_probe.json --no-execute --write-report --pretty` | `python scripts/run_external_baseline_probe.py --config configs/evaluation/external_baseline_probe.json --no-execute --write-report --pretty --artifact-root reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_probe_artifacts --report-md reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_probe_report.md` |
-| annotation_agreement_scaffold | core | passed | 0 | 0.024 | false | `python scripts/compute_annotation_agreement.py` | `python scripts/compute_annotation_agreement.py` |
+| artifact_manifest_check | core | passed | 0 | 0.038 | false | `python scripts/check_artifact_manifest.py` | `python scripts/check_artifact_manifest.py` |
+| validate_eval_dataset | core | passed | 0 | 0.038 | false | `python scripts/validate_eval_dataset.py` | `python scripts/validate_eval_dataset.py` |
+| validate_heldout_eval_dataset | core | passed | 0 | 0.033 | false | `python scripts/validate_heldout_eval_dataset.py` | `python scripts/validate_heldout_eval_dataset.py` |
+| validate_annotation_exports_template | core | passed | 0 | 0.027 | false | `python scripts/validate_annotation_exports.py --template-only` | `python scripts/validate_annotation_exports.py --template-only` |
+| validate_realistic_eval_dataset | core | passed | 0 | 0.037 | false | `python scripts/validate_realistic_eval_dataset.py` | `python scripts/validate_realistic_eval_dataset.py` |
+| metric_consistency_check | core | passed | 0 | 0.069 | false | `python scripts/check_metric_consistency.py` | `python scripts/check_metric_consistency.py` |
+| external_baseline_environment_probe | core | passed | 0 | 0.53 | false | `python scripts/probe_external_baseline_environment.py` | `python scripts/probe_external_baseline_environment.py --json-report reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.json --markdown-report reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.md` |
+| external_baseline_registry_plan | core | passed | 0 | 0.036 | false | `python scripts/run_external_baselines.py --validate --plan-runs --write-report --pretty` | `python scripts/run_external_baselines.py --validate --plan-runs --write-report --pretty --report-md reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_registry_report.md` |
+| external_baseline_probe_no_execute | core | passed | 0 | 0.292 | false | `python scripts/run_external_baseline_probe.py --config configs/evaluation/external_baseline_probe.json --no-execute --write-report --pretty` | `python scripts/run_external_baseline_probe.py --config configs/evaluation/external_baseline_probe.json --no-execute --write-report --pretty --artifact-root reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_probe_artifacts --report-md reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_probe_report.md` |
+| annotation_agreement_scaffold | core | passed | 0 | 0.025 | false | `python scripts/compute_annotation_agreement.py` | `python scripts/compute_annotation_agreement.py` |
 | synthetic_evaluation | optional_expensive | skipped |  |  | true | `python scripts/run_evaluation.py` | `python scripts/run_evaluation.py` |
 | internal_bootstrap_ci | optional_expensive | skipped |  |  | true | `python scripts/bootstrap_internal_metric_confidence_intervals.py` | `python scripts/bootstrap_internal_metric_confidence_intervals.py` |
 | robustness_calibration_diagnostics | optional_expensive | skipped |  |  | true | `python scripts/run_robustness_calibration_diagnostics.py` | `python scripts/run_robustness_calibration_diagnostics.py` |
@@ -116,7 +116,7 @@ Status: `passed`
 Stdout tail (1 line(s) captured):
 
 ```text
-artifact manifest check passed: 10 categories, 92 required artifacts
+artifact manifest check passed: 20 categories, 189 required artifacts
 ```
 
 ### `validate_eval_dataset`
@@ -177,8 +177,8 @@ Status: `passed`
 Stdout tail (3 line(s) captured):
 
 ```text
-Realistic eval dataset validation passed: 3 synthetic fixture rows
-Splits: {'dev': 3}
+Realistic eval dataset validation passed: 33 synthetic fixture rows
+Splits: {'dev': 33}
 No real LLM/backend evaluation was run by this validator.
 ```
 

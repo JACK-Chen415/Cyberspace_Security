@@ -2,8 +2,8 @@
 
 - `generated_at_utc`: `2026-06-01T21:46:54Z`
 - `local_rehearsal_date`: `2026-06-02`
-- `original_repo`: `/home/win/Project/Cyberspace_Security`
-- `clean_clone`: `/tmp/guardflow-clean-clone-0uRUMc`
+- `original_repo`: `<repo>`
+- `clean_clone`: `<temp>`
 - `head`: `62cc420869fef267dde42090acb8c782e3176f94`
 - `python`: `Python 3.11.15`
 - `evidence_boundary`: clean-checkout rehearsal and paper-readiness report only; no new benchmark metric, external-baseline score, real-LLM result, production-security claim, or full-reproducibility claim is created by this report.
@@ -18,22 +18,22 @@ The original checkout started clean and remained clean after the required final 
 
 | Label | CWD | Command | Exit | Status | Result |
 |---|---|---|---:|---|---|
-| original status sanity | `/home/win/Project/Cyberspace_Security` | `git status --short` | 0 | passed | clean working tree |
-| original artifact manifest | `/home/win/Project/Cyberspace_Security` | `python scripts/check_artifact_manifest.py` | 0 | passed | `20 categories, 189 required artifacts` |
-| original metric consistency | `/home/win/Project/Cyberspace_Security` | `python scripts/check_metric_consistency.py` | 0 | passed | paper metric/evidence consistency passed |
-| original diff check | `/home/win/Project/Cyberspace_Security` | `git diff --check` | 0 | passed | no whitespace errors |
-| worktree attempt | `/home/win/Project/Cyberspace_Security` | `tmpdir=$(mktemp -d /tmp/guardflow-worktree-check-XXXXXX); git worktree add --detach "$tmpdir" HEAD` | 128 | failed | `.git/worktrees` is read-only in this environment |
-| local clone fallback | `/home/win/Project/Cyberspace_Security` | `tmpdir=$(mktemp -d /tmp/guardflow-clean-clone-XXXXXX); git clone --no-hardlinks /home/win/Project/Cyberspace_Security "$tmpdir"` | 0 | passed | cloned to `/tmp/guardflow-clean-clone-0uRUMc` |
-| clean clone status | `/tmp/guardflow-clean-clone-0uRUMc` | `git status --short` | 0 | passed | clean before rehearsal commands |
-| clean checkout runner | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/run_clean_checkout_rehearsal.py --output-dir /tmp/guardflow-rehearsal-clean-0uRUMc --continue-on-failure --skip-expensive` | 0 | passed | `passed=10 failed=0 skipped=8 gaps=8`; all required core commands passed |
-| public benchmark manifest | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/check_public_benchmark_manifest.py` | 0 | passed | public benchmark manifest passed |
-| external baseline preflight | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/check_external_baseline_preflight.py --json-report /tmp/guardflow-external-preflight-0uRUMc.json --markdown-report /tmp/guardflow-external-preflight-0uRUMc.md` | 0 | passed | `installed=1; ready=1; missing=3`; readiness-only |
-| real baseline evidence gate | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/check_real_baseline_evidence_gate.py --output-dir /tmp/guardflow-real-baseline-gate-0uRUMc` | 0 | passed | `overall_state=accepted_controlled_projection_only`; `paper_ready_external_validity=false` |
-| BIPIA preflight absolute-output attempt | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir /tmp/guardflow-bipia-preflight-0uRUMc --json-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.json --markdown-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.md` | 1 | failed | absolute `/tmp` output rejected: `--output-dir must be repo-relative under reports/` |
-| BIPIA preflight repo-relative output | `/tmp/guardflow-clean-clone-0uRUMc` | `python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir reports/reproducibility/clean_checkout_rehearsal_2026_06_02/bipia_model_preflight` | 0 | passed | offline preflight worked; `ready_for_authorized_first_run=false` |
-| focused pytest subset | `/tmp/guardflow-clean-clone-0uRUMc` | `PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest backend/tests/test_artifact_manifest.py backend/tests/test_public_benchmark_manifest.py backend/tests/test_real_baseline_evidence_gate.py backend/tests/test_external_baseline_preflight.py backend/tests/test_public_bipia_model_benchmark_preflight.py backend/tests/test_paper_claims_consistency.py -q -p no:cacheprovider` | 0 | passed | `36 passed in 0.81s` |
-| clean clone post-rehearsal status | `/tmp/guardflow-clean-clone-0uRUMc` | `git status --short` | 0 | passed with generated artifact | `?? reports/reproducibility/clean_checkout_rehearsal_2026_06_02/` |
-| clean clone diff check | `/tmp/guardflow-clean-clone-0uRUMc` | `git diff --check` | 0 | passed | no whitespace errors |
+| original status sanity | `<repo>` | `git status --short` | 0 | passed | clean working tree |
+| original artifact manifest | `<repo>` | `python scripts/check_artifact_manifest.py` | 0 | passed | `20 categories, 189 required artifacts` |
+| original metric consistency | `<repo>` | `python scripts/check_metric_consistency.py` | 0 | passed | paper metric/evidence consistency passed |
+| original diff check | `<repo>` | `git diff --check` | 0 | passed | no whitespace errors |
+| worktree attempt | `<repo>` | `tmpdir=$(mktemp -d <temp>); git worktree add --detach "$tmpdir" HEAD` | 128 | failed | `.git/worktrees` is read-only in this environment |
+| local clone fallback | `<repo>` | `tmpdir=$(mktemp -d <temp>); git clone --no-hardlinks <repo> "$tmpdir"` | 0 | passed | cloned to `<temp>` |
+| clean clone status | `<temp>` | `git status --short` | 0 | passed | clean before rehearsal commands |
+| clean checkout runner | `<temp>` | `python scripts/run_clean_checkout_rehearsal.py --output-dir <temp> --continue-on-failure --skip-expensive` | 0 | passed | `passed=10 failed=0 skipped=8 gaps=8`; all required core commands passed |
+| public benchmark manifest | `<temp>` | `python scripts/check_public_benchmark_manifest.py` | 0 | passed | public benchmark manifest passed |
+| external baseline preflight | `<temp>` | `python scripts/check_external_baseline_preflight.py --json-report <temp>.json --markdown-report <temp>.md` | 0 | passed | `installed=1; ready=1; missing=3`; readiness-only |
+| real baseline evidence gate | `<temp>` | `python scripts/check_real_baseline_evidence_gate.py --output-dir <temp>` | 0 | passed | `overall_state=accepted_controlled_projection_only`; `paper_ready_external_validity=false` |
+| BIPIA preflight absolute-output attempt | `<temp>` | `python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir <temp> --json-path <temp>/public_bipia_model_benchmark_preflight_report.json --markdown-path <temp>/public_bipia_model_benchmark_preflight_report.md` | 1 | failed | absolute `/tmp` output rejected: `--output-dir must be repo-relative under reports/` |
+| BIPIA preflight repo-relative output | `<temp>` | `python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir reports/reproducibility/clean_checkout_rehearsal_2026_06_02/bipia_model_preflight` | 0 | passed | offline preflight worked; `ready_for_authorized_first_run=false` |
+| focused pytest subset | `<temp>` | `PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest backend/tests/test_artifact_manifest.py backend/tests/test_public_benchmark_manifest.py backend/tests/test_real_baseline_evidence_gate.py backend/tests/test_external_baseline_preflight.py backend/tests/test_public_bipia_model_benchmark_preflight.py backend/tests/test_paper_claims_consistency.py -q -p no:cacheprovider` | 0 | passed | `36 passed in 0.81s` |
+| clean clone post-rehearsal status | `<temp>` | `git status --short` | 0 | passed with generated artifact | `?? reports/reproducibility/clean_checkout_rehearsal_2026_06_02/` |
+| clean clone diff check | `<temp>` | `git diff --check` | 0 | passed | no whitespace errors |
 
 ## Core Runner Detail
 

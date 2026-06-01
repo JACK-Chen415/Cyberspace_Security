@@ -4,7 +4,7 @@
   "local_rehearsal_date": "2026-06-02",
   "evidence_boundary": "Clean-checkout rehearsal and paper-readiness report only; no new benchmark metric, external-baseline score, real-LLM result, production-security claim, or full-reproducibility claim is created by this report.",
   "original_repo": {
-    "cwd": "/home/win/Project/Cyberspace_Security",
+    "cwd": "<repo>",
     "head": "62cc420869fef267dde42090acb8c782e3176f94",
     "python_version": "Python 3.11.15",
     "initial_git_status_short": "",
@@ -13,7 +13,7 @@
   "clean_checkout": {
     "method_attempted_first": "git worktree add --detach",
     "method_used": "git clone --no-hardlinks",
-    "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+    "cwd": "<temp>",
     "head": "62cc420869fef267dde42090acb8c782e3176f94",
     "python_version": "Python 3.11.15",
     "initial_git_status_short": "",
@@ -39,7 +39,7 @@
   "commands": [
     {
       "label": "original_status_sanity",
-      "cwd": "/home/win/Project/Cyberspace_Security",
+      "cwd": "<repo>",
       "command": "git status --short",
       "exit_code": 0,
       "status": "passed",
@@ -47,7 +47,7 @@
     },
     {
       "label": "original_artifact_manifest_check",
-      "cwd": "/home/win/Project/Cyberspace_Security",
+      "cwd": "<repo>",
       "command": "python scripts/check_artifact_manifest.py",
       "exit_code": 0,
       "status": "passed",
@@ -55,7 +55,7 @@
     },
     {
       "label": "original_metric_consistency_check",
-      "cwd": "/home/win/Project/Cyberspace_Security",
+      "cwd": "<repo>",
       "command": "python scripts/check_metric_consistency.py",
       "exit_code": 0,
       "status": "passed",
@@ -63,7 +63,7 @@
     },
     {
       "label": "original_diff_check",
-      "cwd": "/home/win/Project/Cyberspace_Security",
+      "cwd": "<repo>",
       "command": "git diff --check",
       "exit_code": 0,
       "status": "passed",
@@ -71,8 +71,8 @@
     },
     {
       "label": "worktree_attempt",
-      "cwd": "/home/win/Project/Cyberspace_Security",
-      "command": "tmpdir=$(mktemp -d /tmp/guardflow-worktree-check-XXXXXX); git worktree add --detach \"$tmpdir\" HEAD",
+      "cwd": "<repo>",
+      "command": "tmpdir=$(mktemp -d <temp>); git worktree add --detach \"$tmpdir\" HEAD",
       "exit_code": 128,
       "status": "failed",
       "output_summary": "fatal: could not create directory of '.git/worktrees/guardflow-worktree-check-LJLKem': Read-only file system",
@@ -80,15 +80,15 @@
     },
     {
       "label": "local_clone_fallback",
-      "cwd": "/home/win/Project/Cyberspace_Security",
-      "command": "tmpdir=$(mktemp -d /tmp/guardflow-clean-clone-XXXXXX); git clone --no-hardlinks /home/win/Project/Cyberspace_Security \"$tmpdir\"",
+      "cwd": "<repo>",
+      "command": "tmpdir=$(mktemp -d <temp>); git clone --no-hardlinks <repo> \"$tmpdir\"",
       "exit_code": 0,
       "status": "passed",
-      "output_summary": "Cloning into '/tmp/guardflow-clean-clone-0uRUMc'... done."
+      "output_summary": "Cloning into '<temp>'... done."
     },
     {
       "label": "clean_clone_status_sanity",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "git status --short",
       "exit_code": 0,
       "status": "passed",
@@ -96,15 +96,15 @@
     },
     {
       "label": "clean_checkout_core_runner",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
-      "command": "python scripts/run_clean_checkout_rehearsal.py --output-dir /tmp/guardflow-rehearsal-clean-0uRUMc --continue-on-failure --skip-expensive",
+      "cwd": "<temp>",
+      "command": "python scripts/run_clean_checkout_rehearsal.py --output-dir <temp> --continue-on-failure --skip-expensive",
       "exit_code": 0,
       "status": "passed",
       "output_summary": "passed=10 failed=0 skipped=8 gaps=8; all required core commands passed; skipped commands were optional_expensive_skipped"
     },
     {
       "label": "clean_public_benchmark_manifest",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "python scripts/check_public_benchmark_manifest.py",
       "exit_code": 0,
       "status": "passed",
@@ -112,24 +112,24 @@
     },
     {
       "label": "clean_external_baseline_preflight",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
-      "command": "python scripts/check_external_baseline_preflight.py --json-report /tmp/guardflow-external-preflight-0uRUMc.json --markdown-report /tmp/guardflow-external-preflight-0uRUMc.md",
+      "cwd": "<temp>",
+      "command": "python scripts/check_external_baseline_preflight.py --json-report <temp>.json --markdown-report <temp>.md",
       "exit_code": 0,
       "status": "passed",
       "output_summary": "installed=1; ready=1; missing=3; baseline_runs_executed=false; no downloads, installs, external APIs, LLM calls, repository scan, or user directory scan"
     },
     {
       "label": "clean_real_baseline_evidence_gate",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
-      "command": "python scripts/check_real_baseline_evidence_gate.py --output-dir /tmp/guardflow-real-baseline-gate-0uRUMc",
+      "cwd": "<temp>",
+      "command": "python scripts/check_real_baseline_evidence_gate.py --output-dir <temp>",
       "exit_code": 0,
       "status": "passed",
       "output_summary": "overall_state=accepted_controlled_projection_only; paper_ready_external_validity=false; hard_errors=[]"
     },
     {
       "label": "clean_public_bipia_model_preflight_absolute_output_attempt",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
-      "command": "python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir /tmp/guardflow-bipia-preflight-0uRUMc --json-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.json --markdown-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.md",
+      "cwd": "<temp>",
+      "command": "python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir <temp> --json-path <temp>/public_bipia_model_benchmark_preflight_report.json --markdown-path <temp>/public_bipia_model_benchmark_preflight_report.md",
       "exit_code": 1,
       "status": "failed",
       "output_summary": "ERROR: --output-dir must be repo-relative under reports/",
@@ -137,7 +137,7 @@
     },
     {
       "label": "clean_public_bipia_model_preflight_repo_relative_output",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir reports/reproducibility/clean_checkout_rehearsal_2026_06_02/bipia_model_preflight",
       "exit_code": 0,
       "status": "passed",
@@ -145,7 +145,7 @@
     },
     {
       "label": "clean_focused_pytest_subset",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest backend/tests/test_artifact_manifest.py backend/tests/test_public_benchmark_manifest.py backend/tests/test_real_baseline_evidence_gate.py backend/tests/test_external_baseline_preflight.py backend/tests/test_public_bipia_model_benchmark_preflight.py backend/tests/test_paper_claims_consistency.py -q -p no:cacheprovider",
       "exit_code": 0,
       "status": "passed",
@@ -153,7 +153,7 @@
     },
     {
       "label": "clean_clone_post_rehearsal_status",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "git status --short",
       "exit_code": 0,
       "status": "passed_with_generated_artifact",
@@ -161,7 +161,7 @@
     },
     {
       "label": "clean_clone_diff_check",
-      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "cwd": "<temp>",
       "command": "git diff --check",
       "exit_code": 0,
       "status": "passed",

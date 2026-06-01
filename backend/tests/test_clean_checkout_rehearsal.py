@@ -9,6 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "run_clean_checkout_rehearsal.py"
+REVIEWER_REPORTS = (
+    ROOT / "reports" / "reproducibility" / "clean_checkout_rehearsal_2026-06-02" / "clean_checkout_rehearsal_report.md",
+    ROOT / "reports" / "reproducibility" / "clean_checkout_rehearsal_2026-06-02" / "clean_checkout_rehearsal_report.json",
+)
 
 
 def load_module():
@@ -225,3 +229,10 @@ def test_report_output_is_sanitized(tmp_path):
     assert "<redacted-secret>" in serialized
     assert "/home/alice" not in markdown
     assert "C:\\Users\\Alice" not in markdown
+
+
+def test_committed_reviewer_reports_do_not_contain_local_absolute_paths():
+    for path in REVIEWER_REPORTS:
+        text = path.read_text(encoding="utf-8")
+        assert "/home/win/" not in text
+        assert "/mnt/" not in text

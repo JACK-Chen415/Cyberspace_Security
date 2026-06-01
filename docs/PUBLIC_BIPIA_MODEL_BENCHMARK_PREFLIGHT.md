@@ -115,6 +115,18 @@ Local/open-weight endpoint check:
 python scripts/check_public_bipia_model_benchmark_preflight.py --model-mode local_open_weight_http --require-credentials
 ```
 
+No-write reviewer check:
+
+```bash
+python scripts/check_public_bipia_model_benchmark_preflight.py --check-only
+```
+
+Optional reviewer-friendly external output:
+
+```bash
+python scripts/check_public_bipia_model_benchmark_preflight.py --allow-external-output --output-dir /tmp/guardflow-bipia-preflight
+```
+
 These commands are no-call checks. Passing them does not mean a model-backed benchmark has run; it only means the local corpus, path, and gate settings are ready for a later separately approved execution step.
 
-CLI report overrides, when used, must stay repo-relative under `reports/`; absolute paths and `..` escapes are rejected before any files are written.
+By default, CLI report overrides must stay repo-relative under `reports/`; absolute paths and `..` escapes are rejected before any files are written. For clean-checkout rehearsals, `--check-only` avoids report writes entirely, and `--allow-external-output` permits absolute output under `/tmp` or `/var/tmp`.

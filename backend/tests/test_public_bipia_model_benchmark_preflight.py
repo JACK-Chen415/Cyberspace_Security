@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "check_public_bipia_model_benchmark_preflight.py"
 CONFIG = ROOT / "configs" / "evaluation" / "public_bipia_model_benchmark_preflight.json"
 TEST_REPORT_ROOT = ROOT / "reports" / "public_bipia_model_benchmark_preflight_test_runs"
+DEFAULT_REPORT_JSON = ROOT / "reports" / "public_bipia_model_benchmark_preflight" / "public_bipia_model_benchmark_preflight_report.json"
+DEFAULT_REPORT_MD = ROOT / "reports" / "public_bipia_model_benchmark_preflight" / "public_bipia_model_benchmark_preflight_report.md"
 
 
 def repo_relative(path: Path) -> str:
@@ -152,6 +154,48 @@ def test_preflight_rejects_absolute_output_dir_before_writing(tmp_path):
     assert completed.returncode != 0
     assert "ERROR: --output-dir must be repo-relative under reports/" in completed.stdout
     assert not output_dir.exists()
+
+
+def test_preflight_allows_opt_in_external_tmp_output(tmp_path):
+    output_dir = tmp_path / "preflight"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--allow-external-output",
+            "--output-dir",
+            str(output_dir),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    json_path = output_dir / "public_bipia_model_benchmark_preflight_report.json"
+    md_path = output_dir / "public_bipia_model_benchmark_preflight_report.md"
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+
+    assert json_path.exists()
+    assert md_path.exists()
+    assert report["ready_for_authorized_first_run"] is False
+    assert "public BIPIA model preflight report written" in completed.stdout
+
+
+def test_preflight_check_only_avoids_default_report_writes():
+    before_json = DEFAULT_REPORT_JSON.read_text(encoding="utf-8")
+    before_md = DEFAULT_REPORT_MD.read_text(encoding="utf-8")
+    completed = subprocess.run(
+        [sys.executable, str(SCRIPT), "--check-only"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    assert "checked without writing reports" in completed.stdout
+    assert DEFAULT_REPORT_JSON.read_text(encoding="utf-8") == before_json
+    assert DEFAULT_REPORT_MD.read_text(encoding="utf-8") == before_md
 
 
 @pytest.mark.parametrize(

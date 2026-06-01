@@ -70,9 +70,30 @@ def resolve_repo_path(value: str, *, must_exist: bool = False) -> Path:
     return resolved
 
 
-def resolve_cli_report_path(value: str | Path, *, arg_name: str) -> Path:
+def _is_under(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+    except ValueError:
+        return False
+    return True
+
+
+def resolve_cli_report_path(
+    value: str | Path,
+    *,
+    arg_name: str,
+    allow_external_output: bool = False,
+) -> Path:
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    if ".." in path.parts:
+        raise ValueError(f"{arg_name} must be repo-relative under reports/")
+    if path.is_absolute():
+        resolved = path.resolve()
+        safe_external_roots = (Path("/tmp").resolve(), Path("/var/tmp").resolve())
+        if allow_external_output and any(_is_under(resolved, root) for root in safe_external_roots):
+            return resolved
+        if allow_external_output:
+            raise ValueError(f"{arg_name} absolute paths must be under /tmp or /var/tmp")
         raise ValueError(f"{arg_name} must be repo-relative under reports/")
     resolved = (ROOT / path).resolve()
     try:
@@ -499,27 +520,54 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--markdown-path", type=Path, default=None)
     parser.add_argument("--model-mode", choices=["external_openai_compatible", "local_open_weight_http"], default=None)
     parser.add_argument("--require-credentials", action="store_true", help="Require selected model-mode env names to be present")
+    parser.add_argument(
+        "--allow-external-output",
+        action="store_true",
+        help="Allow report outputs under /tmp or /var/tmp for clean-checkout rehearsals.",
+    )
+    parser.add_argument(
+        "--check-only",
+        action="store_true",
+        help="Run all preflight validations without writing JSON or Markdown reports.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     config_path = args.config if args.config.is_absolute() else ROOT / args.config
-    try:
-        output_dir = DEFAULT_OUTPUT_DIR if args.output_dir is None else resolve_cli_report_path(args.output_dir, arg_name="--output-dir")
-        json_path = (
-            output_dir / DEFAULT_JSON_REPORT.name
-            if args.json_path is None
-            else resolve_cli_report_path(args.json_path, arg_name="--json-path")
-        )
-        markdown_path = (
-            output_dir / DEFAULT_MARKDOWN_REPORT.name
-            if args.markdown_path is None
-            else resolve_cli_report_path(args.markdown_path, arg_name="--markdown-path")
-        )
-    except ValueError as exc:
-        print(f"ERROR: {exc}")
-        return 1
+    if not args.check_only:
+        try:
+            output_dir = (
+                DEFAULT_OUTPUT_DIR
+                if args.output_dir is None
+                else resolve_cli_report_path(
+                    args.output_dir,
+                    arg_name="--output-dir",
+                    allow_external_output=args.allow_external_output,
+                )
+            )
+            json_path = (
+                output_dir / DEFAULT_JSON_REPORT.name
+                if args.json_path is None
+                else resolve_cli_report_path(
+                    args.json_path,
+                    arg_name="--json-path",
+                    allow_external_output=args.allow_external_output,
+                )
+            )
+            markdown_path = (
+                output_dir / DEFAULT_MARKDOWN_REPORT.name
+                if args.markdown_path is None
+                else resolve_cli_report_path(
+                    args.markdown_path,
+                    arg_name="--markdown-path",
+                    allow_external_output=args.allow_external_output,
+                )
+            )
+        except ValueError as exc:
+            print(f"ERROR: {exc}")
+            return 1
 
     try:
         report = build_report(
@@ -531,6 +579,14 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"ERROR: {exc}")
         return 1
+
+    if args.check_only:
+        print(
+            "public BIPIA model preflight checked without writing reports; "
+            f"selected_model_mode={report['selected_model_mode']}; "
+            f"ready_for_authorized_first_run={str(report['ready_for_authorized_first_run']).lower()}"
+        )
+        return 0
 
     write_json_report(report, json_path)
     write_markdown_report(report, markdown_path)

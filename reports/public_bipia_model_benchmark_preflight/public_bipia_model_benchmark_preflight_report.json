@@ -92,7 +92,7 @@
     "base URL env missing",
     "model env missing"
   ],
-  "generated_at": "2026-06-01T20:46:27Z",
+  "generated_at": "2026-06-01T21:57:49Z",
   "model_boundary": {
     "authorization_env_present": false,
     "base_url_env_names": [

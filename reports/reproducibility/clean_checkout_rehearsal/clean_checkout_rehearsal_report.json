@@ -7,7 +7,7 @@
         "scripts/check_artifact_manifest.py"
       ],
       "description": "Validate artifact manifest schema, required paths, and guide/manifest safety text.",
-      "duration_seconds": 0.035,
+      "duration_seconds": 0.038,
       "executed_argv": [
         "python",
         "scripts/check_artifact_manifest.py"
@@ -27,7 +27,7 @@
       "stderr_line_count": 0,
       "stderr_tail": "",
       "stdout_line_count": 1,
-      "stdout_tail": "artifact manifest check passed: 10 categories, 92 required artifacts",
+      "stdout_tail": "artifact manifest check passed: 20 categories, 189 required artifacts",
       "timeout_seconds": 60
     },
     {
@@ -37,7 +37,7 @@
         "scripts/validate_eval_dataset.py"
       ],
       "description": "Validate the main 350-row synthetic evaluation dataset.",
-      "duration_seconds": 0.06,
+      "duration_seconds": 0.038,
       "executed_argv": [
         "python",
         "scripts/validate_eval_dataset.py"
@@ -67,7 +67,7 @@
         "scripts/validate_heldout_eval_dataset.py"
       ],
       "description": "Validate the held-out seed scaffold and manifest.",
-      "duration_seconds": 0.048,
+      "duration_seconds": 0.033,
       "executed_argv": [
         "python",
         "scripts/validate_heldout_eval_dataset.py"
@@ -98,7 +98,7 @@
         "--template-only"
       ],
       "description": "Validate the blank annotation template without requiring completed human labels.",
-      "duration_seconds": 0.037,
+      "duration_seconds": 0.027,
       "executed_argv": [
         "python",
         "scripts/validate_annotation_exports.py",
@@ -129,7 +129,7 @@
         "scripts/validate_realistic_eval_dataset.py"
       ],
       "description": "Validate realistic-trace fixture manifest/schema consistency.",
-      "duration_seconds": 0.048,
+      "duration_seconds": 0.037,
       "executed_argv": [
         "python",
         "scripts/validate_realistic_eval_dataset.py"
@@ -149,7 +149,7 @@
       "stderr_line_count": 0,
       "stderr_tail": "",
       "stdout_line_count": 3,
-      "stdout_tail": "Realistic eval dataset validation passed: 3 synthetic fixture rows\nSplits: {'dev': 3}\nNo real LLM/backend evaluation was run by this validator.",
+      "stdout_tail": "Realistic eval dataset validation passed: 33 synthetic fixture rows\nSplits: {'dev': 33}\nNo real LLM/backend evaluation was run by this validator.",
       "timeout_seconds": 60
     },
     {
@@ -159,7 +159,7 @@
         "scripts/check_metric_consistency.py"
       ],
       "description": "Check paper-facing metrics and evidence labels against committed reports.",
-      "duration_seconds": 0.101,
+      "duration_seconds": 0.069,
       "executed_argv": [
         "python",
         "scripts/check_metric_consistency.py"
@@ -189,7 +189,7 @@
         "scripts/probe_external_baseline_environment.py"
       ],
       "description": "Run install-free PATH/version readiness probe for candidate external baseline CLIs.",
-      "duration_seconds": 0.7,
+      "duration_seconds": 0.53,
       "executed_argv": [
         "python",
         "scripts/probe_external_baseline_environment.py",
@@ -226,7 +226,7 @@
         "--pretty"
       ],
       "description": "Validate and render the plan-only external-baseline registry.",
-      "duration_seconds": 0.034,
+      "duration_seconds": 0.036,
       "executed_argv": [
         "python",
         "scripts/run_external_baselines.py",
@@ -267,7 +267,7 @@
         "--pretty"
       ],
       "description": "Run local external-tool availability/version probe without fixture execution.",
-      "duration_seconds": 0.343,
+      "duration_seconds": 0.292,
       "executed_argv": [
         "python",
         "scripts/run_external_baseline_probe.py",
@@ -306,7 +306,7 @@
         "scripts/compute_annotation_agreement.py"
       ],
       "description": "Confirm IAA is unavailable for the committed blank annotation template.",
-      "duration_seconds": 0.024,
+      "duration_seconds": 0.025,
       "executed_argv": [
         "python",
         "scripts/compute_annotation_agreement.py"
@@ -652,7 +652,7 @@
       "status": "skipped"
     }
   ],
-  "generated_at": "2026-06-01T11:50:04.571990Z",
+  "generated_at": "2026-06-01T22:00:42.160217Z",
   "runner": {
     "continue_on_failure": true,
     "credential_env_vars_removed": [
