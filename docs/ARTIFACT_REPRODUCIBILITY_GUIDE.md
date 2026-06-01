@@ -93,7 +93,7 @@ Expected key outputs:
 - Synthetic evaluation dataset validation passes for `data/samples/eval_dataset.jsonl`.
 - Held-out seed manifest validation passes for `data/heldout_eval/heldout_seed.jsonl`.
 - Blank annotation template validation passes for `data/heldout_eval/annotation_template.jsonl`.
-- Realistic fixture manifest/schema validation passes for `data/realistic_eval/fixtures/dev_minimal.jsonl`.
+- Realistic fixture manifest/schema validation passes for `data/realistic_eval/fixtures/dev_minimal.jsonl` and the committed 30-case pilot fixture `data/realistic_eval/fixtures/pilot_30_placeholder.jsonl`.
 
 Primary committed artifacts:
 

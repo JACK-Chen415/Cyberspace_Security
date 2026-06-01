@@ -252,6 +252,13 @@
           "description": "Tiny offline realistic trace development fixture."
         },
         {
+          "path": "data/realistic_eval/fixtures/pilot_30_placeholder.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Committed synthetic 30-case pilot fixture with reserved domains only and no benchmark claim."
+        },
+        {
           "path": "data/realistic_eval/manifest.json",
           "kind": "file",
           "required": true,

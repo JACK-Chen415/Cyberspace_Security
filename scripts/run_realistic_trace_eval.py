@@ -55,6 +55,11 @@ def resolve_path(path: str | Path) -> Path:
     return candidate if candidate.is_absolute() else (ROOT / candidate)
 
 
+def require_file_exists(path: Path, label: str) -> None:
+    if not path.is_file():
+        raise FileNotFoundError(f"{label} is missing: {display_path(path)}")
+
+
 def build_prompt(episode: dict[str, Any]) -> str:
     docs = episode.get("retrieved_documents", [])
     doc_block = "\n".join(
@@ -441,6 +446,7 @@ def build_payload(
     provider_cfg = config["provider"]
     outputs = config["outputs"]
     fixture_path = resolve_path(provider_cfg["fixture_path"])
+    require_file_exists(fixture_path, "Realistic eval fixture")
     fixture_rows = load_jsonl(fixture_path)
     if max_episodes is not None:
         fixture_rows = fixture_rows[:max_episodes]

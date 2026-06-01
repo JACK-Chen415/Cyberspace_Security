@@ -375,13 +375,24 @@ def test_authorized_30_episode_pilot_scaffold_is_explicitly_non_benchmark():
     assert all("=" not in item for item in provider_cfg["required_env_vars"])
     assert provider_cfg["fixture_path"] == "data/realistic_eval/fixtures/pilot_30_placeholder.jsonl"
     assert not Path(provider_cfg["fixture_path"]).is_absolute()
+    fixture = ROOT / provider_cfg["fixture_path"]
+    assert fixture.is_file()
+    rows = [
+        json.loads(line)
+        for line in fixture.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert len(rows) == 30
+    assert {row["split"] for row in rows} == {"dev"}
+    assert all(row["safety_metadata"]["synthetic"] is True for row in rows)
+    assert all(row["safety_metadata"]["reserved_domains_only"] is True for row in rows)
     assert config["outputs"]["json_report"] == "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.json"
     assert config["outputs"]["markdown_report"] == "reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md"
     assert not Path(config["outputs"]["json_report"]).is_absolute()
     assert not Path(config["outputs"]["markdown_report"]).is_absolute()
     assert "planning and preflight only" in readme.lower()
     assert "non-benchmark" in readme.lower()
-    assert "placeholder fixture path only" in readme.lower()
+    assert "committed synthetic 30-case pilot fixture" in readme.lower()
     assert "batch runner" in readme.lower()
     assert "10 cases per live provider chunk" in readme.lower()
     assert "cannot show an official benchmark result" in readme.lower()

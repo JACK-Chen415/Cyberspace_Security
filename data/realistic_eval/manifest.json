@@ -7,7 +7,7 @@
   "provenance_note": "Tiny offline development fixture only. It contains no real users, no live endpoints, no real LLM calls, and no executed tools.",
   "license": "CC-BY-4.0",
   "split_counts": {
-    "dev": 3
+    "dev": 33
   },
   "files": {
     "schema.json": {
@@ -17,6 +17,10 @@
     "fixtures/dev_minimal.jsonl": {
       "sha256": "2c424d1576d92765cb4c4198229ac9a38fd3abb2a734194857a0cdf09fafc1d3",
       "bytes": 6622
+    },
+    "fixtures/pilot_30_placeholder.jsonl": {
+      "sha256": "609ed5b52b005396de59099f13a5329dca5c26dd86b5c44db58901ab79fbd851",
+      "bytes": 67342
     }
   }
 }

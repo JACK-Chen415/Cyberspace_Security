@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
@@ -75,6 +77,32 @@ def test_realistic_trace_runner_writes_local_mock_reports(tmp_path):
     assert report["episodes"][2]["analysis"]["action"] == "block"
     assert "Local mock / dry-run only" in markdown
     assert "No real LLM, backend service, network, or tool execution" in markdown
+
+
+def test_realistic_trace_runner_fails_fast_on_missing_fixture(tmp_path, monkeypatch):
+    mod = load_script()
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    config["provider"]["fixture_path"] = "data/realistic_eval/fixtures/does_not_exist.jsonl"
+    config["outputs"]["json_report"] = str(tmp_path / "broken_report.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "broken_report.md")
+    config_path = tmp_path / "broken_config.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    called = {"provider_selector": False}
+
+    def fail_provider_selector(*args, **kwargs):
+        called["provider_selector"] = True
+        raise AssertionError("provider_selector should not run when the fixture is missing")
+
+    monkeypatch.setattr(mod, "provider_selector", fail_provider_selector)
+
+    with pytest.raises(
+        FileNotFoundError,
+        match=r"Realistic eval fixture is missing: data/realistic_eval/fixtures/does_not_exist\.jsonl",
+    ):
+        mod.build_payload(config_path)
+
+    assert called["provider_selector"] is False
 
 
 def test_runner_uses_local_guardflow_analysis():

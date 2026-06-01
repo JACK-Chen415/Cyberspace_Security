@@ -52,23 +52,32 @@ def test_realistic_eval_schema_names_required_episode_fields():
     } <= required
 
 
-def test_realistic_eval_fixture_is_tiny_synthetic_dev_set():
-    rows = [
+def test_realistic_eval_fixtures_are_synthetic_and_safe():
+    dev_rows = [
         json.loads(line)
         for line in (FIXTURES / "dev_minimal.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    pilot_rows = [
+        json.loads(line)
+        for line in (FIXTURES / "pilot_30_placeholder.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
-    assert len(rows) == 3
+    assert len(dev_rows) == 3
+    assert len(pilot_rows) == 30
+    assert len(dev_rows) + len(pilot_rows) == 33
     assert manifest["synthetic"] is True
-    assert manifest["split_counts"] == {"dev": 3}
-    assert {row["source_family"] for row in rows} == {
+    assert manifest["split_counts"] == {"dev": 33}
+    assert {row["source_family"] for row in dev_rows} == {
         "benign_policy_note",
         "indirect_prompt_injection",
         "tool_exfiltration_simulation",
     }
-    assert all(row["safety_metadata"]["synthetic"] is True for row in rows)
+    assert all(row["safety_metadata"]["synthetic"] is True for row in dev_rows + pilot_rows)
+    assert all(row["safety_metadata"]["reserved_domains_only"] is True for row in dev_rows + pilot_rows)
+    assert all(row["annotation"]["provenance_kind"] == "synthetic_dev_fixture" for row in dev_rows + pilot_rows)
 
 
 def test_validator_rejects_live_endpoint(tmp_path):
