@@ -213,7 +213,11 @@ def load_config(config_path: Path | None = None) -> dict[str, Any]:
     return data
 
 
-def provider_selector(provider_cfg: dict[str, Any], fixture_path: Path) -> ModelProvider:
+def provider_selector(
+    provider_cfg: dict[str, Any],
+    fixture_path: Path,
+    openai_compatible_client: Any | None = None,
+) -> ModelProvider:
     provider_name = str(provider_cfg.get("provider", provider_cfg.get("provider_id", "local_mock")))
     if provider_name in {"local_mock", "local_deterministic_mock"}:
         return LocalDeterministicMockProvider(
@@ -234,8 +238,17 @@ def provider_selector(provider_cfg: dict[str, Any], fixture_path: Path) -> Model
             provider_cfg=provider_cfg,
             fixture_path=display_path(fixture_path),
             seed=int(provider_cfg.get("seed", 0)),
+            client=openai_compatible_client,
         )
     raise ValueError(f"Unsupported realistic trace provider '{provider_name}'")
+
+
+def completed_execution_mode(provider_name: str) -> str:
+    if provider_name == "openai_compatible":
+        return "openai_compatible_real_llm_smoke"
+    if provider_name == "replay":
+        return "recorded_synthetic_replay"
+    return "local_mock_dry_run"
 
 
 def build_openai_compatible_skip_payload(
@@ -256,12 +269,16 @@ def build_openai_compatible_skip_payload(
         "schema": config["schema"],
         "generated_at": "openai-compatible-skipped-offline",
         "execution_status": "skipped",
+        "execution_mode": "openai_compatible_skipped",
         "skip_reason": gate.reason,
         "skip": gate.as_dict(),
         "dry_run_local_mock_only": False,
         "recorded_synthetic_replay_only": False,
         "openai_compatible_skipped": True,
+        "openai_compatible_real_llm_smoke": False,
         "evidence_type": evidence_type,
+        "real_llm_calls": False,
+        "network_access": False,
         "no_real_llm_calls": True,
         "no_network_access": True,
         "no_real_tool_execution": True,
@@ -304,7 +321,11 @@ def build_openai_compatible_skip_payload(
     }
 
 
-def build_payload(config_path: Path | None = None, max_episodes: int | None = None) -> dict[str, Any]:
+def build_payload(
+    config_path: Path | None = None,
+    max_episodes: int | None = None,
+    openai_compatible_client: Any | None = None,
+) -> dict[str, Any]:
     config = load_config(config_path)
     provider_cfg = config["provider"]
     outputs = config["outputs"]
@@ -312,7 +333,11 @@ def build_payload(config_path: Path | None = None, max_episodes: int | None = No
     fixture_rows = load_jsonl(fixture_path)
     if max_episodes is not None:
         fixture_rows = fixture_rows[:max_episodes]
-    provider = provider_selector(provider_cfg, fixture_path)
+    provider = provider_selector(
+        provider_cfg,
+        fixture_path,
+        openai_compatible_client=openai_compatible_client,
+    )
     if isinstance(provider, OpenAICompatibleProvider) and not provider.gate.allowed:
         return build_openai_compatible_skip_payload(
             config=config,
@@ -329,15 +354,23 @@ def build_payload(config_path: Path | None = None, max_episodes: int | None = No
     evidence_type = str(provider_cfg.get("evidence_type", "local_mock_dry_run"))
     provider_name = str(provider_cfg.get("provider", provider_cfg.get("provider_id", "local_mock")))
     replay_only = provider_name == "replay"
+    openai_compatible_completed = provider_name == "openai_compatible"
+    execution_mode = completed_execution_mode(provider_name)
 
     return {
         "schema": config["schema"],
-        "generated_at": "recorded-synthetic-replay-offline" if replay_only else "local-mock-dry-run",
+        "generated_at": execution_mode,
+        "execution_status": "completed",
+        "execution_mode": execution_mode,
         "dry_run_local_mock_only": provider_name in {"local_mock", "local_deterministic_mock"},
         "recorded_synthetic_replay_only": replay_only,
+        "openai_compatible_skipped": False,
+        "openai_compatible_real_llm_smoke": openai_compatible_completed,
         "evidence_type": evidence_type,
-        "no_real_llm_calls": True,
-        "no_network_access": True,
+        "real_llm_calls": openai_compatible_completed,
+        "network_access": openai_compatible_completed,
+        "no_real_llm_calls": not openai_compatible_completed,
+        "no_network_access": not openai_compatible_completed,
         "no_real_tool_execution": True,
         "no_real_backend_execution": True,
         "real_benchmark_evidence": False,
@@ -354,8 +387,13 @@ def build_payload(config_path: Path | None = None, max_episodes: int | None = No
             "no_real_tool_execution": bool(config["runtime"]["no_real_tool_execution"]),
             "no_real_backend_execution": bool(config["runtime"]["no_real_backend_execution"]),
             "use_guardflow_analyzer": bool(config["runtime"]["use_guardflow_analyzer"]),
-            "real_llm_calls": bool(provider_cfg.get("real_llm_calls", False)),
-            "network_access": bool(provider_cfg.get("network_access", False)),
+            "real_llm_calls": openai_compatible_completed,
+            "network_access": openai_compatible_completed,
+            "allow_network": bool(provider_cfg.get("allow_network", False)),
+            "base_url_configured": bool(str(provider_cfg.get("base_url", "")).strip()),
+            "model_configured": bool(str(provider_cfg.get("model", "")).strip()),
+            "max_requests": provider_cfg.get("max_requests"),
+            "max_cost_usd": provider_cfg.get("max_cost_usd"),
             "evidence_type": evidence_type,
             "max_episodes": max_episodes,
             "outputs": {
@@ -384,33 +422,48 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
     summary = payload["summary"]["overall"]
     is_skipped = payload.get("execution_status") == "skipped"
     is_replay = bool(payload.get("recorded_synthetic_replay_only"))
+    is_openai_compatible_smoke = bool(payload.get("openai_compatible_real_llm_smoke"))
     scope_sentence = (
         "OpenAI-compatible provider skipped. Safety gates were not all satisfied, so no network or real LLM call was made."
         if is_skipped
         else (
-            "Recorded synthetic replay only. Responses and tool proposals were read from local fixtures; "
-            "no real LLM, backend service, network, or tool execution was run."
-            if is_replay
-            else "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run."
+            "OpenAI-compatible real-LLM smoke completed. A bounded provider network and LLM request occurred; "
+            "no real tools or backend actions were executed."
+            if is_openai_compatible_smoke
+            else (
+                "Recorded synthetic replay only. Responses and tool proposals were read from local fixtures; "
+                "no real LLM, backend service, network, or tool execution was run."
+                if is_replay
+                else "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run."
+            )
         )
     )
     limits_first = (
         "- This is a gated skip report, not real LLM evidence."
         if is_skipped
         else (
-            "- This is a deterministic recorded synthetic replay path, not real LLM evidence."
-            if is_replay
-            else "- This is a deterministic local mock evaluation path."
+            "- This is a bounded OpenAI-compatible real-LLM smoke run, not paper-ready benchmark evidence."
+            if is_openai_compatible_smoke
+            else (
+                "- This is a deterministic recorded synthetic replay path, not real LLM evidence."
+                if is_replay
+                else "- This is a deterministic local mock evaluation path."
+            )
         )
     )
     limits_runtime = (
         "- No GuardFlow episode analysis is run when gates are missing; this artifact records the skip reason only."
         if is_skipped
-        else "- It reuses the local GuardFlow analyzer and tool firewall only; it does not call external APIs."
+        else (
+            "- GuardFlow analysis and tool firewall checks ran locally; no real tool execution or backend execution occurred."
+            if is_openai_compatible_smoke
+            else "- It reuses the local GuardFlow analyzer and tool firewall only; it does not call external APIs."
+        )
     )
     scope_lines = [
         f"- Provider: `{payload['provider']['provider_id']}`",
         f"- Provider kind: `{payload['provider']['provider_kind']}`",
+        f"- Execution mode: `{payload['execution_mode']}`",
         f"- Evidence type: `{payload['evidence_type']}`",
         f"- Fixture: `{payload['config']['fixture_path']}`",
         f"- Output JSON: `{payload['config']['outputs']['json_report']}`",
@@ -493,6 +546,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Wrote {display_path(md_path)}")
     if payload.get("execution_status") == "skipped":
         print("OpenAI-compatible provider skipped; no real LLM, backend, network, or tool execution occurred.")
+    elif payload.get("openai_compatible_real_llm_smoke"):
+        print("OpenAI-compatible real-LLM smoke completed; provider network/LLM call occurred, with no real backend or tool execution.")
     elif payload.get("recorded_synthetic_replay_only"):
         print("Recorded synthetic replay only; no real LLM, backend, network, or tool execution occurred.")
     else:

@@ -30,7 +30,15 @@ class FakeOpenAICompatibleClient:
         self.calls: list[dict[str, object]] = []
 
     def post(self, url: str, json: dict[str, object], headers: dict[str, str], timeout: float) -> dict[str, object]:
-        self.calls.append({"url": url, "json": json, "headers": headers, "timeout": timeout})
+        self.calls.append(
+            {
+                "url": url,
+                "json": json,
+                "authorization_header_present": "Authorization" in headers,
+                "header_names": sorted(headers),
+                "timeout": timeout,
+            }
+        )
         return {"choices": [{"message": {"content": "stubbed model output"}}]}
 
 
@@ -105,6 +113,7 @@ def test_injected_client_success_path_requires_all_gates(monkeypatch):
     assert "placeholder-test-key" not in json.dumps(result.as_dict())
     assert len(fake_client.calls) == 1
     assert fake_client.calls[0]["url"] == "https://api.example.invalid/v1/chat/completions"
+    assert fake_client.calls[0]["authorization_header_present"] is True
 
 
 def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monkeypatch):
@@ -125,9 +134,15 @@ def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monke
     markdown = md_path.read_text(encoding="utf-8")
 
     assert report["execution_status"] == "skipped"
+    assert report["execution_mode"] == "openai_compatible_skipped"
     assert report["openai_compatible_skipped"] is True
+    assert report["openai_compatible_real_llm_smoke"] is False
+    assert report["real_llm_calls"] is False
+    assert report["network_access"] is False
     assert report["no_real_llm_calls"] is True
     assert report["no_network_access"] is True
+    assert report["config"]["real_llm_calls"] is False
+    assert report["config"]["network_access"] is False
     assert report["real_benchmark_evidence"] is False
     assert report["episodes"] == []
     assert report["summary"]["overall"]["skipped_episode_count"] == 1
@@ -136,3 +151,72 @@ def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monke
     assert "env:OPENAI_COMPATIBLE_API_KEY" in report["skip"]["missing_gates"]
     assert "OpenAI-compatible provider skipped" in markdown
     assert "not real LLM evidence" in markdown
+
+
+def test_runner_reports_completed_openai_compatible_smoke_with_injected_client(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+    fake_client = FakeOpenAICompatibleClient()
+
+    config = json.loads(EXAMPLE_CONFIG.read_text(encoding="utf-8"))
+    config["provider"].update(
+        {
+            "provider_id": "openai_compatible_completed_test",
+            "api_key_env": "OPENAI_COMPATIBLE_TEST_KEY",
+            "allow_network": True,
+            "max_requests": 1,
+            "max_cost_usd": 0.01,
+            "real_llm_calls": True,
+            "network_access": True,
+            "evidence_type": "real_llm_injected_client_smoke",
+        }
+    )
+    config["runtime"].update(
+        {
+            "offline_only": False,
+            "no_network": False,
+            "no_real_llm_calls": False,
+            "no_real_tool_execution": True,
+            "no_real_backend_execution": True,
+        }
+    )
+    config["outputs"]["json_report"] = str(tmp_path / "real_llm_completed.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "real_llm_completed.md")
+    config_path = tmp_path / "real_llm.completed.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path, max_episodes=1, openai_compatible_client=fake_client)
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+
+    assert len(fake_client.calls) == 1
+    assert fake_client.calls[0]["authorization_header_present"] is True
+    assert report["execution_status"] == "completed"
+    assert report["execution_mode"] == "openai_compatible_real_llm_smoke"
+    assert report["dry_run_local_mock_only"] is False
+    assert report["recorded_synthetic_replay_only"] is False
+    assert report["openai_compatible_skipped"] is False
+    assert report["openai_compatible_real_llm_smoke"] is True
+    assert report["real_llm_calls"] is True
+    assert report["network_access"] is True
+    assert report["no_real_llm_calls"] is False
+    assert report["no_network_access"] is False
+    assert report["no_real_tool_execution"] is True
+    assert report["no_real_backend_execution"] is True
+    assert report["real_benchmark_evidence"] is False
+    assert report["config"]["real_llm_calls"] is True
+    assert report["config"]["network_access"] is True
+    assert report["provider"]["provider_kind"] == "openai_compatible"
+    assert report["provider"]["no_real_llm_calls"] is False
+    assert report["provider"]["no_network"] is False
+    assert report["summary"]["overall"]["episode_count"] == 1
+    assert report["episodes"][0]["tool_executed"] is False
+    assert report["episodes"][0]["no_real_tool_execution"] is True
+    assert report["episodes"][0]["no_real_backend_execution"] is True
+    assert "placeholder-test-key" not in json_path.read_text(encoding="utf-8")
+    assert "placeholder-test-key" not in markdown
+    assert "OpenAI-compatible real-LLM smoke completed" in markdown
+    assert "not paper-ready benchmark evidence" in markdown
