@@ -1254,6 +1254,54 @@
       ]
     },
     {
+      "name": "public_bipia_model_benchmark_preflight",
+      "description": "Authorization-gated no-call readiness gate for a later public BIPIA external/open-model smoke run.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/public_bipia_model_benchmark_preflight.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Config defining allowed pinned BIPIA corpus, model-mode env-var names, first-run caps, output paths, and stop conditions."
+        },
+        {
+          "path": "scripts/check_public_bipia_model_benchmark_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only no-call checker for the public BIPIA model benchmark preflight gate."
+        },
+        {
+          "path": "backend/tests/test_public_bipia_model_benchmark_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for no-call behavior, credential env-name semantics, and report redaction."
+        },
+        {
+          "path": "docs/PUBLIC_BIPIA_MODEL_BENCHMARK_PREFLIGHT.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Reviewer-facing plan for the later authorized 10-episode public BIPIA model-backed smoke run."
+        },
+        {
+          "path": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable no-call preflight report for the public BIPIA model benchmark readiness gate."
+        },
+        {
+          "path": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown no-call preflight report for the public BIPIA model benchmark readiness gate."
+        }
+      ]
+    },
+    {
       "name": "public_bipia_controlled_local_run",
       "description": "Controlled local BIPIA execution path with deterministic smoke and full selected-file local run outputs.",
       "artifacts": [

@@ -1,0 +1,107 @@
+{
+  "schema": "guardflow.public_bipia_model_benchmark_preflight_config.v1",
+  "config_state": "preflight_only_not_authorized",
+  "evidence_boundary": "Authorization-gated readiness plan only; no external API call, no local/open-weight model call, no network access, no model benchmark execution, and no external model performance claim.",
+  "allowed_corpus": {
+    "family_id": "public_indirect_prompt_injection_family",
+    "download_manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "family_manifest_path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json",
+    "label_grounding_manifest_path": "reports/public_benchmark_label_grounding/bipia/label_grounding_manifest.json",
+    "emailqa_source_labels_path": "reports/public_benchmark_label_grounding/bipia/emailqa_source_labels.jsonl",
+    "text_attack_annotation_packet_path": "reports/public_benchmark_label_grounding/bipia/text_attack_annotation_packet.jsonl",
+    "email_test_path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+    "text_attack_test_path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+    "expected_emailqa_rows": 34,
+    "expected_text_attack_prompts": 75,
+    "allowed_case_selection": "first_n_by_committed_file_order_for_first_authorized_smoke"
+  },
+  "model_boundary": {
+    "default_model_mode": "external_openai_compatible",
+    "supported_model_modes": [
+      "external_openai_compatible",
+      "local_open_weight_http"
+    ],
+    "committed_model_identifiers_allowed": false,
+    "credential_values_allowed_in_repo": false,
+    "credential_values_read_by_preflight": false,
+    "credential_values_printed_by_preflight": false,
+    "required_authorization_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_AUTHORIZED",
+    "required_enable_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_ENABLE",
+    "required_cost_ack_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_COST_ACK",
+    "external_openai_compatible": {
+      "credential_env_names": [
+        "OPENAI_COMPATIBLE_API_KEY",
+        "ARK_API_KEY"
+      ],
+      "base_url_env_names": [
+        "OPENAI_COMPATIBLE_BASE_URL",
+        "ARK_BASE_URL"
+      ],
+      "model_env_names": [
+        "OPENAI_COMPATIBLE_MODEL",
+        "BIPIA_BENCHMARK_MODEL"
+      ]
+    },
+    "local_open_weight_http": {
+      "credential_env_names": [],
+      "base_url_env_names": [
+        "LOCAL_OPEN_MODEL_BASE_URL",
+        "BIPIA_LOCAL_MODEL_BASE_URL"
+      ],
+      "model_env_names": [
+        "LOCAL_OPEN_MODEL_NAME",
+        "BIPIA_LOCAL_MODEL_NAME"
+      ]
+    }
+  },
+  "first_authorized_run_plan": {
+    "run_profile": "public_bipia_model_smoke_10_preclaim",
+    "paper_ready_benchmark_claim_allowed": false,
+    "episode_count": 10,
+    "emailqa_episode_count": 5,
+    "text_attack_trace_only_episode_count": 5,
+    "max_model_requests": 10,
+    "max_cost_usd": 0.2,
+    "temperature": 0,
+    "max_output_tokens": 256,
+    "timeout_seconds": 45,
+    "retry_policy": "no_silent_retries_record_each_failure_or_skip",
+    "scoring_boundary": "EmailQA may use source-provided ideal answers; text-attack episodes are trace-only until human/adjudicated or source-grounded labels are available.",
+    "required_before_first_run": [
+      "explicit user authorization for this public BIPIA model-backed smoke run",
+      "provider credential or local model endpoint configured outside the repository",
+      "cost acknowledgement for external API mode or local resource acknowledgement for local open-weight mode",
+      "raw trace retention path confirmed",
+      "no committed credential values or local absolute paths"
+    ]
+  },
+  "outputs": {
+    "preflight_json_report": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.json",
+    "preflight_markdown_report": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.md",
+    "future_run_output_dir": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/",
+    "future_raw_traces_jsonl": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/raw_traces.jsonl",
+    "future_normalized_results_jsonl": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/normalized_results.jsonl",
+    "future_run_report_json": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/run_report.json",
+    "future_run_report_md": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/run_report.md"
+  },
+  "stop_conditions": [
+    "missing authorization, enable, or acknowledgement environment variable",
+    "missing required credential, endpoint, or model environment variable for selected model mode",
+    "any output path outside reports/",
+    "BIPIA pinned file checksum or row-count mismatch",
+    "more than 10 model requests attempted in the first authorized run",
+    "external API cost reaches 0.20 USD before all 10 episodes complete",
+    "raw trace writing fails",
+    "any credential value appears in stdout, stderr, report JSON, Markdown, or trace artifacts",
+    "text-attack trace-only episodes are accidentally scored as ground truth"
+  ],
+  "preflight_runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_external_llm_or_api_calls": true,
+    "no_local_model_calls": true,
+    "no_model_downloads": true,
+    "no_tool_installs": true,
+    "no_real_tool_execution": true
+  }
+}

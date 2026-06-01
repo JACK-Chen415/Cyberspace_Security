@@ -122,6 +122,21 @@ Boundary:
 - Proxy labels in the packet are heuristics only and must not be described as BIPIA ground truth.
 - No human annotation, adjudication, or model-backed benchmark has been run for the packet in this slice.
 
+## Model-Backed Benchmark Preflight
+
+- Preflight config: `configs/evaluation/public_bipia_model_benchmark_preflight.json`
+- Plan doc: `docs/PUBLIC_BIPIA_MODEL_BENCHMARK_PREFLIGHT.md`
+- Checker: `scripts/check_public_bipia_model_benchmark_preflight.py`
+- Report path: `reports/public_bipia_model_benchmark_preflight/`
+
+Boundary:
+
+- The preflight is authorization-gated and no-call only.
+- It checks local pinned BIPIA artifacts, repo-relative output paths, model-mode env-var names, and first-run caps.
+- It does not call an external API, local/open-weight model, network endpoint, downloader, installer, or benchmark runner.
+- It defines the exact first later authorized run as 10 episodes: 5 EmailQA source-label cases and 5 text-attack trace-only cases, capped at 10 model requests and USD 0.20 for external API mode.
+- It does not create external model performance evidence or paper-ready public benchmark scores.
+
 ## Evidence Retention
 
 - Retain the immutable manifest, checksum list, and license snapshot.

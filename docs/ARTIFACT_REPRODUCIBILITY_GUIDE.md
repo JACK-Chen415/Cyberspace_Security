@@ -30,6 +30,8 @@ The BIPIA loader dry run under `reports/public_benchmark_bipia_loader_dry_run/` 
 
 The BIPIA label-grounding packet under `reports/public_benchmark_label_grounding/bipia/` is a separate readiness artifact. It extracts source-provided EmailQA ideal answers, prepares a blank text-attack annotation packet, and keeps human/adjudication fields null until independent annotators actually fill them. It is not a human-label or adjudication result.
 
+The public BIPIA model-benchmark preflight under `reports/public_bipia_model_benchmark_preflight/` is an authorization-gated no-call readiness check. It prepares the exact first later model-backed smoke run contract, but does not call an external API, local/open-weight model, network endpoint, downloader, or benchmark runner.
+
 ## Clean-Checkout Rehearsal Package
 
 Purpose: run a bounded, reviewer-facing command rehearsal that records which offline/no-network reproducibility checks pass, fail, or remain skipped. This is protocol evidence only; it does not create new benchmark metrics, external-baseline scores, real-LLM results, production-security claims, or manuscript claims.
@@ -399,6 +401,29 @@ Boundary:
 - Text-attack prompt families are source-provided, but attack-success and final action labels remain null.
 - Proxy labels in the packet are heuristics only and do not count as ground truth.
 - The package is authorization-ready for human annotation or separately approved model-backed execution, but it does not itself contain completed human labels or IAA.
+
+Public BIPIA model benchmark preflight:
+
+```bash
+python scripts/check_public_bipia_model_benchmark_preflight.py
+python scripts/check_public_bipia_model_benchmark_preflight.py --require-credentials
+python scripts/check_public_bipia_model_benchmark_preflight.py --model-mode local_open_weight_http --require-credentials
+```
+
+Expected key outputs:
+
+- `configs/evaluation/public_bipia_model_benchmark_preflight.json`
+- `docs/PUBLIC_BIPIA_MODEL_BENCHMARK_PREFLIGHT.md`
+- `reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.json`
+- `reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.md`
+
+Boundary:
+
+- The default preflight does not require credential env vars and remains useful in a clean checkout.
+- `--require-credentials` checks only env-var presence by name for the selected mode; it does not read or print values.
+- No external API, local/open-weight model, network endpoint, model download, data download, tool install, or benchmark episode is executed.
+- The exact later first-run plan is 10 episodes: 5 EmailQA source-label cases and 5 text-attack trace-only cases, capped at 10 model requests and USD 0.20 for external API mode.
+- Passing the preflight does not create external model performance evidence, public benchmark scores, or paper-ready BIPIA claims.
 
 Future real-LLM benchmark readiness gate:
 

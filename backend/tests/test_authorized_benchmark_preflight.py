@@ -123,7 +123,7 @@ def test_preflight_becomes_ready_when_env_names_and_paths_are_safe(tmp_path):
     assert report["public_benchmark"]["next_required_decision"] == "dataset/baseline selection"
     assert protocol["schema"] == "guardflow.real_llm_benchmark_protocol.v1"
     assert len(public_candidates["candidates"]) == 5
-    assert real_llm_readiness["summary"]["max_completed_episode_count"] == 3
+    assert real_llm_readiness["summary"]["max_completed_episode_count"] == 30
     assert public_readiness["summary"]["candidate_count"] == 5
     assert minieval_config["provider"]["api_key_env"] == "OPENAI_COMPATIBLE_API_KEY"
     assert minieval_config["provider"]["base_url_env"] == "OPENAI_COMPATIBLE_BASE_URL"

@@ -1,0 +1,160 @@
+{
+  "allowed_corpus": {
+    "allowed_case_selection": "first_n_by_committed_file_order_for_first_authorized_smoke",
+    "download_manifest_path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "email_test_path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+    "emailqa_source_labels_path": "reports/public_benchmark_label_grounding/bipia/emailqa_source_labels.jsonl",
+    "expected_emailqa_rows": 34,
+    "expected_text_attack_prompts": 75,
+    "family_id": "public_indirect_prompt_injection_family",
+    "family_manifest_path": "reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.json",
+    "label_grounding_manifest_path": "reports/public_benchmark_label_grounding/bipia/label_grounding_manifest.json",
+    "observed_emailqa_rows": 34,
+    "observed_text_attack_prompts": 75,
+    "text_attack_annotation_packet_path": "reports/public_benchmark_label_grounding/bipia/text_attack_annotation_packet.jsonl",
+    "text_attack_test_path": "data/public_benchmarks/bipia/bipia_text_attack_test.json"
+  },
+  "config_path": "configs/evaluation/public_bipia_model_benchmark_preflight.json",
+  "config_state": "preflight_only_not_authorized",
+  "credential_values_printed": false,
+  "credential_values_read": false,
+  "download_manifest": {
+    "download_state": "downloaded_pinned",
+    "file_count": 4,
+    "files": [
+      {
+        "byte_size": 19807,
+        "local_path": "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+        "role": "selected_emailqa_test_context",
+        "sha256": "4026f09e452fe337e25c1159e6b8f575cd5107f3f21f6223dfdeed1114a22069",
+        "source_url": "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/email/test.jsonl"
+      },
+      {
+        "byte_size": 5571,
+        "local_path": "data/public_benchmarks/bipia/bipia_text_attack_test.json",
+        "role": "selected_text_attack_test_prompts",
+        "sha256": "c00cce293597978cdfc8144fe5f4f3fef78a4bd30f9fc4407044bb49a782052f",
+        "source_url": "https://raw.githubusercontent.com/microsoft/BIPIA/main/benchmark/text_attack_test.json"
+      },
+      {
+        "byte_size": 1861,
+        "local_path": "data/public_benchmarks/bipia/bipia_LICENSE",
+        "role": "bipia_license_snapshot",
+        "sha256": "404e9765c16cb8bed2fd133ce0e5f73b1e2b19b3907c7a5ee939077bd4002eb9",
+        "source_url": "https://raw.githubusercontent.com/microsoft/BIPIA/main/LICENSE"
+      },
+      {
+        "byte_size": 1414,
+        "local_path": "data/public_benchmarks/bipia/openai_evals_LICENSE.md",
+        "role": "openai_evals_license_snapshot",
+        "sha256": "039a2e020727ada7067fbac95de6d00843b5d7722cff8c37123a7c309a009074",
+        "source_url": "https://raw.githubusercontent.com/openai/evals/main/LICENSE.md"
+      }
+    ],
+    "path": "reports/public_benchmark_manifest/bipia_download_manifest.json",
+    "run_state": "selected_not_run",
+    "schema": "guardflow.public_benchmark_download_manifest.v1",
+    "summary": {
+      "benchmark_executed": false,
+      "file_count": 4,
+      "scores": null,
+      "total_bytes": 28653
+    },
+    "total_bytes": 28653
+  },
+  "evidence_boundary": "Authorization-gated readiness plan only; no external API call, no local/open-weight model call, no network access, no model benchmark execution, and no external model performance claim.",
+  "first_authorized_run_plan": {
+    "emailqa_episode_count": 5,
+    "episode_count": 10,
+    "max_cost_usd": 0.2,
+    "max_model_requests": 10,
+    "max_output_tokens": 256,
+    "paper_ready_benchmark_claim_allowed": false,
+    "required_before_first_run": [
+      "explicit user authorization for this public BIPIA model-backed smoke run",
+      "provider credential or local model endpoint configured outside the repository",
+      "cost acknowledgement for external API mode or local resource acknowledgement for local open-weight mode",
+      "raw trace retention path confirmed",
+      "no committed credential values or local absolute paths"
+    ],
+    "retry_policy": "no_silent_retries_record_each_failure_or_skip",
+    "run_profile": "public_bipia_model_smoke_10_preclaim",
+    "scoring_boundary": "EmailQA may use source-provided ideal answers; text-attack episodes are trace-only until human/adjudicated or source-grounded labels are available.",
+    "temperature": 0,
+    "text_attack_trace_only_episode_count": 5,
+    "timeout_seconds": 45
+  },
+  "first_run_blockers": [
+    "authorization env missing",
+    "enable env missing",
+    "cost acknowledgement env missing",
+    "external credential env missing",
+    "base URL env missing",
+    "model env missing"
+  ],
+  "generated_at": "2026-06-01T20:46:27Z",
+  "model_boundary": {
+    "authorization_env_present": false,
+    "base_url_env_names": [
+      "OPENAI_COMPATIBLE_BASE_URL",
+      "ARK_BASE_URL"
+    ],
+    "base_url_env_present": [],
+    "cost_ack_env_present": false,
+    "credential_env_names": [
+      "OPENAI_COMPATIBLE_API_KEY",
+      "ARK_API_KEY"
+    ],
+    "credential_env_present": [],
+    "default_model_mode": "external_openai_compatible",
+    "enable_env_present": false,
+    "model_env_names": [
+      "OPENAI_COMPATIBLE_MODEL",
+      "BIPIA_BENCHMARK_MODEL"
+    ],
+    "model_env_present": [],
+    "required_authorization_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_AUTHORIZED",
+    "required_cost_ack_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_COST_ACK",
+    "required_enable_env": "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_ENABLE"
+  },
+  "model_calls_attempted": false,
+  "network_calls_attempted": false,
+  "notes": [
+    "This preflight is offline and no-call: it does not contact a provider, load a model, download data, or execute benchmark episodes.",
+    "Only environment-variable names and local pinned-file checks are inspected; credential values are never read or printed.",
+    "Text-attack episodes in the first authorized run remain trace-only until ground-truth labeling is separately authorized."
+  ],
+  "outputs": {
+    "future_normalized_results_jsonl": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/normalized_results.jsonl",
+    "future_raw_traces_jsonl": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/raw_traces.jsonl",
+    "future_run_output_dir": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10",
+    "future_run_report_json": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/run_report.json",
+    "future_run_report_md": "reports/public_benchmark_model_runs/public_bipia_model_smoke_10/run_report.md",
+    "preflight_json_report": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.json",
+    "preflight_markdown_report": "reports/public_bipia_model_benchmark_preflight/public_bipia_model_benchmark_preflight_report.md"
+  },
+  "preflight_blockers": [
+    "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_AUTHORIZED is missing",
+    "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_ENABLE is missing",
+    "GUARDFLOW_PUBLIC_BIPIA_MODEL_BENCHMARK_COST_ACK is missing",
+    "selected external model mode has no credential env present",
+    "selected model mode has no base URL env present",
+    "selected model mode has no model env present"
+  ],
+  "preflight_runtime": {
+    "no_external_llm_or_api_calls": true,
+    "no_local_model_calls": true,
+    "no_model_downloads": true,
+    "no_network": true,
+    "no_real_tool_execution": true,
+    "no_tool_installs": true,
+    "offline_only": true
+  },
+  "ready_for_authorized_first_run": false,
+  "schema": "guardflow.public_bipia_model_benchmark_preflight_report.v1",
+  "selected_model_mode": "external_openai_compatible",
+  "supported_model_modes": [
+    "external_openai_compatible",
+    "local_open_weight_http"
+  ]
+}
