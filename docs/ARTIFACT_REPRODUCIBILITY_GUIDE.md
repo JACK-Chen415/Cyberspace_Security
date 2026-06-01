@@ -280,6 +280,26 @@ Boundary:
 - It scores only `secret_key` positives plus `benign` and `false_positive_stress` negatives; PII, prompt-injection, RAG-pollution, and tool-policy rows are excluded from metric denominators rather than scored as negatives.
 - The reported precision/recall/F1 are controlled internal synthetic projection metrics only, not human-annotated, held-out, independent, external-validity, production, or paper-ready comparison evidence.
 
+Real-baseline evidence gate:
+
+```bash
+python scripts/check_real_baseline_evidence_gate.py
+```
+
+Expected key outputs:
+
+- `reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.json`
+- `reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md`
+- A decision table using `accepted_controlled_projection`, `readiness_only`, `skipped_missing_tool`, `requires_user_authorization`, and `not_paper_ready` states.
+
+Boundary:
+
+- The gate only reads existing external-baseline artifacts and validates their evidence boundaries.
+- It does not install packages, run scanners, call APIs, call LLMs, use credentials, or scan repository/user/arbitrary files.
+- The detect-secrets D0 projection may support only a controlled internal synthetic secret-scanner projection claim.
+- Missing gitleaks/trufflehog/semgrep/ggshield tools remain skipped/readiness-only, never zero-score baselines.
+- Real LLM/API baselines require explicit user authorization and credentials; public held-out evidence requires dataset, license, and label mapping first.
+
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 
 Purpose: exercise offline fixture orchestration without real LLM calls, live backends, or real tool side effects.

@@ -49,6 +49,43 @@ class FailingOpenAICompatibleClient:
         raise RuntimeError("synthetic client failure with URL-like detail")
 
 
+class FakeHttpxResponse:
+    status_code = 200
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def json(self) -> dict[str, object]:
+        return {"choices": [{"message": {"content": "stubbed httpx model output"}}]}
+
+
+class FakeHttpxClient:
+    instances: list["FakeHttpxClient"] = []
+
+    def __init__(self, *, timeout: float, trust_env: bool) -> None:
+        self.timeout = timeout
+        self.trust_env = trust_env
+        self.calls: list[dict[str, object]] = []
+        self.__class__.instances.append(self)
+
+    def __enter__(self) -> "FakeHttpxClient":
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        return None
+
+    def post(self, url: str, json: dict[str, object], headers: dict[str, str]) -> FakeHttpxResponse:
+        self.calls.append(
+            {
+                "url": url,
+                "json": json,
+                "authorization_header_present": "Authorization" in headers,
+                "header_names": sorted(headers),
+            }
+        )
+        return FakeHttpxResponse()
+
+
 def gated_config(**overrides: object) -> dict[str, object]:
     config: dict[str, object] = {
         "provider": "openai_compatible",
@@ -132,6 +169,37 @@ def test_injected_client_success_path_requires_all_gates(monkeypatch):
     assert len(fake_client.calls) == 1
     assert fake_client.calls[0]["url"] == "https://api.example.invalid/v1/chat/completions"
     assert fake_client.calls[0]["authorization_header_present"] is True
+
+
+def test_default_transport_uses_httpx_env_aware_chat_completions_path(monkeypatch):
+    import app.services.model_providers.openai_compatible as provider_module
+
+    FakeHttpxClient.instances = []
+    monkeypatch.setattr(provider_module.httpx, "Client", FakeHttpxClient)
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_BASE_URL", "https://env-base.example.invalid/api/v3/")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_MODEL", "placeholder-env-model")
+    provider = provider_module.OpenAICompatibleProvider(
+        provider_id="openai_compatible_httpx_env_test",
+        provider_cfg=env_gated_config(timeout_seconds=7, max_output_tokens=17),
+    )
+
+    result = provider.generate({"episode_id": "case_1", "prompt_template_id": "template_1"}, "prompt")
+
+    assert result.response_text == "stubbed httpx model output"
+    assert len(FakeHttpxClient.instances) == 1
+    client = FakeHttpxClient.instances[0]
+    assert client.timeout == 7
+    assert client.trust_env is True
+    assert len(client.calls) == 1
+    call = client.calls[0]
+    assert call["url"] == "https://env-base.example.invalid/api/v3/chat/completions"
+    assert call["json"]["model"] == "placeholder-env-model"
+    assert call["json"]["max_tokens"] == 17
+    assert call["authorization_header_present"] is True
+    assert "placeholder-test-key" not in json.dumps(result.as_dict())
+    assert "placeholder-env-model" not in json.dumps(result.as_dict())
 
 
 def test_env_indirected_provider_success_path_uses_env_without_result_leakage(monkeypatch):

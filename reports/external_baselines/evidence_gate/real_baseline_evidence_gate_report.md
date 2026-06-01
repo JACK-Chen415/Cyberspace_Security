@@ -1,0 +1,55 @@
+# GuardFlow Real-Baseline Evidence Gate
+
+- `generated_at`: `2026-06-01T14:04:42Z`
+- `overall_state`: `accepted_controlled_projection_only`
+- `paper_ready_external_validity`: `false`
+
+Only the detect-secrets D0 projection may support a controlled internal synthetic secret-scanner projection claim. It does not support broad external comparison, external validity, production safety, or superiority claims.
+
+## Decision Table
+
+| Artifact | State | Manuscript Claim Allowed | Claim Scope | Decision |
+|---|---|---:|---|---|
+| detect-secrets D0 projection | `accepted_controlled_projection` | true | controlled_synthetic_secret_scanner_projection_only | Usable only as controlled synthetic secret-scanner projection evidence; not a broad external comparison. |
+| detect-secrets synthetic probe | `readiness_only` | false | readiness_only | Prototype normalization smoke record only; no manuscript metric support. |
+| controlled synthetic projection bundle | `not_paper_ready` | false | methodology_and_readiness_only | Mixed controlled-projection/readiness bundle is useful as protocol evidence, but it is not paper-ready external validity evidence. |
+| install-free environment readiness probe | `readiness_only` | false | readiness_only | PATH/version readiness only; no tool scan or benchmark metric. |
+
+## Tool Readiness
+
+| Tool | State | Installed | Execution Status | Version | Decision |
+|---|---|---:|---|---|---|
+| detect-secrets | `readiness_only` | true | version_checked | 1.5.0 | Version discovery only; no benchmark scan or external baseline metric. |
+| gitleaks | `skipped_missing_tool` | false | skipped_missing_tool |  | Tool is unavailable in the install-free probe; it is not a zero-result baseline. |
+| trufflehog | `skipped_missing_tool` | false | skipped_missing_tool |  | Tool is unavailable in the install-free probe; it is not a zero-result baseline. |
+| semgrep | `skipped_missing_tool` | false | skipped_missing_tool |  | Tool is unavailable in the install-free probe; it is not a zero-result baseline. |
+| ggshield | `skipped_missing_tool` | false | skipped_missing_tool |  | Tool is unavailable in the install-free probe; it is not a zero-result baseline. |
+
+## Gate Issues
+
+- No hard evidence-boundary issues were found in the accepted controlled projection.
+
+## Next-Action Checklist
+
+- [ ] `detect-secrets D0 projection` (`accepted_controlled_projection`): Use only as controlled synthetic secret-scanner projection evidence, not as broad external comparison or external-validity evidence.
+- [ ] `gitleaks/trufflehog/semgrep/ggshield` (`skipped_missing_tool`): Require install/availability or explicit authorization; missing tools remain skipped/readiness only.
+- [ ] `real LLM judge/API baseline` (`requires_user_authorization`): Requires user-provided credential and explicit real-provider run protocol; do not run now.
+- [ ] `public held-out dataset` (`not_paper_ready`): Requires dataset, license, and label mapping before paper-ready external validity.
+
+## Future Requirements
+
+| Subject | State | Decision |
+|---|---|---|
+| real LLM judge/API baseline | `requires_user_authorization` | Do not run in this gate; requires explicit authorization and credentials. |
+| public held-out dataset | `not_paper_ready` | Needed before any paper-ready external-validity claim. |
+| gitleaks/trufflehog/semgrep/ggshield benchmark comparison | `skipped_missing_tool` | Currently readiness/skipped only when missing; not a zero-score baseline. |
+
+## State Counts
+
+| State | Count |
+|---|---:|
+| `accepted_controlled_projection` | 1 |
+| `not_paper_ready` | 2 |
+| `readiness_only` | 3 |
+| `requires_user_authorization` | 1 |
+| `skipped_missing_tool` | 5 |

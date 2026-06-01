@@ -2,11 +2,10 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from hashlib import sha256
-import json
 import os
 from typing import Any, Mapping
-from urllib import request
-from urllib.error import HTTPError, URLError
+
+import httpx
 
 from app.services.model_providers.base import GenerationResult, ModelProvider, ProviderDescription
 
@@ -276,12 +275,17 @@ class OpenAICompatibleProvider(ModelProvider):
                     return data
             raise ValueError("OpenAI-compatible client returned a non-JSON object")
 
-        body = json.dumps(payload).encode("utf-8")
-        req = request.Request(url, data=body, headers=headers, method="POST")
         try:
-            with request.urlopen(req, timeout=timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except HTTPError as exc:
-            raise RuntimeError(f"OpenAI-compatible request failed with HTTP status {exc.code}") from None
-        except (URLError, TimeoutError):
+            with httpx.Client(timeout=timeout, trust_env=True) as client:
+                response = client.post(url, json=payload, headers=headers)
+                response.raise_for_status()
+                data = response.json()
+                if isinstance(data, dict):
+                    return data
+                raise ValueError("OpenAI-compatible response JSON was not an object")
+        except httpx.HTTPStatusError as exc:
+            raise RuntimeError(
+                f"OpenAI-compatible request failed with HTTP status {exc.response.status_code}"
+            ) from None
+        except (httpx.RequestError, TimeoutError):
             raise RuntimeError("OpenAI-compatible request failed before a JSON response was received") from None

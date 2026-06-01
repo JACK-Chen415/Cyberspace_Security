@@ -599,6 +599,40 @@
       ]
     },
     {
+      "name": "real_baseline_evidence_gate",
+      "description": "Read-only gate that classifies existing external-baseline evidence for manuscript-claim eligibility.",
+      "artifacts": [
+        {
+          "path": "scripts/check_real_baseline_evidence_gate.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only read-only evidence gate for external-baseline artifacts and manuscript claim boundaries."
+        },
+        {
+          "path": "backend/tests/test_real_baseline_evidence_gate.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for the real-baseline evidence gate."
+        },
+        {
+          "path": "reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable gate report classifying accepted controlled projections, readiness-only artifacts, skipped missing tools, authorization requirements, and not-paper-ready evidence."
+        },
+        {
+          "path": "reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown decision table and next-action checklist for external-baseline manuscript evidence use."
+        }
+      ]
+    },
+    {
       "name": "threshold_sensitivity",
       "description": "Threshold-sensitivity protocol, dry-run scaffold, and bounded synthetic policy-triplet sweep.",
       "artifacts": [

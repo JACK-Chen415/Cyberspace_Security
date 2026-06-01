@@ -1,0 +1,273 @@
+{
+  "artifact_packages": [
+    {
+      "allowed_claims": [
+        "real local detect-secrets CLI execution on the controlled D0-derived secret-scanner projection",
+        "controlled internal synthetic projection metrics for supported secret-scanner rows only"
+      ],
+      "artifact_id": "detect_secrets_d0_projection",
+      "checks": {
+        "Markdown report_exists": true,
+        "Markdown report_safe_scan_passed": true,
+        "external_cli_executed": true,
+        "metric_scope_case_count": 150,
+        "network_api_llm_install_credential_false": true,
+        "normalized JSONL_exists": true,
+        "normalized JSONL_safe_scan_passed": true,
+        "normalized_jsonl_validation_passed": true,
+        "paper_ready_external_metrics": false,
+        "raw output_exists": true,
+        "raw output_safe_scan_passed": true,
+        "summary JSON_exists": true,
+        "summary JSON_safe_scan_passed": true,
+        "unsupported_case_count_excluded": 200,
+        "unsupported_rows_excluded": true
+      },
+      "claim_scope": "controlled_synthetic_secret_scanner_projection_only",
+      "decision_note": "Usable only as controlled synthetic secret-scanner projection evidence; not a broad external comparison.",
+      "disallowed_claims": [
+        "broad external baseline comparison",
+        "external validity",
+        "production safety",
+        "superiority over external guardrails",
+        "whole GuardFlow benchmark denominator for detect-secrets"
+      ],
+      "files": {
+        "Markdown report": "reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_report.md",
+        "normalized JSONL": "reports/external_baselines/detect_secrets_d0_projection/normalized/detect_secrets_results.jsonl",
+        "raw output": "reports/external_baselines/detect_secrets_d0_projection/raw/detect_secrets.json",
+        "summary JSON": "reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_summary.json"
+      },
+      "issues": [],
+      "manuscript_claim_allowed": true,
+      "state": "accepted_controlled_projection",
+      "title": "detect-secrets D0 projection"
+    },
+    {
+      "allowed_claims": [],
+      "artifact_id": "detect_secrets_probe",
+      "checks": {
+        "normalized JSONL_exists": true,
+        "normalized JSONL_safe_scan_passed": true,
+        "normalized_jsonl_validation_passed": true,
+        "raw output_exists": true,
+        "raw output_safe_scan_passed": true,
+        "readiness_boundary_present": true,
+        "record_count": 1
+      },
+      "claim_scope": "readiness_only",
+      "decision_note": "Prototype normalization smoke record only; no manuscript metric support.",
+      "disallowed_claims": [
+        "benchmark metric",
+        "paper-ready external baseline evidence",
+        "external validity"
+      ],
+      "files": {
+        "normalized JSONL": "reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl",
+        "raw output": "reports/external_baselines/detect_secrets_probe/raw/detect_secrets.json"
+      },
+      "issues": [],
+      "manuscript_claim_allowed": false,
+      "state": "readiness_only",
+      "title": "detect-secrets synthetic probe"
+    },
+    {
+      "allowed_claims": [],
+      "artifact_id": "controlled_synthetic_projections",
+      "checks": {
+        "Markdown report_exists": true,
+        "Markdown report_safe_scan_passed": true,
+        "api_calls": false,
+        "credentials_used": false,
+        "external_tools_executed": true,
+        "llm_calls": false,
+        "network_access": false,
+        "normalized JSONL_exists": true,
+        "normalized JSONL_safe_scan_passed": true,
+        "normalized_jsonl_validation_passed": true,
+        "package_install": false,
+        "projection_executed_count": 1,
+        "raw output_exists": true,
+        "raw output_safe_scan_passed": true,
+        "skipped_count": 9,
+        "summary JSON_exists": true,
+        "summary JSON_safe_scan_passed": true
+      },
+      "claim_scope": "methodology_and_readiness_only",
+      "decision_note": "Mixed controlled-projection/readiness bundle is useful as protocol evidence, but it is not paper-ready external validity evidence.",
+      "disallowed_claims": [
+        "paper-quality external validity evidence",
+        "broad external comparison",
+        "missing-tool zero-score baseline"
+      ],
+      "files": {
+        "Markdown report": "reports/external_baselines/controlled_synthetic_projections/controlled_synthetic_projection_report.md",
+        "normalized JSONL": "reports/external_baselines/controlled_synthetic_projections/normalized/controlled_synthetic_projection_results.jsonl",
+        "raw output": "reports/external_baselines/controlled_synthetic_projections/raw/detect_secrets.json",
+        "summary JSON": "reports/external_baselines/controlled_synthetic_projections/controlled_synthetic_projection_summary.json"
+      },
+      "issues": [],
+      "manuscript_claim_allowed": false,
+      "state": "not_paper_ready",
+      "title": "controlled synthetic projection bundle"
+    },
+    {
+      "allowed_claims": [],
+      "artifact_id": "external_baseline_environment_probe",
+      "checks": {
+        "benchmark_comparison_executed": false,
+        "candidate_count": 5,
+        "executed_count": 1,
+        "external_tools_executed": false,
+        "installed_count": 1,
+        "json_report_exists": true,
+        "markdown_report_exists": true
+      },
+      "claim_scope": "readiness_only",
+      "decision_note": "PATH/version readiness only; no tool scan or benchmark metric.",
+      "disallowed_claims": [
+        "external baseline metric",
+        "benchmark comparison",
+        "zero-score baseline for missing tools"
+      ],
+      "files": {
+        "JSON report": "reports/external_baselines/environment_probe/external_baseline_environment_probe_report.json",
+        "Markdown report": "reports/external_baselines/environment_probe/external_baseline_environment_probe_report.md"
+      },
+      "issues": [],
+      "manuscript_claim_allowed": false,
+      "state": "readiness_only",
+      "title": "install-free environment readiness probe"
+    }
+  ],
+  "future_evidence_requirements": [
+    {
+      "decision_note": "Do not run in this gate; requires explicit authorization and credentials.",
+      "manuscript_claim_allowed": false,
+      "required_before_run": [
+        "user-provided provider credential",
+        "explicit real-provider run protocol",
+        "bounded dataset and output-retention rules",
+        "approval to call the real provider"
+      ],
+      "state": "requires_user_authorization",
+      "subject": "real LLM judge/API baseline"
+    },
+    {
+      "decision_note": "Needed before any paper-ready external-validity claim.",
+      "manuscript_claim_allowed": false,
+      "required_before_run": [
+        "dataset selection",
+        "license review",
+        "label mapping",
+        "capability-specific denominator rules"
+      ],
+      "state": "not_paper_ready",
+      "subject": "public held-out dataset"
+    },
+    {
+      "decision_note": "Currently readiness/skipped only when missing; not a zero-score baseline.",
+      "manuscript_claim_allowed": false,
+      "required_before_run": [
+        "tool availability or explicit approved installation path",
+        "pinned versions and fixed configs",
+        "bounded generated fixtures or approved public datasets",
+        "parser tests and raw-output retention"
+      ],
+      "state": "skipped_missing_tool",
+      "subject": "gitleaks/trufflehog/semgrep/ggshield benchmark comparison"
+    }
+  ],
+  "generated_at": "2026-06-01T14:04:42Z",
+  "hard_errors": [],
+  "manuscript_support_boundary": "Only the detect-secrets D0 projection may support a controlled internal synthetic secret-scanner projection claim. It does not support broad external comparison, external validity, production safety, or superiority claims.",
+  "next_action_checklist": [
+    {
+      "item": "detect-secrets D0 projection",
+      "next_action": "Use only as controlled synthetic secret-scanner projection evidence, not as broad external comparison or external-validity evidence.",
+      "state": "accepted_controlled_projection"
+    },
+    {
+      "item": "gitleaks/trufflehog/semgrep/ggshield",
+      "next_action": "Require install/availability or explicit authorization; missing tools remain skipped/readiness only.",
+      "state": "skipped_missing_tool"
+    },
+    {
+      "item": "real LLM judge/API baseline",
+      "next_action": "Requires user-provided credential and explicit real-provider run protocol; do not run now.",
+      "state": "requires_user_authorization"
+    },
+    {
+      "item": "public held-out dataset",
+      "next_action": "Requires dataset, license, and label mapping before paper-ready external validity.",
+      "state": "not_paper_ready"
+    }
+  ],
+  "overall_state": "accepted_controlled_projection_only",
+  "paper_ready_external_validity": false,
+  "schema": "guardflow.real_baseline_evidence_gate_report.v1",
+  "state_counts": {
+    "accepted_controlled_projection": 1,
+    "not_paper_ready": 2,
+    "readiness_only": 3,
+    "requires_user_authorization": 1,
+    "skipped_missing_tool": 5
+  },
+  "tool_readiness": [
+    {
+      "candidate_family": "local_secret_scanner",
+      "decision_note": "Version discovery only; no benchmark scan or external baseline metric.",
+      "execution_status": "version_checked",
+      "installed": true,
+      "manuscript_claim_allowed": false,
+      "skip_reason": "",
+      "state": "readiness_only",
+      "tool_name": "detect-secrets",
+      "version": "1.5.0"
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "decision_note": "Tool is unavailable in the install-free probe; it is not a zero-result baseline.",
+      "execution_status": "skipped_missing_tool",
+      "installed": false,
+      "manuscript_claim_allowed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "state": "skipped_missing_tool",
+      "tool_name": "gitleaks",
+      "version": ""
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "decision_note": "Tool is unavailable in the install-free probe; it is not a zero-result baseline.",
+      "execution_status": "skipped_missing_tool",
+      "installed": false,
+      "manuscript_claim_allowed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "state": "skipped_missing_tool",
+      "tool_name": "trufflehog",
+      "version": ""
+    },
+    {
+      "candidate_family": "local_static_analysis",
+      "decision_note": "Tool is unavailable in the install-free probe; it is not a zero-result baseline.",
+      "execution_status": "skipped_missing_tool",
+      "installed": false,
+      "manuscript_claim_allowed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "state": "skipped_missing_tool",
+      "tool_name": "semgrep",
+      "version": ""
+    },
+    {
+      "candidate_family": "local_secret_scanner",
+      "decision_note": "Tool is unavailable in the install-free probe; it is not a zero-result baseline.",
+      "execution_status": "skipped_missing_tool",
+      "installed": false,
+      "manuscript_claim_allowed": false,
+      "skip_reason": "not found on PATH by install-free local probe",
+      "state": "skipped_missing_tool",
+      "tool_name": "ggshield",
+      "version": ""
+    }
+  ]
+}
