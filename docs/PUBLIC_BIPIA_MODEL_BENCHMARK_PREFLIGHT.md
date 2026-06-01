@@ -116,3 +116,5 @@ python scripts/check_public_bipia_model_benchmark_preflight.py --model-mode loca
 ```
 
 These commands are no-call checks. Passing them does not mean a model-backed benchmark has run; it only means the local corpus, path, and gate settings are ready for a later separately approved execution step.
+
+CLI report overrides, when used, must stay repo-relative under `reports/`; absolute paths and `..` escapes are rejected before any files are written.

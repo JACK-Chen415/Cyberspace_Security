@@ -421,6 +421,7 @@ Boundary:
 
 - The default preflight does not require credential env vars and remains useful in a clean checkout.
 - `--require-credentials` checks only env-var presence by name for the selected mode; it does not read or print values.
+- CLI report path overrides must be repo-relative under `reports/`; absolute paths and `..` escapes are rejected before any files are written.
 - No external API, local/open-weight model, network endpoint, model download, data download, tool install, or benchmark episode is executed.
 - The exact later first-run plan is 10 episodes: 5 EmailQA source-label cases and 5 text-attack trace-only cases, capped at 10 model requests and USD 0.20 for external API mode.
 - Passing the preflight does not create external model performance evidence, public benchmark scores, or paper-ready BIPIA claims.

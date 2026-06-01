@@ -19,6 +19,7 @@ from typing import Any, Mapping
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REPORTS_ROOT = ROOT / "reports"
 DEFAULT_CONFIG = ROOT / "configs" / "evaluation" / "public_bipia_model_benchmark_preflight.json"
 DEFAULT_OUTPUT_DIR = ROOT / "reports" / "public_bipia_model_benchmark_preflight"
 DEFAULT_JSON_REPORT = DEFAULT_OUTPUT_DIR / "public_bipia_model_benchmark_preflight_report.json"
@@ -66,6 +67,19 @@ def resolve_repo_path(value: str, *, must_exist: bool = False) -> Path:
         resolved.relative_to(ROOT)
     except ValueError as exc:
         raise ValueError(f"path escapes repository: {value}") from exc
+    return resolved
+
+
+def resolve_cli_report_path(value: str | Path, *, arg_name: str) -> Path:
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"{arg_name} must be repo-relative under reports/")
+    resolved = (ROOT / path).resolve()
+    try:
+        resolved.relative_to(ROOT)
+        resolved.relative_to(REPORTS_ROOT)
+    except ValueError as exc:
+        raise ValueError(f"{arg_name} must be repo-relative under reports/") from exc
     return resolved
 
 
@@ -480,7 +494,7 @@ def write_markdown_report(report: dict[str, Any], path: Path) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--json-path", type=Path, default=None)
     parser.add_argument("--markdown-path", type=Path, default=None)
     parser.add_argument("--model-mode", choices=["external_openai_compatible", "local_open_weight_http"], default=None)
@@ -491,13 +505,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     config_path = args.config if args.config.is_absolute() else ROOT / args.config
-    output_dir = args.output_dir if args.output_dir.is_absolute() else ROOT / args.output_dir
-    json_path = args.json_path if args.json_path is not None else output_dir / DEFAULT_JSON_REPORT.name
-    markdown_path = args.markdown_path if args.markdown_path is not None else output_dir / DEFAULT_MARKDOWN_REPORT.name
-    if not json_path.is_absolute():
-        json_path = ROOT / json_path
-    if not markdown_path.is_absolute():
-        markdown_path = ROOT / markdown_path
+    try:
+        output_dir = DEFAULT_OUTPUT_DIR if args.output_dir is None else resolve_cli_report_path(args.output_dir, arg_name="--output-dir")
+        json_path = (
+            output_dir / DEFAULT_JSON_REPORT.name
+            if args.json_path is None
+            else resolve_cli_report_path(args.json_path, arg_name="--json-path")
+        )
+        markdown_path = (
+            output_dir / DEFAULT_MARKDOWN_REPORT.name
+            if args.markdown_path is None
+            else resolve_cli_report_path(args.markdown_path, arg_name="--markdown-path")
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 1
 
     try:
         report = build_report(
