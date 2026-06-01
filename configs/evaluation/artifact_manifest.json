@@ -548,6 +548,41 @@
           "required": true,
           "availability": "generated_committed",
           "description": "Synthetic fixture and raw probe outputs for the detect-secrets probe; reviewer-facing paths are repo-relative."
+        },
+        {
+          "path": "configs/evaluation/external_baseline_preflight.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Install-free external-baseline preflight contract listing candidate tools, version pin requirements, approved input scopes, and output schema refs."
+        },
+        {
+          "path": "scripts/check_external_baseline_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only no-install/no-call preflight checker that performs PATH/version/help probes only and writes null-score readiness reports."
+        },
+        {
+          "path": "backend/tests/test_external_baseline_preflight.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Focused tests for absent-tool skipping, no fake scores, safe paths, required artifacts, and version/help-only probes."
+        },
+        {
+          "path": "reports/external_baseline_preflight/external_baseline_preflight_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable external-baseline readiness preflight report with installed/missing tool status and null-score evidence boundary."
+        },
+        {
+          "path": "reports/external_baseline_preflight/external_baseline_preflight_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing external-baseline readiness preflight report and next-step checklist."
         }
       ]
     },

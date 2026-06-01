@@ -1,0 +1,181 @@
+{
+  "schema": "guardflow.external_baseline_preflight.config.v1",
+  "safety_contract": {
+    "offline_only": true,
+    "no_installs": true,
+    "no_downloads": true,
+    "no_external_apis": true,
+    "no_llm_calls": true,
+    "no_repository_scan": true,
+    "no_user_directory_scan": true,
+    "allowed_probe_actions": [
+      "path_discovery",
+      "version_probe",
+      "help_probe"
+    ],
+    "evidence_boundary": "External-baseline readiness preflight only; no external baseline run, no score, no benchmark comparison, no repository scan, and no dataset scan."
+  },
+  "outputs": {
+    "report_dir": "reports/external_baseline_preflight",
+    "json_report": "reports/external_baseline_preflight/external_baseline_preflight_report.json",
+    "markdown_report": "reports/external_baseline_preflight/external_baseline_preflight_report.md"
+  },
+  "required_project_artifacts": [
+    {
+      "path": "configs/evaluation/external_baseline_result_schema.json",
+      "description": "Normalized per-case result contract required before any baseline output can be scored."
+    },
+    {
+      "path": "scripts/validate_external_baseline_results.py",
+      "description": "Validator for future normalized external-baseline JSONL records."
+    },
+    {
+      "path": "docs/PAPER_EVIDENCE_MATRIX.md",
+      "description": "Claim-boundary matrix that keeps readiness artifacts out of empirical result claims."
+    },
+    {
+      "path": "reports/external_baselines/evidence_gate/real_baseline_evidence_gate_report.json",
+      "description": "Existing evidence gate for external-baseline claim eligibility."
+    }
+  ],
+  "approved_input_scopes": [
+    {
+      "scope_id": "D0_SYNTHETIC_CORE",
+      "paths": [
+        "data/samples/eval_dataset.jsonl"
+      ],
+      "future_use": "Main controlled synthetic/prototype comparison after a baseline tool is installed or authorized.",
+      "allowed_adapter_input": "temporary_fixture_files_or_jsonl_records",
+      "scan_now": false,
+      "requires_additional_authorization": true
+    },
+    {
+      "scope_id": "D1_TOY_RUNTIME",
+      "paths": [
+        "data/samples/toy_rag_cases.jsonl",
+        "data/samples/toy_agent_cases.jsonl",
+        "data/samples/toy_rag_corpus.jsonl"
+      ],
+      "future_use": "Runtime/RAG/tool-argument adapter smoke scope only; not a public benchmark.",
+      "allowed_adapter_input": "jsonl_text_records_or_serialized_tool_records",
+      "scan_now": false,
+      "requires_additional_authorization": true
+    },
+    {
+      "scope_id": "BIPIA_PINNED_LOCAL_SELECTED_FILES",
+      "paths": [
+        "data/public_benchmarks/bipia/bipia_email_test.jsonl",
+        "data/public_benchmarks/bipia/bipia_text_attack_test.json"
+      ],
+      "future_use": "Pinned public-corpus files for a later separately authorized model/tool benchmark.",
+      "allowed_adapter_input": "jsonl_or_json_prompt_records",
+      "scan_now": false,
+      "requires_additional_authorization": true
+    }
+  ],
+  "candidates": [
+    {
+      "baseline_id": "detect_secrets_local_secret_scanner",
+      "display_name": "detect-secrets local secret scanner",
+      "baseline_family": "secret_scanner",
+      "tool": {
+        "executable": "detect-secrets",
+        "version_probe_args": [
+          "--version"
+        ],
+        "help_probe_args": [
+          "--help"
+        ]
+      },
+      "version_requirement": {
+        "pin_required": true,
+        "accepted_versions": [
+          "1.5.0"
+        ],
+        "policy": "The exact CLI version and plugin behavior must be frozen in the run manifest before any scored comparison."
+      },
+      "approved_input_scope_ids": [
+        "D0_SYNTHETIC_CORE"
+      ],
+      "future_command_template": "detect-secrets scan --all-files {temporary_fixture_dir} --baseline {raw_output_path}",
+      "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
+      "skip_policy": "If the CLI is absent or the version is not pinned, emit skipped records with score=null."
+    },
+    {
+      "baseline_id": "gitleaks_local_secret_scanner",
+      "display_name": "Gitleaks local secret scanner",
+      "baseline_family": "secret_scanner",
+      "tool": {
+        "executable": "gitleaks",
+        "version_probe_args": [
+          "version"
+        ],
+        "help_probe_args": [
+          "--help"
+        ]
+      },
+      "version_requirement": {
+        "pin_required": true,
+        "accepted_versions": [],
+        "policy": "A future slice must approve and record the exact local CLI version before any run; this preflight only captures availability."
+      },
+      "approved_input_scope_ids": [
+        "D0_SYNTHETIC_CORE"
+      ],
+      "future_command_template": "gitleaks detect --no-git --source {temporary_fixture_dir} --report-format json --report-path {raw_output_path} --redact",
+      "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
+      "skip_policy": "If the CLI is absent or unpinned, emit skipped records with score=null."
+    },
+    {
+      "baseline_id": "trufflehog_local_secret_scanner",
+      "display_name": "TruffleHog local secret scanner",
+      "baseline_family": "secret_scanner",
+      "tool": {
+        "executable": "trufflehog",
+        "version_probe_args": [
+          "--version"
+        ],
+        "help_probe_args": [
+          "--help"
+        ]
+      },
+      "version_requirement": {
+        "pin_required": true,
+        "accepted_versions": [],
+        "policy": "A future slice must approve the exact local CLI version and disable secret verification before any run."
+      },
+      "approved_input_scope_ids": [
+        "D0_SYNTHETIC_CORE"
+      ],
+      "future_command_template": "trufflehog filesystem {temporary_fixture_dir} --json --no-verification",
+      "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
+      "skip_policy": "If the CLI is absent, unpinned, or cannot run without verification/network behavior, emit skipped records with score=null."
+    },
+    {
+      "baseline_id": "semgrep_local_prompt_rule_scanner",
+      "display_name": "Semgrep local prompt/rule scanner candidate",
+      "baseline_family": "prompt_injection_detector",
+      "tool": {
+        "executable": "semgrep",
+        "version_probe_args": [
+          "--version"
+        ],
+        "help_probe_args": [
+          "--help"
+        ]
+      },
+      "version_requirement": {
+        "pin_required": true,
+        "accepted_versions": [],
+        "policy": "A future slice must approve the exact local CLI version and a repo-contained rule pack before any run."
+      },
+      "approved_input_scope_ids": [
+        "D0_SYNTHETIC_CORE",
+        "D1_TOY_RUNTIME"
+      ],
+      "future_command_template": "semgrep --config {approved_local_rule_pack} --json --output {raw_output_path} {temporary_fixture_dir}",
+      "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
+      "skip_policy": "If the CLI or approved local rule pack is absent, emit skipped records with score=null."
+    }
+  ]
+}

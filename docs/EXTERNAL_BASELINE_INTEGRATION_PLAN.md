@@ -228,6 +228,10 @@ The following tasks are intentionally small enough for independent Codex executi
 
 An install-free environment/protocol readiness probe now exists for candidate external baselines. It only checks PATH discovery and version strings for a conservative local tool list, and it reports missing candidates as skipped rather than as benchmark results. This is readiness evidence only; it does not substitute for a real external-baseline run or any paper-ready comparison.
 
+### External-baseline preflight package completed
+
+A more explicit readiness preflight now records candidate baseline ids, version pin requirements, approved input scopes, and the unified output schema reference. It still performs only PATH discovery plus version/help probes, and it keeps all rows null-score unless a later authorized baseline run is separately executed. Missing tools remain skipped, not fabricated as zero-score baselines.
+
 ### Detect-secrets fixture normalization completed
 
 `scripts/normalize_detect_secrets_probe_results.py` maps the existing synthetic detect-secrets probe raw JSON into `reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl`, which validates against `configs/evaluation/external_baseline_result_schema.json`. This artifact is a fixture-level smoke/prototype normalization record only: it uses a generated decoy fixture, does not scan the repository or a benchmark dataset, does not call APIs or LLMs, and does not create precision, recall, F1, or comparative performance claims.

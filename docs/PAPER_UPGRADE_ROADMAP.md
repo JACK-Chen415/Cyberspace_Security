@@ -97,9 +97,9 @@ Current WP1 status on 2026-06-01:
 
 - Done: reproducible offline secret-scanner baseline, prompt-injection rule baseline, and an offline LLM-judge scaffold with dry-run prompts.
 - Done: generated baseline point estimates in `reports/evaluation_report.md` and machine-readable results in `reports/evaluation_summary.json`.
-- Done: install-free external-baseline environment readiness probe records PATH/version availability for detect-secrets, gitleaks, semgrep, and conservative prompt-guard candidates without claiming any scores.
+- Done: install-free external-baseline environment readiness probe and the newer external-baseline preflight package record PATH/version availability, version pin requirements, approved input scopes, and null-score skip states for detect-secrets, gitleaks, trufflehog, and semgrep without claiming any scores.
 - Done: `configs/evaluation/external_baseline_result_schema.json`, `scripts/validate_external_baseline_results.py`, and `reports/external_baseline_results.example.jsonl` define and validate the normalized per-case contract for future external baseline predictions, unsupported capabilities, skipped records, raw-output refs, latency, and evidence boundaries.
-- Still pending: real external open-source guardrail tools, a real LLM judge run, adapter implementations that emit the normalized contract, and pinned version/adapter notes for future external integrations.
+- Still pending: real external open-source guardrail tool runs, a real LLM judge run, adapter implementations that emit the normalized contract, and pinned version/adapter notes for future external integrations.
 
 Candidate baseline families:
 

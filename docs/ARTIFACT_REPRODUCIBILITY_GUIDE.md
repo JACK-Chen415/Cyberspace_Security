@@ -262,6 +262,29 @@ Boundary:
 - Missing tools are reported as skipped, not as zero-result baselines.
 - Executable paths are redacted to binary names so the committed report does not expose local machine paths.
 
+External-baseline readiness preflight:
+
+```bash
+python scripts/check_external_baseline_preflight.py
+```
+
+Expected key outputs:
+
+- `reports/external_baseline_preflight/external_baseline_preflight_report.json`
+- `reports/external_baseline_preflight/external_baseline_preflight_report.md`
+- candidate status for `detect-secrets`, `gitleaks`, `trufflehog`, and `semgrep`
+- version/help probe status only for tools already present on PATH
+- `score_policy`: `null_for_all_candidates`
+- `baseline_runs_executed`: `false`
+
+Boundary:
+
+- The preflight validates the external-baseline readiness contract, required repository artifacts, approved future input scopes, and output schema references.
+- It performs only PATH discovery plus version/help probes; it does not run scanners over the repository, datasets, home directories, or arbitrary paths.
+- It does not install packages, download models/data, call external APIs, call LLMs, or create external-baseline scores.
+- Missing tools are reported as skipped with `score=null`.
+- A future external comparison remains blocked until tools are installed or explicitly authorized, exact versions are pinned, approved fixture adapters are run, and normalized outputs validate against `configs/evaluation/external_baseline_result_schema.json`.
+
 Normalized result contract validation:
 
 ```bash
