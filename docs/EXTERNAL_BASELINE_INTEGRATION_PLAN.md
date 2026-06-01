@@ -228,6 +228,10 @@ The following tasks are intentionally small enough for independent Codex executi
 
 An install-free environment/protocol readiness probe now exists for candidate external baselines. It only checks PATH discovery and version strings for a conservative local tool list, and it reports missing candidates as skipped rather than as benchmark results. This is readiness evidence only; it does not substitute for a real external-baseline run or any paper-ready comparison.
 
+### Detect-secrets fixture normalization completed
+
+`scripts/normalize_detect_secrets_probe_results.py` maps the existing synthetic detect-secrets probe raw JSON into `reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl`, which validates against `configs/evaluation/external_baseline_result_schema.json`. This artifact is a fixture-level smoke/prototype normalization record only: it uses a generated decoy fixture, does not scan the repository or a benchmark dataset, does not call APIs or LLMs, and does not create precision, recall, F1, or comparative performance claims.
+
 ### Task A: Baseline Manifest and Output Schema
 
 Status: result-schema contract completed for normalized per-case records. Real adapter execution, baseline manifests, and aggregate summaries remain pending.
@@ -245,7 +249,8 @@ Acceptance:
 1. Done for the contract/example: a synthetic example validates against the unified JSONL contract.
 2. Done for the contract/example: missing unsupported capabilities are represented as `unsupported` or `skipped` with metadata, not fabricated zero-score predictions.
 3. Done for the contract/example: schema validation catches missing required fields such as `tool_version`, `raw_output_ref`, and `execution_status`.
-4. Still pending: real adapters that normalize pinned raw outputs into this contract.
+4. Done for fixture readiness only: `scripts/normalize_detect_secrets_probe_results.py` normalizes the synthetic detect-secrets probe raw JSON into the contract.
+5. Still pending: real adapters that normalize pinned raw outputs from approved benchmark datasets into this contract.
 
 ### Task B: Dataset Manifests and Conversion
 

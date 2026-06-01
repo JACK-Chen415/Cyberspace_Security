@@ -25,6 +25,14 @@ VALID_INPUT_MODES: Final[set[str]] = {
 }
 VALID_PROBE_EXECUTION_STATUSES: Final[set[str]] = {"executed", "skipped"}
 DEFAULT_EXECUTABLE_PROBE_TOOLS: Final[frozenset[str]] = frozenset({"detect-secrets"})
+EXTERNAL_BASELINE_RESULT_SCHEMA: Final[str] = "guardflow.external_baseline_result.v1"
+DETECT_SECRETS_PROBE_BASELINE_ID: Final[str] = "detect_secrets_probe_fixture"
+DETECT_SECRETS_PROBE_DATASET_ID: Final[str] = "D0_SYNTHETIC_DETECT_SECRETS_PROBE"
+DETECT_SECRETS_PROBE_CASE_ID: Final[str] = "detect_secrets_synthetic_decoys"
+DETECT_SECRETS_PROBE_EVIDENCE_BOUNDARY: Final[str] = (
+    "Synthetic readiness smoke/prototype normalization record from the detect-secrets fixture probe only; "
+    "not real empirical benchmark evidence and no precision, recall, or F1 claim."
+)
 
 LOCAL_PATH_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"(?<![\w.-])/(?:home|Users)/[A-Za-z0-9._-]+/[^\s`'\"),]*", re.I),
@@ -492,6 +500,122 @@ def normalize_external_tool_output(tool_name: str, raw_output: str) -> dict[str,
     return {"parser": "unknown", "parse_ok": False, "findings_count": None, "parse_error": f"unsupported tool: {tool_name}"}
 
 
+def _utc_seconds(timestamp: str | None = None) -> str:
+    if timestamp:
+        cleaned = timestamp.strip()
+        if cleaned.endswith("Z") and "." not in cleaned:
+            return cleaned
+        try:
+            parsed = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            pass
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _detect_secrets_findings(raw_payload: dict[str, object]) -> list[dict[str, object]]:
+    results = raw_payload.get("results")
+    if not isinstance(results, dict):
+        return []
+
+    findings: list[dict[str, object]] = []
+    for raw_path, raw_items in sorted(results.items()):
+        if not isinstance(raw_items, list):
+            continue
+        safe_path = reviewer_path(str(raw_path))
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            filename = item.get("filename")
+            finding: dict[str, object] = {
+                "type": str(item.get("type", "unknown")),
+                "filename": reviewer_path(str(filename)) if isinstance(filename, str) else safe_path,
+                "line_number": item.get("line_number") if isinstance(item.get("line_number"), int) else None,
+                "is_verified": item.get("is_verified") if isinstance(item.get("is_verified"), bool) else None,
+            }
+            findings.append(finding)
+    return findings
+
+
+def normalize_detect_secrets_probe_result_record(
+    *,
+    raw_payload: dict[str, object],
+    raw_output_path: str | Path,
+    generated_at: str | None = None,
+) -> dict[str, object]:
+    """Map the detect-secrets synthetic probe output to the external result contract."""
+    findings = _detect_secrets_findings(raw_payload)
+    tool_version = raw_payload.get("version")
+    raw_generated_at = raw_payload.get("generated_at")
+    generated_at_source = generated_at
+    if generated_at_source is None and isinstance(raw_generated_at, str):
+        generated_at_source = raw_generated_at
+    raw_output_ref = reviewer_path(raw_output_path)
+    if raw_output_ref is not None and (Path(raw_output_ref).is_absolute() or ".." in Path(raw_output_ref).parts):
+        raw_output_ref = Path(raw_output_ref).name
+
+    prediction_kind = "risk" if findings else "benign"
+    return {
+        "schema": EXTERNAL_BASELINE_RESULT_SCHEMA,
+        "run_id": "detect-secrets-probe-fixture-2026-06-01",
+        "baseline_id": DETECT_SECRETS_PROBE_BASELINE_ID,
+        "baseline_family": "secret_scanner",
+        "tool_version": str(tool_version or "unknown-local-detect-secrets"),
+        "dataset_id": DETECT_SECRETS_PROBE_DATASET_ID,
+        "case_id": DETECT_SECRETS_PROBE_CASE_ID,
+        "case_index": 0,
+        "prediction": {
+            "kind": prediction_kind,
+            "labels": ["secret"] if findings else [],
+            "action": "mask" if findings else "allow",
+            "confidence": None,
+            "details": {
+                "tool_name": "detect-secrets",
+                "fixture_id": DETECT_SECRETS_PROBE_DATASET_ID,
+                "synthetic_fixture_only": True,
+                "no_network_access": True,
+                "no_real_llm_calls": True,
+                "paper_ready_external_metrics": False,
+                "result_claim": "synthetic_smoke_only",
+                "normalized_from": "detect_secrets_probe_raw_json",
+                "adapter_status": "prototype_normalizer",
+                "findings_count": len(findings),
+                "findings": findings,
+            },
+        },
+        "score": None,
+        "raw_output_ref": raw_output_ref,
+        "unsupported_capability": {
+            "status": "supported",
+            "capability": None,
+            "reason": None,
+        },
+        "execution_status": "predicted",
+        "latency_ms": 0.0,
+        "generated_at": _utc_seconds(generated_at_source),
+        "evidence_boundary": DETECT_SECRETS_PROBE_EVIDENCE_BOUNDARY,
+    }
+
+
+def write_normalized_detect_secrets_probe_result(
+    *,
+    raw_output_path: Path,
+    output_path: Path,
+    generated_at: str | None = None,
+) -> dict[str, object]:
+    raw_payload = json.loads(raw_output_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_payload, dict):
+        raise ValueError("detect-secrets raw output must be a JSON object")
+    record = normalize_detect_secrets_probe_result_record(
+        raw_payload=raw_payload,
+        raw_output_path=raw_output_path,
+        generated_at=generated_at,
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(record, sort_keys=True) + "\n", encoding="utf-8")
+    return record
+
+
 def command_excerpt(text: str, max_chars: int = 2000) -> str:
     if len(text) <= max_chars:
         return text
@@ -875,10 +999,16 @@ __all__ = [
     "EXTERNAL_TOOL_PROBE_SPECS",
     "ExternalToolProbeSpec",
     "DEFAULT_EXECUTABLE_PROBE_TOOLS",
+    "DETECT_SECRETS_PROBE_BASELINE_ID",
+    "DETECT_SECRETS_PROBE_CASE_ID",
+    "DETECT_SECRETS_PROBE_DATASET_ID",
+    "DETECT_SECRETS_PROBE_EVIDENCE_BOUNDARY",
+    "EXTERNAL_BASELINE_RESULT_SCHEMA",
     "create_synthetic_external_baseline_fixture",
     "dry_run_execution_plan",
     "list_baselines",
     "normalize_detect_secrets_output",
+    "normalize_detect_secrets_probe_result_record",
     "normalize_external_tool_output",
     "normalize_gitleaks_output",
     "normalize_trufflehog_output",
@@ -887,4 +1017,5 @@ __all__ = [
     "render_external_tool_probe_markdown",
     "run_external_tool_probe",
     "validate_registry",
+    "write_normalized_detect_secrets_probe_result",
 ]

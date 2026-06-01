@@ -185,20 +185,23 @@ Boundary:
 Normalized result contract validation:
 
 ```bash
+python scripts/normalize_detect_secrets_probe_results.py --raw-output reports/external_baselines/detect_secrets_probe/raw/detect_secrets.json --output reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl --pretty
+python scripts/validate_external_baseline_results.py --results reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl
 python scripts/validate_external_baseline_results.py --example-only
 python scripts/validate_external_baseline_results.py --results reports/external_baseline_results.example.jsonl
 ```
 
 Expected key outputs:
 
+- The detect-secrets probe normalizer writes `reports/external_baselines/detect_secrets_probe/normalized/detect_secrets_results.jsonl`.
 - The synthetic example JSONL validates against `configs/evaluation/external_baseline_result_schema.json`.
-- The committed example remains example-only and does not claim external baseline metrics.
+- The committed example and detect-secrets normalized fixture record remain smoke/prototype-only and do not claim external baseline metrics.
 - Unsupported or skipped records use `score=null`, not zero-score predictions.
 
 Boundary:
 
-- This command validates the protocol contract only.
-- It does not run external tools, scan the repository or dataset, call APIs, install packages, or compute precision/recall/F1.
+- These commands validate the protocol contract and normalize an existing synthetic probe raw JSON only.
+- They do not run external tools, scan the repository or dataset, call APIs, install packages, or compute precision/recall/F1.
 
 ## Realistic and Semi-Realistic Scaffold Dry-Runs
 

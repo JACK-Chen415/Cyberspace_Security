@@ -375,6 +375,13 @@
           "description": "Safe local external tool probe runner."
         },
         {
+          "path": "scripts/normalize_detect_secrets_probe_results.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Stdlib-only normalizer that maps the detect-secrets synthetic probe raw JSON into the external-baseline result contract."
+        },
+        {
           "path": "configs/evaluation/external_baseline_probe.json",
           "kind": "file",
           "required": true,
