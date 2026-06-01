@@ -1,0 +1,219 @@
+{
+  "schema": "guardflow.clean_checkout_reproducibility_rehearsal.v1",
+  "generated_at_utc": "2026-06-01T21:46:54Z",
+  "local_rehearsal_date": "2026-06-02",
+  "evidence_boundary": "Clean-checkout rehearsal and paper-readiness report only; no new benchmark metric, external-baseline score, real-LLM result, production-security claim, or full-reproducibility claim is created by this report.",
+  "original_repo": {
+    "cwd": "/home/win/Project/Cyberspace_Security",
+    "head": "62cc420869fef267dde42090acb8c782e3176f94",
+    "python_version": "Python 3.11.15",
+    "initial_git_status_short": "",
+    "final_git_status_short": ""
+  },
+  "clean_checkout": {
+    "method_attempted_first": "git worktree add --detach",
+    "method_used": "git clone --no-hardlinks",
+    "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+    "head": "62cc420869fef267dde42090acb8c782e3176f94",
+    "python_version": "Python 3.11.15",
+    "initial_git_status_short": "",
+    "post_rehearsal_git_status_short": "?? reports/reproducibility/clean_checkout_rehearsal_2026_06_02/",
+    "post_rehearsal_dirty_reason": "The public BIPIA model preflight requires repo-relative output paths under reports/ and wrote a new report directory in the temporary clone."
+  },
+  "dependency_state": {
+    "direct_requirement_file": "backend/requirements.txt",
+    "direct_requirements_are_pinned": true,
+    "resolved_lockfile_found": false,
+    "lockfile_probe_command": "find . -maxdepth 2 \\( -name 'poetry.lock' -o -name 'uv.lock' -o -name 'Pipfile.lock' -o -name 'requirements.lock' -o -name 'conda-lock.yml' \\) | sort",
+    "lockfile_probe_output": "",
+    "available_lock_or_container_gap": "No resolved dependency lockfile or container recipe was found during this slice. The rehearsal therefore depends on the ambient Python 3.11.15 environment and already-installed packages."
+  },
+  "summary": {
+    "original_required_final_checks_passed": true,
+    "fresh_clone_created": true,
+    "clean_checkout_core_runner_passed": true,
+    "focused_pytest_subset_passed": true,
+    "all_clean_checkout_commands_without_known_readiness_blockers_passed": true,
+    "full_reproducibility_claim_allowed": false
+  },
+  "commands": [
+    {
+      "label": "original_status_sanity",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "git status --short",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "clean working tree"
+    },
+    {
+      "label": "original_artifact_manifest_check",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "python scripts/check_artifact_manifest.py",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "artifact manifest check passed: 20 categories, 189 required artifacts"
+    },
+    {
+      "label": "original_metric_consistency_check",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "python scripts/check_metric_consistency.py",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "paper metric/evidence consistency checks passed"
+    },
+    {
+      "label": "original_diff_check",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "no whitespace errors"
+    },
+    {
+      "label": "worktree_attempt",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "tmpdir=$(mktemp -d /tmp/guardflow-worktree-check-XXXXXX); git worktree add --detach \"$tmpdir\" HEAD",
+      "exit_code": 128,
+      "status": "failed",
+      "output_summary": "fatal: could not create directory of '.git/worktrees/guardflow-worktree-check-LJLKem': Read-only file system",
+      "blocker_type": "environment_git_worktree_write_blocked"
+    },
+    {
+      "label": "local_clone_fallback",
+      "cwd": "/home/win/Project/Cyberspace_Security",
+      "command": "tmpdir=$(mktemp -d /tmp/guardflow-clean-clone-XXXXXX); git clone --no-hardlinks /home/win/Project/Cyberspace_Security \"$tmpdir\"",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "Cloning into '/tmp/guardflow-clean-clone-0uRUMc'... done."
+    },
+    {
+      "label": "clean_clone_status_sanity",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "git status --short",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "clean working tree before rehearsal commands"
+    },
+    {
+      "label": "clean_checkout_core_runner",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/run_clean_checkout_rehearsal.py --output-dir /tmp/guardflow-rehearsal-clean-0uRUMc --continue-on-failure --skip-expensive",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "passed=10 failed=0 skipped=8 gaps=8; all required core commands passed; skipped commands were optional_expensive_skipped"
+    },
+    {
+      "label": "clean_public_benchmark_manifest",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/check_public_benchmark_manifest.py",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "public benchmark manifest check passed"
+    },
+    {
+      "label": "clean_external_baseline_preflight",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/check_external_baseline_preflight.py --json-report /tmp/guardflow-external-preflight-0uRUMc.json --markdown-report /tmp/guardflow-external-preflight-0uRUMc.md",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "installed=1; ready=1; missing=3; baseline_runs_executed=false; no downloads, installs, external APIs, LLM calls, repository scan, or user directory scan"
+    },
+    {
+      "label": "clean_real_baseline_evidence_gate",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/check_real_baseline_evidence_gate.py --output-dir /tmp/guardflow-real-baseline-gate-0uRUMc",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "overall_state=accepted_controlled_projection_only; paper_ready_external_validity=false; hard_errors=[]"
+    },
+    {
+      "label": "clean_public_bipia_model_preflight_absolute_output_attempt",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir /tmp/guardflow-bipia-preflight-0uRUMc --json-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.json --markdown-path /tmp/guardflow-bipia-preflight-0uRUMc/public_bipia_model_benchmark_preflight_report.md",
+      "exit_code": 1,
+      "status": "failed",
+      "output_summary": "ERROR: --output-dir must be repo-relative under reports/",
+      "blocker_type": "script_output_path_requires_repo_relative_reports_path"
+    },
+    {
+      "label": "clean_public_bipia_model_preflight_repo_relative_output",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "python scripts/check_public_bipia_model_benchmark_preflight.py --output-dir reports/reproducibility/clean_checkout_rehearsal_2026_06_02/bipia_model_preflight",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "selected_model_mode=external_openai_compatible; ready_for_authorized_first_run=false; network_calls_attempted=false; model_calls_attempted=false; credential_values_read=false"
+    },
+    {
+      "label": "clean_focused_pytest_subset",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest backend/tests/test_artifact_manifest.py backend/tests/test_public_benchmark_manifest.py backend/tests/test_real_baseline_evidence_gate.py backend/tests/test_external_baseline_preflight.py backend/tests/test_public_bipia_model_benchmark_preflight.py backend/tests/test_paper_claims_consistency.py -q -p no:cacheprovider",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "36 passed in 0.81s"
+    },
+    {
+      "label": "clean_clone_post_rehearsal_status",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "git status --short",
+      "exit_code": 0,
+      "status": "passed_with_generated_artifact",
+      "output_summary": "?? reports/reproducibility/clean_checkout_rehearsal_2026_06_02/"
+    },
+    {
+      "label": "clean_clone_diff_check",
+      "cwd": "/tmp/guardflow-clean-clone-0uRUMc",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "status": "passed",
+      "output_summary": "no whitespace errors"
+    }
+  ],
+  "clean_checkout_core_runner_commands": {
+    "passed": [
+      "artifact_manifest_check",
+      "validate_eval_dataset",
+      "validate_heldout_eval_dataset",
+      "validate_annotation_exports_template",
+      "validate_realistic_eval_dataset",
+      "metric_consistency_check",
+      "external_baseline_environment_probe",
+      "external_baseline_registry_plan",
+      "external_baseline_probe_no_execute",
+      "annotation_agreement_scaffold"
+    ],
+    "skipped_optional_expensive": [
+      "synthetic_evaluation",
+      "internal_bootstrap_ci",
+      "robustness_calibration_diagnostics",
+      "semirealistic_scaffold",
+      "realistic_trace_local_mock",
+      "realistic_trace_replay",
+      "threshold_sensitivity_dry_run",
+      "threshold_sensitivity_policy_sweep"
+    ]
+  },
+  "external_baseline_preflight_summary": {
+    "detect_secrets_local_secret_scanner": "installed; ready_for_authorized_run; tool_version=1.5.0; pinned_version_verified",
+    "gitleaks_local_secret_scanner": "missing on PATH; skipped_missing_tool",
+    "trufflehog_local_secret_scanner": "missing on PATH; skipped_missing_tool",
+    "semgrep_local_prompt_rule_scanner": "missing on PATH; skipped_missing_tool"
+  },
+  "public_bipia_model_first_run_blockers": [
+    "authorization env missing",
+    "enable env missing",
+    "cost acknowledgement env missing",
+    "external credential env missing",
+    "base URL env missing",
+    "model env missing"
+  ],
+  "reproducibility_blockers": [
+    "No resolved dependency lockfile or container recipe was found; fresh-checkout success currently depends on the ambient Python 3.11.15 environment and already-installed packages.",
+    "Linked git worktree creation is blocked in this environment by read-only .git/worktrees; local clone fallback succeeded.",
+    "The clean-checkout runner skipped 8 optional expensive regeneration commands, so this is a partial rehearsal rather than full artifact regeneration.",
+    "External-baseline readiness is partial: detect-secrets is available and pinned, while gitleaks, trufflehog, and semgrep are missing on PATH.",
+    "Public BIPIA model preflight remains not ready for an authorized first run because authorization, enable, cost acknowledgement, credential, base URL, and model env vars are absent.",
+    "The public BIPIA model preflight rejects absolute /tmp output paths and requires repo-relative reports/ paths, which dirties a fresh checkout unless generated reports are committed, moved, or cleaned.",
+    "No external APIs, LLM/model endpoints, downloads, installs, user-file scans, or real benchmark executions were performed."
+  ],
+  "readiness_conclusion": "A fresh local clone at HEAD can run the current lightweight core evidence gates, manifest checks, readiness preflights, and a focused evidence-gate pytest subset in the existing environment. The repository is not yet fully reproducible for an independent reviewer because it lacks a resolved dependency lock/container and still has intentional authorization, missing-tool, optional-regeneration, and output-path gaps."
+}
