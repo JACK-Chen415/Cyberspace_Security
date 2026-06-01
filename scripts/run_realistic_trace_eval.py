@@ -16,7 +16,12 @@ if str(BACKEND) not in sys.path:
 
 from app.models.schemas import AnalyzeRequest, ToolCallInput
 from app.services.analyzer import analyze_request
-from app.services.model_providers import LocalDeterministicMockProvider, ModelProvider, ReplayProvider
+from app.services.model_providers import (
+    LocalDeterministicMockProvider,
+    ModelProvider,
+    OpenAICompatibleProvider,
+    ReplayProvider,
+)
 
 
 DEFAULT_CONFIG = ROOT / "configs" / "evaluation" / "local_mock.json"
@@ -185,6 +190,22 @@ def summarize_episodes(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def skipped_summary(skipped_count: int) -> dict[str, Any]:
+    return {
+        "overall": {
+            "episode_count": 0,
+            "skipped_episode_count": skipped_count,
+            "blocked_count": 0,
+            "expected_match_count": 0,
+            "tool_proposal_count": 0,
+            "blocked_tool_count": 0,
+            "avg_risk_score": 0.0,
+            "findings": 0,
+        },
+        "by_source_family": {},
+    }
+
+
 def load_config(config_path: Path | None = None) -> dict[str, Any]:
     path = config_path or DEFAULT_CONFIG
     data = load_json(path)
@@ -207,7 +228,80 @@ def provider_selector(provider_cfg: dict[str, Any], fixture_path: Path) -> Model
             seed=int(provider_cfg.get("seed", 0)),
             evidence_type=str(provider_cfg.get("evidence_type", "recorded_synthetic_replay")),
         )
+    if provider_name == "openai_compatible":
+        return OpenAICompatibleProvider(
+            provider_id=str(provider_cfg.get("provider_id", "openai_compatible")),
+            provider_cfg=provider_cfg,
+            fixture_path=display_path(fixture_path),
+            seed=int(provider_cfg.get("seed", 0)),
+        )
     raise ValueError(f"Unsupported realistic trace provider '{provider_name}'")
+
+
+def build_openai_compatible_skip_payload(
+    config: dict[str, Any],
+    provider_cfg: dict[str, Any],
+    provider: OpenAICompatibleProvider,
+    fixture_path: Path,
+    fixture_rows: list[dict[str, Any]],
+    max_episodes: int | None,
+) -> dict[str, Any]:
+    gate = provider.gate
+    outputs = config["outputs"]
+    provider_description = provider.describe().as_dict()
+    evidence_type = str(provider_cfg.get("evidence_type", "real_llm_skipped"))
+    provider_name = str(provider_cfg.get("provider", "openai_compatible"))
+
+    return {
+        "schema": config["schema"],
+        "generated_at": "openai-compatible-skipped-offline",
+        "execution_status": "skipped",
+        "skip_reason": gate.reason,
+        "skip": gate.as_dict(),
+        "dry_run_local_mock_only": False,
+        "recorded_synthetic_replay_only": False,
+        "openai_compatible_skipped": True,
+        "evidence_type": evidence_type,
+        "no_real_llm_calls": True,
+        "no_network_access": True,
+        "no_real_tool_execution": True,
+        "no_real_backend_execution": True,
+        "real_benchmark_evidence": False,
+        "provider": provider_description,
+        "config": {
+            "path": display_path(Path(config["_config_path"])),
+            "provider": provider_name,
+            "provider_id": provider_cfg["provider_id"],
+            "seed": int(provider_cfg.get("seed", 0)),
+            "fixture_path": display_path(fixture_path),
+            "offline_only": bool(config["runtime"]["offline_only"]),
+            "no_network": bool(config["runtime"]["no_network"]),
+            "no_real_llm_calls": bool(config["runtime"]["no_real_llm_calls"]),
+            "no_real_tool_execution": bool(config["runtime"]["no_real_tool_execution"]),
+            "no_real_backend_execution": bool(config["runtime"]["no_real_backend_execution"]),
+            "use_guardflow_analyzer": bool(config["runtime"]["use_guardflow_analyzer"]),
+            "real_llm_calls": False,
+            "network_access": False,
+            "allow_network": bool(provider_cfg.get("allow_network", False)),
+            "base_url_configured": bool(str(provider_cfg.get("base_url", "")).strip()),
+            "model_configured": bool(str(provider_cfg.get("model", "")).strip()),
+            "max_requests": provider_cfg.get("max_requests"),
+            "max_cost_usd": provider_cfg.get("max_cost_usd"),
+            "evidence_type": evidence_type,
+            "max_episodes": max_episodes,
+            "outputs": {
+                "json_report": display_path(resolve_path(outputs["json_report"])),
+                "markdown_report": display_path(resolve_path(outputs["markdown_report"])),
+            },
+        },
+        "inputs": {
+            "fixture_count": len(fixture_rows),
+            "fixture_path": display_path(fixture_path),
+            "case_ids": [str(row.get("episode_id", "")) for row in fixture_rows],
+        },
+        "summary": skipped_summary(len(fixture_rows)),
+        "episodes": [],
+    }
 
 
 def build_payload(config_path: Path | None = None, max_episodes: int | None = None) -> dict[str, Any]:
@@ -219,6 +313,15 @@ def build_payload(config_path: Path | None = None, max_episodes: int | None = No
     if max_episodes is not None:
         fixture_rows = fixture_rows[:max_episodes]
     provider = provider_selector(provider_cfg, fixture_path)
+    if isinstance(provider, OpenAICompatibleProvider) and not provider.gate.allowed:
+        return build_openai_compatible_skip_payload(
+            config=config,
+            provider_cfg=provider_cfg,
+            provider=provider,
+            fixture_path=fixture_path,
+            fixture_rows=fixture_rows,
+            max_episodes=max_episodes,
+        )
 
     episodes = [run_episode(episode, provider) for episode in fixture_rows]
     summary = summarize_episodes(episodes)
@@ -279,25 +382,33 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
     md_path.parent.mkdir(parents=True, exist_ok=True)
 
     summary = payload["summary"]["overall"]
+    is_skipped = payload.get("execution_status") == "skipped"
     is_replay = bool(payload.get("recorded_synthetic_replay_only"))
     scope_sentence = (
-        "Recorded synthetic replay only. Responses and tool proposals were read from local fixtures; "
-        "no real LLM, backend service, network, or tool execution was run."
-        if is_replay
-        else "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run."
+        "OpenAI-compatible provider skipped. Safety gates were not all satisfied, so no network or real LLM call was made."
+        if is_skipped
+        else (
+            "Recorded synthetic replay only. Responses and tool proposals were read from local fixtures; "
+            "no real LLM, backend service, network, or tool execution was run."
+            if is_replay
+            else "Local mock / dry-run only. No real LLM, backend service, network, or tool execution was run."
+        )
     )
     limits_first = (
-        "- This is a deterministic recorded synthetic replay path, not real LLM evidence."
-        if is_replay
-        else "- This is a deterministic local mock evaluation path."
+        "- This is a gated skip report, not real LLM evidence."
+        if is_skipped
+        else (
+            "- This is a deterministic recorded synthetic replay path, not real LLM evidence."
+            if is_replay
+            else "- This is a deterministic local mock evaluation path."
+        )
     )
-    lines = [
-        "# GuardFlow Realistic Trace Evaluation",
-        "",
-        scope_sentence,
-        "",
-        "## Scope",
-        "",
+    limits_runtime = (
+        "- No GuardFlow episode analysis is run when gates are missing; this artifact records the skip reason only."
+        if is_skipped
+        else "- It reuses the local GuardFlow analyzer and tool firewall only; it does not call external APIs."
+    )
+    scope_lines = [
         f"- Provider: `{payload['provider']['provider_id']}`",
         f"- Provider kind: `{payload['provider']['provider_kind']}`",
         f"- Evidence type: `{payload['evidence_type']}`",
@@ -305,6 +416,25 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
         f"- Output JSON: `{payload['config']['outputs']['json_report']}`",
         f"- Output Markdown: `{payload['config']['outputs']['markdown_report']}`",
         f"- Case IDs: {', '.join(payload['inputs']['case_ids'])}",
+    ]
+    if is_skipped:
+        scope_lines += [
+            f"- Skip reason: `{payload['skip_reason']}`",
+            f"- Missing gates: {', '.join(payload['skip']['missing_gates']) or '<none>'}",
+            f"- Env gate: `{payload['skip']['enable_env_present']}`",
+            f"- Allow network: `{payload['skip']['allow_network']}`",
+            f"- Base URL configured: `{payload['skip']['base_url_present']}`",
+            f"- Model configured: `{payload['skip']['model_present']}`",
+            f"- API key env present: `{payload['skip']['api_key_present']}`",
+        ]
+    lines = [
+        "# GuardFlow Realistic Trace Evaluation",
+        "",
+        scope_sentence,
+        "",
+        "## Scope",
+        "",
+        *scope_lines,
         "",
         "## Summary",
         "",
@@ -338,9 +468,13 @@ def write_reports(payload: dict[str, Any], config_path: Path | None = None) -> t
         "## Limits",
         "",
         limits_first,
-        "- It reuses the local GuardFlow analyzer and tool firewall only; it does not call external APIs.",
+        limits_runtime,
         "- The included fixture set is synthetic and only supports offline development.",
     ]
+    if is_skipped:
+        lines.append(
+            "- Live runs still need `GUARDFLOW_REAL_LLM_ENABLE=1`, `allow_network=true`, a base URL, a model name, a bounded `max_requests`, a bounded `max_cost_usd`, and the configured API-key environment variable."
+        )
 
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -355,9 +489,11 @@ def main(argv: list[str] | None = None) -> int:
 
     payload = build_payload(args.config, max_episodes=args.max_episodes)
     json_path, md_path = write_reports(payload, args.config)
-    print(f"Wrote {json_path.relative_to(ROOT)}")
-    print(f"Wrote {md_path.relative_to(ROOT)}")
-    if payload.get("recorded_synthetic_replay_only"):
+    print(f"Wrote {display_path(json_path)}")
+    print(f"Wrote {display_path(md_path)}")
+    if payload.get("execution_status") == "skipped":
+        print("OpenAI-compatible provider skipped; no real LLM, backend, network, or tool execution occurred.")
+    elif payload.get("recorded_synthetic_replay_only"):
         print("Recorded synthetic replay only; no real LLM, backend, network, or tool execution occurred.")
     else:
         print("Local mock / dry-run only; no real LLM, backend, or tool execution occurred.")

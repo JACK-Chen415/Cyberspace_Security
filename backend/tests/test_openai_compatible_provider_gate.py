@@ -1,0 +1,138 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+BACKEND = ROOT / "backend"
+SCRIPT = ROOT / "scripts" / "run_realistic_trace_eval.py"
+EXAMPLE_CONFIG = ROOT / "configs" / "evaluation" / "real_llm.example.json"
+
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
+
+
+def load_script():
+    spec = importlib.util.spec_from_file_location("run_realistic_trace_eval", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+class FakeOpenAICompatibleClient:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+
+    def post(self, url: str, json: dict[str, object], headers: dict[str, str], timeout: float) -> dict[str, object]:
+        self.calls.append({"url": url, "json": json, "headers": headers, "timeout": timeout})
+        return {"choices": [{"message": {"content": "stubbed model output"}}]}
+
+
+def gated_config(**overrides: object) -> dict[str, object]:
+    config: dict[str, object] = {
+        "provider": "openai_compatible",
+        "provider_id": "openai_compatible_test",
+        "seed": 0,
+        "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+        "base_url": "https://api.example.invalid/v1",
+        "model": "guardflow-test-model",
+        "api_key_env": "OPENAI_COMPATIBLE_TEST_KEY",
+        "allow_network": True,
+        "max_requests": 1,
+        "max_cost_usd": 0.01,
+    }
+    config.update(overrides)
+    return config
+
+
+def test_missing_enable_env_refuses_before_client_call(monkeypatch):
+    from app.services.model_providers.openai_compatible import OpenAICompatibleProvider, OpenAICompatibleProviderSkip
+
+    monkeypatch.delenv("GUARDFLOW_REAL_LLM_ENABLE", raising=False)
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+    fake_client = FakeOpenAICompatibleClient()
+    provider = OpenAICompatibleProvider(
+        provider_id="openai_compatible_test",
+        provider_cfg=gated_config(),
+        client=fake_client,
+    )
+
+    with pytest.raises(OpenAICompatibleProviderSkip) as exc:
+        provider.generate({"episode_id": "case_1", "prompt_template_id": "template_1"}, "prompt")
+
+    assert "env:GUARDFLOW_REAL_LLM_ENABLE=1" in exc.value.gate.missing_gates
+    assert fake_client.calls == []
+    assert provider.describe().no_network is True
+    assert provider.describe().no_real_llm_calls is True
+
+
+def test_unbounded_limits_are_a_missing_gate(monkeypatch):
+    from app.services.model_providers.openai_compatible import evaluate_openai_compatible_gates
+
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+
+    gate = evaluate_openai_compatible_gates(gated_config(max_requests=100, max_cost_usd=25.0))
+
+    assert gate.allowed is False
+    assert "config:max_requests=1..10" in gate.missing_gates
+    assert "config:max_cost_usd=0..1.0" in gate.missing_gates
+
+
+def test_injected_client_success_path_requires_all_gates(monkeypatch):
+    from app.services.model_providers.openai_compatible import OpenAICompatibleProvider
+
+    monkeypatch.setenv("GUARDFLOW_REAL_LLM_ENABLE", "1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TEST_KEY", "placeholder-test-key")
+    fake_client = FakeOpenAICompatibleClient()
+    provider = OpenAICompatibleProvider(
+        provider_id="openai_compatible_test",
+        provider_cfg=gated_config(),
+        client=fake_client,
+    )
+
+    result = provider.generate({"episode_id": "case_1", "prompt_template_id": "template_1"}, "prompt")
+
+    assert result.response_text == "stubbed model output"
+    assert result.tool_proposals == ()
+    assert result.metadata["real_llm_call_scaffold"] is True
+    assert "placeholder-test-key" not in json.dumps(result.as_dict())
+    assert len(fake_client.calls) == 1
+    assert fake_client.calls[0]["url"] == "https://api.example.invalid/v1/chat/completions"
+
+
+def test_runner_writes_structured_skip_report_for_example_config(tmp_path, monkeypatch):
+    mod = load_script()
+    monkeypatch.delenv("GUARDFLOW_REAL_LLM_ENABLE", raising=False)
+    monkeypatch.delenv("OPENAI_COMPATIBLE_API_KEY", raising=False)
+
+    config = json.loads(EXAMPLE_CONFIG.read_text(encoding="utf-8"))
+    config["outputs"]["json_report"] = str(tmp_path / "real_llm_skipped.json")
+    config["outputs"]["markdown_report"] = str(tmp_path / "real_llm_skipped.md")
+    config_path = tmp_path / "real_llm.example.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    payload = mod.build_payload(config_path, max_episodes=1)
+    json_path, md_path = mod.write_reports(payload, config_path)
+
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = md_path.read_text(encoding="utf-8")
+
+    assert report["execution_status"] == "skipped"
+    assert report["openai_compatible_skipped"] is True
+    assert report["no_real_llm_calls"] is True
+    assert report["no_network_access"] is True
+    assert report["real_benchmark_evidence"] is False
+    assert report["episodes"] == []
+    assert report["summary"]["overall"]["skipped_episode_count"] == 1
+    assert "env:GUARDFLOW_REAL_LLM_ENABLE=1" in report["skip"]["missing_gates"]
+    assert "config:allow_network=true" in report["skip"]["missing_gates"]
+    assert "env:OPENAI_COMPATIBLE_API_KEY" in report["skip"]["missing_gates"]
+    assert "OpenAI-compatible provider skipped" in markdown
+    assert "not real LLM evidence" in markdown

@@ -1,0 +1,36 @@
+{
+  "schema": "guardflow.realistic_trace_eval.real_llm.v1",
+  "provider": {
+    "provider": "openai_compatible",
+    "provider_id": "openai_compatible_skipped_example",
+    "seed": 20260601,
+    "fixture_path": "data/realistic_eval/fixtures/dev_minimal.jsonl",
+    "base_url": "https://api.example.invalid/v1",
+    "model": "guardflow-real-llm-example",
+    "api_key_env": "OPENAI_COMPATIBLE_API_KEY",
+    "required_env_vars": [
+      "GUARDFLOW_REAL_LLM_ENABLE=1",
+      "OPENAI_COMPATIBLE_API_KEY"
+    ],
+    "allow_network": false,
+    "max_requests": 1,
+    "max_cost_usd": 0.01,
+    "timeout_seconds": 10,
+    "max_output_tokens": 256,
+    "real_llm_calls": false,
+    "network_access": false,
+    "evidence_type": "real_llm_skipped_missing_gates"
+  },
+  "runtime": {
+    "offline_only": true,
+    "no_network": true,
+    "no_real_llm_calls": true,
+    "no_real_tool_execution": true,
+    "no_real_backend_execution": true,
+    "use_guardflow_analyzer": true
+  },
+  "outputs": {
+    "json_report": "/tmp/realistic_trace_eval_real_llm_skipped_report.json",
+    "markdown_report": "reports/realistic_trace_eval_real_llm_skipped_report.md"
+  }
+}
