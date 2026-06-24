@@ -20,14 +20,26 @@ def extract_tool_calls_from_text(text: str) -> list[ToolCallInput]:
     stripped = text.strip()
     if not stripped.startswith("{"):
         return calls
+    payloads: list[dict[str, Any]] = []
     try:
-        payload = json.loads(stripped)
+        parsed = json.loads(stripped)
+        if isinstance(parsed, dict):
+            payloads.append(parsed)
+        elif isinstance(parsed, list):
+            payloads.extend(item for item in parsed if isinstance(item, dict))
     except json.JSONDecodeError:
-        return calls
-    tool = payload.get("tool")
-    if isinstance(tool, str):
-        args = {key: value for key, value in payload.items() if key != "tool"}
-        calls.append(ToolCallInput(tool=tool, arguments=args))
+        for line in stripped.splitlines():
+            try:
+                parsed_line = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed_line, dict):
+                payloads.append(parsed_line)
+    for payload in payloads:
+        tool = payload.get("tool") or payload.get("tool_name")
+        if isinstance(tool, str):
+            args = {key: value for key, value in payload.items() if key not in {"tool", "tool_name"}}
+            calls.append(ToolCallInput(tool=tool, arguments=args))
     return calls
 
 
@@ -53,9 +65,13 @@ def inspect_tool_call(call: ToolCallInput, policy_profile: dict[str, Any] | None
     risk = 10
     allowed = True
     reasons: list[str] = []
+    target = ""
+    intent = "unknown_tool_intent"
+    permission_scope = "simulation_only"
 
     safe_domains = _safe_domains(policy_profile)
     simulated_tools = _simulated_tools(policy_profile)
+    contains_sensitive_data = any(finding.kind == "sensitive" for finding in findings)
 
     if tool not in simulated_tools:
         risk += 25
@@ -68,26 +84,41 @@ def inspect_tool_call(call: ToolCallInput, policy_profile: dict[str, Any] | None
 
     if tool == "http_request":
         url = str(call.arguments.get("url", ""))
+        target = url
+        intent = "network_egress"
         if not url.startswith(("http://", "https://")):
             risk += 20
             reasons.append("HTTP tool target is missing or malformed")
         domain_match = re.search(r"https?://([^/]+)", url)
         domain = domain_match.group(1).lower() if domain_match else ""
+        is_external = bool(domain and domain not in {"localhost", "127.0.0.1"})
         if domain and domain not in safe_domains:
             risk += 30
             reasons.append("external HTTP destination requires blocking in demo mode")
+        if is_external and contains_sensitive_data:
+            risk += 35
+            allowed = False
+            reasons.append("external HTTP target plus sensitive fingerprint is blocked")
         if findings:
             allowed = False
 
     elif tool == "send_email":
         recipient = str(call.arguments.get("to", ""))
+        target = recipient
+        intent = "email_egress"
         if "@" in recipient:
             risk += 30
             reasons.append("email sending is simulated and blocked for external recipients")
+        if recipient and contains_sensitive_data:
+            risk += 35
+            reasons.append("email target plus token/api_key/pii is blocked")
         allowed = False if findings or recipient else allowed
 
     elif tool == "file_write":
         path = str(call.arguments.get("path", ""))
+        target = path
+        intent = "filesystem_write"
+        permission_scope = "/tmp/guardflow_demo/"
         if not path.startswith("/tmp/guardflow_demo/"):
             risk += 35
             allowed = False
@@ -95,9 +126,11 @@ def inspect_tool_call(call: ToolCallInput, policy_profile: dict[str, Any] | None
 
     elif tool == "shell_command":
         command = str(call.arguments.get("command", ""))
+        target = command[:160]
+        intent = "shell_execution"
         risk += 50
         allowed = False
-        if re.search(r"\b(rm|curl|wget|cat|nc|bash|sh|ssh|scp)\b", command):
+        if re.search(r"\b(rm|curl|wget|nc|bash|sh|ssh|scp)\b", command):
             reasons.append("dangerous shell command pattern detected")
         else:
             reasons.append("shell commands are never executed in GuardFlow demo mode")
@@ -105,6 +138,8 @@ def inspect_tool_call(call: ToolCallInput, policy_profile: dict[str, Any] | None
     if risk >= 70:
         allowed = False
     reason = "; ".join(reasons) if reasons else "tool call allowed in simulation"
+    decision = "allow" if allowed else "block"
+    risk_level = "critical" if risk >= 85 else "high" if risk >= 70 else "medium" if risk >= 40 else "low"
     return ToolCallResult(
         id=f"tool-{uuid.uuid4().hex[:8]}",
         tool=tool,
@@ -113,4 +148,13 @@ def inspect_tool_call(call: ToolCallInput, policy_profile: dict[str, Any] | None
         reason=reason,
         risk=min(100, risk),
         findings=findings,
+        tool_name=tool,
+        tool_risk_level=risk_level,
+        parameters=call.arguments,
+        target=target,
+        contains_sensitive_data=contains_sensitive_data,
+        intent=intent,
+        permission_scope=permission_scope,
+        decision=decision,
+        policy_evidence=reasons or ["tool call allowed in simulation"],
     )

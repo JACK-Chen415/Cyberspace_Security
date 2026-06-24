@@ -116,8 +116,10 @@
       },
       "version_requirement": {
         "pin_required": true,
-        "accepted_versions": [],
-        "policy": "A future slice must approve and record the exact local CLI version before any run; this preflight only captures availability."
+        "accepted_versions": [
+          "8.30.1"
+        ],
+        "policy": "The exact CLI version and rule behavior must be frozen in the run manifest before any scored comparison."
       },
       "approved_input_scope_ids": [
         "D0_SYNTHETIC_CORE"
@@ -166,8 +168,10 @@
       },
       "version_requirement": {
         "pin_required": true,
-        "accepted_versions": [],
-        "policy": "A future slice must approve the exact local CLI version and a repo-contained rule pack before any run."
+        "accepted_versions": [
+          "1.166.0"
+        ],
+        "policy": "The exact local CLI version and repo-contained rule pack must be frozen before any run."
       },
       "approved_input_scope_ids": [
         "D0_SYNTHETIC_CORE",

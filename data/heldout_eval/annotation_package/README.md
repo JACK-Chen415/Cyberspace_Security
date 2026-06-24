@@ -5,8 +5,11 @@ This generated package contains 16 blank held-out annotation cases. It is annota
 ## Files
 
 - `human_annotation_package.md`: package guide and handoff requirements.
+- `human_annotation_package.zh.md`: Chinese package guide for Chinese-speaking annotators.
 - `annotation_protocol.md`: label taxonomy and annotation workflow.
+- `annotation_protocol.zh.md`: Chinese label taxonomy and annotation workflow.
 - `annotation_cases.jsonl`: annotator-facing cases with draft labels removed.
+- `annotation_cases_zh.jsonl`: Chinese annotator-facing case view with the same sample IDs and evidence structure.
 - `annotation_template.jsonl`: blank export template with null label fields.
 - `manifest.json`: checksums, source references, excluded fields, and evidence boundary.
 

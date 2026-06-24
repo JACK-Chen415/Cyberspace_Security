@@ -1,5 +1,21 @@
 # GuardFlow Progress Log
 
+## Round 14 - GuardFlow-TCRG Method Upgrade Planning
+
+- Inspected the existing FastAPI backend, Vue frontend, detectors, policy engine, graph tracing, audit persistence, demo scenarios, and evaluation harness.
+- Added `docs/METHOD_INNOVATION_PLAN.md` and `docs/TCRG_IMPLEMENTATION_PLAN.md`.
+- Recorded the compatibility-first TCRG architecture decisions in `docs/DECISIONS.md`.
+- Planned the additive implementation path for DataObject modeling, confidence-gated two-stage detection, contextual RiskGraph aggregation, sensitive fingerprint propagation, Agent tool firewall evidence, frontend pages, demo aliases, evaluation, and paper materials.
+
+## Round 15 - GuardFlow-TCRG Implementation and Verification
+
+- Implemented TCRG schemas, DataObject construction, confidence-gated detection, MockReviewer review, contextual RiskGraph aggregation, exact/fuzzy fingerprint propagation, and Agent tool-firewall evidence.
+- Added API aliases for `/api/analyze/session`, `/api/tool/firewall`, `/api/audits/{session_id}/graph`, `/api/demo/scenarios`, `/api/demo/run/{scenario_id}`, and `/api/evaluation/summary`.
+- Added Method and Tool Firewall frontend pages, and expanded Workbench, Demo, Audit, and Evaluation views with TCRG outputs.
+- Added `data/samples/tcrg_eval_dataset.jsonl`, `scripts/evaluate_tcrg.py`, `reports/tcrg_evaluation_report.md`, and `reports/tcrg_evaluation_summary.json`.
+- Added or updated method, paper, presentation, poster, defense, README, and test-report documentation.
+- Verification: backend full test suite `216 passed`, backend compile passed, TCRG evaluation regenerated, frontend `npm run build` passed, backend and frontend dev servers started on `127.0.0.1:8000` and `127.0.0.1:5173`, and HTTP smoke verified readiness, demo RiskGraph/fingerprint traces, tool firewall blocking, and evaluation summary.
+
 ## Round 0 - Baseline
 
 - Repository inspected: empty Git repository with no application files.

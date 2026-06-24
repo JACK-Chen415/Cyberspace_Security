@@ -74,8 +74,10 @@ def test_build_report_redirects_temp_outputs_and_sanitizes_text(tmp_path):
     markdown = md_path.read_text(encoding="utf-8")
     serialized = json.dumps(payload, sort_keys=True)
 
-    assert len(calls) == 6
-    assert report["summary"]["passed_count"] == 6
+    assert len(calls) == 7
+    assert all(call[0] == sys.executable for call in calls)
+    assert all(command["command"].startswith("python ") for command in report["commands"])
+    assert report["summary"]["passed_count"] == 7
     assert report["summary"]["failed_count"] == 0
     assert report["summary"]["skipped_count"] == 0
     assert "<redacted-temp-path>" in serialized

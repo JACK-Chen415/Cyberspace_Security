@@ -95,3 +95,19 @@ Decision: The evaluation script first tries HTTP, then directly calls the GuardF
 Reason: The sandbox may block socket binding, but the evaluation report should still reflect the implemented GuardFlow detection pipeline when backend dependencies are installed.
 
 Consequence: Competition reports remain reproducible on clean machines while better environments produce measured `full_guardflow` latency and effectiveness.
+
+## ADR-013: GuardFlow-TCRG as a compatibility upgrade
+
+Decision: Implement GuardFlow-TCRG as an additive runtime layer that enriches existing analysis responses with DataObjects, confidence-gated detection details, contextual RiskGraph nodes/edges, fingerprint traces, and tool-firewall evidence.
+
+Reason: The project already has a working gateway, audit store, demo UI, and evaluation harness. A compatibility-first upgrade preserves runnability while making the method innovation explicit for competition defense and paper writing.
+
+Consequence: Existing endpoints and frontend normalizers continue to work, while new `/api/analyze/session`, `/api/tool/firewall`, `/api/audits/{id}/graph`, `/api/demo/scenarios`, `/api/demo/run/{scenario_id}`, and `/api/evaluation/summary` aliases expose TCRG-specific contracts.
+
+## ADR-014: MockReviewer by default for two-stage detection
+
+Decision: `ENABLE_LLM_REVIEW=false` remains the default, and the second-stage detector uses a deterministic MockReviewer unless explicitly configured otherwise.
+
+Reason: Local judging, tests, and reproducible experiments must not require real LLM keys, network access, or external services.
+
+Consequence: The system can report LLM review ratio and two-stage behavior without transmitting prompts or secrets outside the local process.

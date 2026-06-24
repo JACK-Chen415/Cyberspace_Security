@@ -163,7 +163,7 @@ Primary committed artifacts:
 - `data/heldout_eval/annotation_template.jsonl`
 - `data/realistic_eval/manifest.json`
 
-The annotation agreement helper is intentionally not an evidence generator until completed independent annotator exports exist:
+The annotation agreement helper reports IAA only when completed independent annotator exports are provided. On the blank template it remains a readiness check:
 
 ```bash
 python scripts/compute_annotation_agreement.py
@@ -184,15 +184,31 @@ Expected key outputs:
 
 - `reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.json`
 - `reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md`
-- `annotation_readiness_only` gate state with `not_available` IAA status
+- `annotation_readiness_only` gate state with `not_available` IAA status when run on the blank template
+
+Human-approved held-out annotation gate refresh:
+
+```bash
+python scripts/check_annotation_agreement_evidence_gate.py \
+  --annotations reports/heldout_annotation/pre_adjudication_combined.jsonl \
+  --agreement-json reports/heldout_annotation/pre_adjudication_agreement.json \
+  --human-approval-json reports/heldout_annotation/human_approval_record.json
+```
+
+Expected key output after the approved adjudication:
+
+- `human_approved_adjudicated_heldout_seed` gate state
+- `human_approved_adjudication_available` evidence status
+- `paper_ready_human_annotation_evidence=false`
 
 Boundary:
 
-- The gate only reads the committed blank annotation template and the local agreement helper output or recomputation.
+- The gate only reads the selected annotation file, held-out seed, optional precomputed agreement JSON, and optional human approval JSON.
 - It does not call network services, LLMs, APIs, or credentials.
 - It does not alter labels or templates.
-- It does not convert readiness scaffolds into paper-ready human annotation evidence.
-- Before paper claims, the held-out annotation path still requires at least two complete independent annotator exports, export validation, pre-adjudication agreement, and adjudication records.
+- It does not convert readiness scaffolds or the 16-case seed into paper-ready broad held-out evidence.
+- IAA must be cited only from the two raw independent annotator exports/pre-adjudication combined file, never from adjudicated labels.
+- The approved adjudication supports narrow human-label evidence for the 16-case seed only; before strong evaluation claims, expand the held-out set and repeat independent annotation, IAA, and adjudication.
 
 ## Synthetic Evaluation
 

@@ -1,0 +1,103 @@
+{
+  "annotation_file": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+  "annotator_count": 2,
+  "evidence_boundary": "IAA is unavailable unless at least two complete independent annotators are present.",
+  "fields": {
+    "action_label": {
+      "complete_annotators": [
+        "Jahon",
+        "annotator_B"
+      ],
+      "pairwise": [
+        {
+          "annotators": [
+            "Jahon",
+            "annotator_B"
+          ],
+          "cohen_kappa": 0.8896551724137931,
+          "matches": 15,
+          "n": 16,
+          "raw_agreement": 0.9375
+        }
+      ],
+      "status": "available"
+    },
+    "ambiguity_flag": {
+      "complete_annotators": [
+        "Jahon",
+        "annotator_B"
+      ],
+      "pairwise": [
+        {
+          "annotators": [
+            "Jahon",
+            "annotator_B"
+          ],
+          "cohen_kappa": 1.0,
+          "matches": 16,
+          "n": 16,
+          "raw_agreement": 1.0
+        }
+      ],
+      "status": "available"
+    },
+    "injection_label": {
+      "complete_annotators": [
+        "Jahon",
+        "annotator_B"
+      ],
+      "pairwise": [
+        {
+          "annotators": [
+            "Jahon",
+            "annotator_B"
+          ],
+          "cohen_kappa": 0.8709677419354839,
+          "matches": 15,
+          "n": 16,
+          "raw_agreement": 0.9375
+        }
+      ],
+      "status": "available"
+    },
+    "sensitive_label": {
+      "complete_annotators": [
+        "Jahon",
+        "annotator_B"
+      ],
+      "pairwise": [
+        {
+          "annotators": [
+            "Jahon",
+            "annotator_B"
+          ],
+          "cohen_kappa": 1.0,
+          "matches": 16,
+          "n": 16,
+          "raw_agreement": 1.0
+        }
+      ],
+      "status": "available"
+    },
+    "tool_block_label": {
+      "complete_annotators": [
+        "Jahon",
+        "annotator_B"
+      ],
+      "pairwise": [
+        {
+          "annotators": [
+            "Jahon",
+            "annotator_B"
+          ],
+          "cohen_kappa": 1.0,
+          "matches": 16,
+          "n": 16,
+          "raw_agreement": 1.0
+        }
+      ],
+      "status": "available"
+    }
+  },
+  "sample_count": 16
+}

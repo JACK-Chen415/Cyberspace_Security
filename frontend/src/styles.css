@@ -397,6 +397,8 @@ button {
 .findings-grid,
 .evidence-grid,
 .graph-grid,
+.method-layout,
+.data-object-grid,
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -405,6 +407,8 @@ button {
 
 .metric-card,
 .capability-card,
+.method-card,
+.data-object-card,
 .result-panel,
 .input-panel,
 .scenario-output,
@@ -714,6 +718,61 @@ button {
 
 .content-band {
   padding: 28px 0;
+}
+
+.compact-band {
+  padding: 18px 0;
+}
+
+.method-layout {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+.method-card,
+.data-object-card {
+  display: grid;
+  gap: 8px;
+  min-height: 180px;
+  padding: 16px;
+  align-content: start;
+}
+
+.method-index {
+  color: #65ffc8;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.method-card strong,
+.data-object-card strong {
+  color: #ffffff;
+}
+
+.method-card small,
+.data-object-card span,
+.data-object-card small {
+  color: #9eb9ad;
+}
+
+.method-card p,
+.data-object-card p {
+  margin: 0;
+  color: #b5cfc5;
+  line-height: 1.55;
+}
+
+.data-object-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.data-object-card {
+  min-height: 142px;
+  border-left: 3px solid #43d6ff;
+}
+
+.spaced-label {
+  margin-top: 16px;
 }
 
 .status-band {
@@ -1237,6 +1296,8 @@ pre {
   .capability-grid,
   .evidence-grid,
   .graph-grid,
+  .method-layout,
+  .data-object-grid,
   .admin-grid,
   .policy-table.wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1312,6 +1373,8 @@ pre {
   .findings-grid,
   .evidence-grid,
   .graph-grid,
+  .method-layout,
+  .data-object-grid,
   .compact-grid,
   .filter-group,
   .admin-grid,

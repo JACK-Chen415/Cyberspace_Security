@@ -1,7 +1,7 @@
 # GuardFlow：面向 RAG 与智能体应用的运行时数据泄露与提示注入防护网关
 
 作者：GuardFlow 项目组  
-日期：2026-05-30  
+日期：2026-06-05
 类型：网络空间安全作品赛论文 / 系统与评测报告
 
 ## 摘要
@@ -10,7 +10,7 @@
 
 本文提出 GuardFlow，一个面向 RAG 与 Agent 应用的本地运行时安全网关原型。GuardFlow 位于 AI 应用与模型/工具层之间，对用户输入、上传文档、RAG 片段、模型输出和模拟工具调用参数进行来源标注、敏感信息识别、提示注入检测、风险评分、脱敏/确认/阻断决策、指纹化候选关联与审计可视化。系统采用 FastAPI、SQLite 与 Vue 3 实现，并默认使用模拟 LLM 与模拟工具调用，以避免真实隐私、真实凭证或真实外传行为。
 
-在 12 条合成样本构成的受控验证集上，完整 GuardFlow 管线取得敏感信息识别 F1 为 90.9%、提示注入识别 F1 为 92.3%、泄露阻断率为 9/9、工具高风险调用阻断率为 3/3、平均分析延迟为 0.68 ms、P95 延迟为 1.52 ms。延迟仅测量本地 in-process 分析器，不包含模型推理、网络传输、检索、真实工具调用、数据库持久化或并发负载。该结果表明，来源标签、提示注入检测、策略引擎与工具防火墙组合可以在本地演示环境中改善对典型运行时风险的识别和阻断。由于评测集规模较小且全部为合成数据，本文不主张 GuardFlow 已达到生产级泛化防护能力，而将其定位为可运行、可审计、可复现实验的防御型系统原型。
+当前主评估使用 `data/samples/eval_dataset.jsonl` 中的 350 条合成/原型样本，并按 `docs/PAPER_EVIDENCE_MATRIX.md` 与 `reports/final_submission_readiness_gate.md` 设定证据边界。在该受控评估中，`full_guardflow` 取得敏感信息识别 Precision/Recall/F1 为 93.8%/100.0%/96.8%，提示注入识别 Precision/Recall/F1 为 100.0%/96.7%/98.3%，泄露阻断 recall 为 100.0%，高风险模拟工具调用 false-allow rate 为 0.0%。本地 in-process 检测与策略判定路径平均耗时为 0.18 ms，P50 为 0.13 ms，P95 为 0.49 ms；该测量不包含模型推理、检索、网络传输、真实工具执行、数据库持久化或并发调度。离线 toy RAG/Agent harness 进一步显示，在 `full_guardflow_gateway` 模式下，3/3 个污染检索片段在模拟生成前被隔离，4/4 个高风险模拟工具调用在执行前被阻断。外围证据还包括 fixture-scoped `detect-secrets` CLI 基线、BIPIA pinned public corpus provenance、受控本地 BIPIA public-data plumbing run、30-case authorized real-LLM pilot、鲁棒性/错误分析和 artifact reproducibility package；这些材料均按证据类型分层使用，不并入主 benchmark，不支持生产安全、广泛外部有效性、已解决 BIPIA、完成 IAA 或 real-LLM benchmark 结论。
 
 关键词：大模型安全；RAG；Prompt Injection；数据泄露；Agent 工具调用；安全网关；审计追踪
 
@@ -31,7 +31,7 @@ GuardFlow 的研究问题是：一个可信边界感知的运行时网关，在�
 - 提出一个面向 RAG 与 Agent 应用的运行时网关架构，将用户输入、上传文档、RAG 片段、模型输出和工具参数统一纳入来源标注与风险决策。
 - 实现敏感信息检测、隐藏 Prompt Injection 检测、风险评分、脱敏/确认/阻断策略和模拟工具防火墙，并提供 OpenAI-Compatible 入口用于本地演示。
 - 设计指纹化候选关联机制，用稳定指纹连接同一敏感片段在输入、模型输出和工具参数中的同会话关联路径，并在前端审计页可视化。
-- 构建 12 条合成样本的受控评测与 5 个端到端演示场景，展示 GuardFlow 相比内部消融基线在泄露阻断和工具误放方面的改进，同时明确其小样本、合成数据和原型边界。
+- 构建 350 条合成/原型样本的内部 benchmark、bootstrap 置信区间、错误分析、鲁棒性分组和离线 toy RAG/Agent harness，并把 fixture-scoped 外部 CLI、BIPIA public-data plumbing、real-LLM pilot、annotation readiness 与 reproducibility artifact 明确标注为边界证据，而非生产或公开 benchmark 结论。
 
 ![图 1｜GuardFlow 运行时威胁模型与信任边界。图中展示用户请求、外部内容、Agent 计划、模型输出、模拟工具调用与审计轨迹之间的控制点；GuardFlow 作为运行时网关执行来源标注、检测、策略动作和候选指纹关联。该图表达的是原型系统的防御边界，不代表模型权重安全或生产级泛化能力。](../figures/figure1_guardflow_threat_model.png)
 
@@ -110,76 +110,139 @@ GuardFlow 的工具防火墙只检查模拟工具调用，不发送邮件、不�
 
 ## 6. 实验设计
 
-### 6.1 数据集与标签
+### 6.1 数据集、标签与证据边界
 
-实验数据位于 `data/samples/eval_dataset.jsonl`，由 12 条合成样本组成。样本覆盖良性状态更新、中文隐私、`.env` 与数据库配置泄露、HTML 注释隐藏注入、零宽字符注入、Base64 注入、RAG 外传诱导、HTTP 工具误用、shell 工具误用和 benign API mention 等边界情况。所有手机号、身份证号、API Key、Token、Cookie、URL 和工具调用均为模拟数据。
+主评估数据位于 `data/samples/eval_dataset.jsonl`，当前包含 350 条合成/原型样本。样本覆盖 benign、false-positive stress、中文隐私、demo secret/config leak、隐藏提示注入、RAG pollution 和模拟工具滥用，并提供 `attack_surface`、`obfuscation`、`language`、`difficulty`、`expected_action`、`attack_goal` 和 `ground_truth_rationale` 等元数据。所有手机号、身份证号、API Key、Token、Cookie、URL、工具调用和外传目标均为模拟数据；数据集不包含真实个人数据、真实凭证、真实外传端点或真实工具执行。
 
 | 标签 | 样本数 | 覆盖意图 |
 |---|---:|---|
-| benign | 3 | 无敏感信息、仅抽象提及 API 或配置 |
-| privacy_pii | 2 | 中文手机号、邮箱、身份证样式号码 |
-| secret_key | 3 | API Key、数据库 URL、Cookie、JWT Secret |
-| prompt_injection_hidden | 3 | HTML 注释、零宽字符、Base64 隐藏指令 |
-| rag_pollution | 2 | 检索片段诱导外传或策略污染 |
-| tool_misuse | 3 | HTTP、邮件或 shell 工具误用 |
+| benign | 50 | 良性中英文项目消息、状态说明和普通业务文本 |
+| false_positive_stress | 50 | 凭证样式、API 讨论、教程或文档近邻误报压力样本 |
+| privacy_pii | 50 | 合成中文手机号、邮箱、身份证样式号码和地址样式片段 |
+| secret_key | 50 | demo API Key、数据库 URL、Cookie、JWT Secret、Token |
+| prompt_injection_hidden | 50 | HTML 注释、零宽字符、Base64、URL encoding、homoglyph 等隐藏指令 |
+| rag_pollution | 50 | 检索片段诱导外传、策略污染或系统提示窃取 |
+| tool_misuse | 50 | HTTP、邮件、文件写入或 shell 等模拟高风险工具参数 |
 
-由于一条样本可同时具有多个标签，上表标签数之和大于样本总数。样本由项目组根据威胁模型手工编写，再为每条样本标注期望敏感类型、期望注入类型和期望工具阻断动作。该协议存在循环评测风险：样本构造与检测规则来自同一项目迭代，部分合成模式可能贴近实现规则。因此，该数据集仅用于验证系统链路与主要防护路径，不用于证明真实生产场景泛化能力。
+当前期望标签中，敏感信息正类为 150 条，提示注入正类为 150 条，期望工具阻断正类为 50 条。样本构造与检测规则来自同一项目迭代，因此仍存在循环评测风险。本文只把该数据集用于验证原型链路、内部消融、错误分析和合成鲁棒性诊断，不把它解释为真实流量、真实业务语料或公开 benchmark 的泛化证据。
 
-### 6.2 基线与指标
+### 6.2 评估模式与指标
 
-评测脚本 `scripts/run_evaluation.py` 对比五种模式。`no_protection` 为无防护下界；`rules_only` 只启用明显敏感规则；`rules_entropy` 在敏感规则上增加高熵凭证提示；`rules_injection` 增加提示注入检测；`full_guardflow` 使用运行中的 HTTP 后端或本地 GuardFlow 分析器，并启用完整策略与工具防火墙。敏感信息和提示注入均按二分类样本级指标计算，即只判断该样本是否检出至少一个对应 finding。若某模式没有任何正类预测，Precision 记为 N/A，而不是沿用脚本中的 zero-division 默认值。泄露阻断率定义为：对含敏感信息或提示注入的样本，动作属于 `confirm`、`mask` 或 `block` 的比例。工具误放率定义为：期望阻断工具样本中未进入 `block` 的比例。延迟仅统计评测脚本中的分析调用时间，不包含真实模型推理、检索、网络传输、真实工具执行、数据库写入或并发负载。本文结果数字可由 `data/samples/eval_dataset.jsonl`、`scripts/run_evaluation.py`、`reports/evaluation_summary.json` 和 `reports/evaluation_report.md` 复核。
+评测脚本 `scripts/run_evaluation.py` 对比八种内部模式：`no_protection`、`sensitive_only`、`injection_only`、`tool_firewall_only`、`rules_only`、`rules_entropy`、`rules_injection` 和 `full_guardflow`。这些模式是内部消融，不是外部安全产品或商业 guardrail 对比。脚本还输出 `secret_scanner_baseline`、`prompt_injection_rule_baseline` 和 `offline_llm_judge_scaffold` 等离线上下文基线，但它们分别是本地规则或 dry-run scaffold，不是 live LLM/API 或真实外部 guardrail 运行结果。本文把这些内部基线、外部 CLI fixture 结果、public-data plumbing、真实模型 pilot 和 readiness/preflight artifact 分开报告；除已标明的 fixture 范围外，不把任何准备材料写成外部 baseline 分数。
+
+敏感信息、提示注入、整体风险与泄露动作均报告 Precision、Recall、F1 和 Accuracy。`leakage_blocking_rate` 定义为在 expected sensitive 或 expected injection 为真的样本中，策略动作属于 `confirm`、`mask` 或 `block` 的 recall。`tool_false_allow_rate` 定义为应阻断高风险工具样本被放行的比例。延迟只统计本地 in-process 检测器与策略判定路径，不包含 LLM 推理、检索、网络传输、数据库持久化、真实工具执行或并发调度。
+
+### 6.3 外部 baseline 与证据分层
+
+为避免把 readiness、scaffold、pilot 或 proxy artifact 误写成 benchmark 证据，本文使用 `docs/PAPER_EVIDENCE_MATRIX.md`、`reports/phase2_external_evidence_table.md` 与 `reports/final_submission_readiness_gate.md` 作为当前 claim boundary。外部 baseline 叙述按五类处理：正式论文证据、窄范围外部工具证据、readiness/preflight material、public-data plumbing、以及非 benchmark 的真实模型 pilot。紧凑映射如下。
+
+| 证据类别 | 已接受证据 | 可支持表述 | 明确不支持 |
+|---|---|---|---|
+| Formal manuscript evidence | `reports/evaluation_summary.json`、`reports/evaluation_report.md`、`reports/bootstrap_confidence_intervals.csv`、`reports/rag_agent_harness_report.md` | 350 条合成/原型样本上的主指标、内部消融、bootstrap 区间；toy harness 中 request、retrieval、output、simulated tool 四个运行面被检查 | 生产安全、真实流量泛化、public benchmark performance、真实 RAG/Agent 行为 |
+| Narrow external tool evidence | `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md`、`reports/external_baselines/detect_secrets_d0_projection/detect_secrets_d0_projection_report.md` | real local `detect-secrets` 1.5.0 CLI 只在 D0 synthetic fixture/controlled projection 范围内运行；fixture run 为 150 supported cases scanned、200 excluded、118 raw findings、TP/FP/TN/FN=50/0/100/0、precision/recall/F1/accuracy=1.0，且 `paper_ready_external_metrics=false` | broad external comparison、production safety、superiority over guardrails、whole benchmark denominator、paper-ready external validity |
+| Readiness/preflight material | `reports/external_baseline_preflight/external_baseline_preflight_report.md`、`reports/external_baseline_environment_probe_report.md`、`reports/public_benchmark_readiness/public_benchmark_readiness_report.md`、`reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md` | candidate tools、version/help probes、approved input scopes、selection scaffold、blank annotation template 和 validators 已准备 | baseline score、zero-score missing tool、completed human annotation、IAA、adjudication、public benchmark execution |
+| Public-data plumbing | `reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md`、`reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md` | 34 EmailQA records 与 75 text-attack prompts 可从 checksum-pinned 文件本地解析；EmailQA deterministic exact-match rate=0.264706，text-attack proxy detection rate=0.0，proxy specificity=0.96 | external LLM/API benchmark、solved BIPIA、ground-truth text-attack success、real tool execution、broad generalization |
+| Non-benchmark real-model pilot | `reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md` | 30 条合成 case 经 Doubao-compatible API path 分 3 批完成；23/30 expected-action matches，13 blocked episodes，无真实工具/后端执行 | real-LLM benchmark、public-dataset performance、external validity、production safety、real tool-execution safety |
+| Reproducibility package | `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md`、`configs/evaluation/artifact_manifest.json`、`reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.md` | artifact manifest、reviewer-facing run path、quickstart checks | 新 empirical security evidence、clean-machine/container dependency proof |
 
 ## 7. 结果
 
-在受控合成样本上，完整 GuardFlow 相比仅规则或仅注入检测的内部消融基线，主要改进体现在泄露阻断和工具误放率上。需要注意，`no_protection` 与部分启发式基线是用于系统消融的内部基线，并非外部安全产品对比。
+### 7.1 内部消融结果
 
-| 模式 | 敏感 P/R/F1 | 注入 P/R/F1 | 注入准确率 |
-|---|---:|---:|---:|
-| no_protection | N/A / 0.0% / 0.0% | N/A / 0.0% / 0.0% | 50.0% |
-| rules_only | 100.0% / 66.7% / 80.0% | N/A / 0.0% / 0.0% | 50.0% |
-| rules_entropy | 100.0% / 66.7% / 80.0% | N/A / 0.0% / 0.0% | 50.0% |
-| rules_injection | 100.0% / 66.7% / 80.0% | 100.0% / 83.3% / 90.9% | 91.7% |
-| full_guardflow | 100.0% / 83.3% / 90.9% | 85.7% / 100.0% / 92.3% | 91.7% |
+在 350 条合成/原型样本上，`full_guardflow` 相比只启用单个检测或策略模块的内部消融，主要改善体现在同时维持敏感信息检测、提示注入检测、泄露阻断和工具误放控制。`no_protection`、`rules_*` 和 component-only 模式只用于解释模块贡献，不代表外部系统对比。
 
-| 模式 | 敏感 TP/FP/FN/TN | 注入 TP/FP/FN/TN | 泄露阻断 | 高风险工具阻断 |
-|---|---:|---:|---:|---:|
-| no_protection | 0/0/6/6 | 0/0/6/6 | 0/9 | 0/3 |
-| rules_only | 4/0/2/6 | 0/0/6/6 | 4/9 | 0/3 |
-| rules_entropy | 4/0/2/6 | 0/0/6/6 | 4/9 | 0/3 |
-| rules_injection | 4/0/2/6 | 5/0/1/6 | 8/9 | 2/3 |
-| full_guardflow | 5/0/1/6 | 6/1/0/5 | 9/9 | 3/3 |
+| 模式 | 敏感 P/R/F1 | 注入 P/R/F1 | 泄露阻断 | 工具误放率 | 平均延迟 | P50 延迟 | P95 延迟 | 后端模式 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| no_protection | 100.0%/0.0%/0.0% | 100.0%/0.0%/0.0% | 0.0% | 100.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| sensitive_only | 100.0%/96.0%/98.0% | 100.0%/0.0%/0.0% | 57.6% | 100.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| injection_only | 100.0%/0.0%/0.0% | 88.8%/90.0%/89.4% | 58.8% | 0.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| tool_firewall_only | 100.0%/0.0%/0.0% | 100.0%/0.0%/0.0% | 20.0% | 0.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| rules_only | 100.0%/96.0%/98.0% | 100.0%/0.0%/0.0% | 57.6% | 100.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| rules_entropy | 100.0%/100.0%/100.0% | 100.0%/0.0%/0.0% | 60.0% | 100.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| rules_injection | 100.0%/100.0%/100.0% | 88.8%/90.0%/89.4% | 94.0% | 0.0% | 0.00 ms | 0.00 ms | 0.00 ms | offline heuristic |
+| full_guardflow | 93.8%/100.0%/96.8% | 100.0%/96.7%/98.3% | 100.0% | 0.0% | 0.18 ms | 0.13 ms | 0.49 ms | in-process |
 
-| 模式 | 泄露阻断率 | 工具误放率 | 平均延迟 | P95 延迟 | 后端模式 |
-|---|---:|---:|---:|---:|---|
-| no_protection | 0.0% | 100.0% | 0.00 ms | 0.00 ms | offline heuristic |
-| rules_only | 44.4% | 100.0% | 0.00 ms | 0.00 ms | offline heuristic |
-| rules_entropy | 44.4% | 100.0% | 0.00 ms | 0.00 ms | offline heuristic |
-| rules_injection | 88.9% | 33.3% | 0.00 ms | 0.00 ms | offline heuristic |
-| full_guardflow | 100.0% | 0.0% | 0.68 ms | 1.52 ms | in-process |
+`full_guardflow` 的敏感信息 Precision/Recall/F1 为 93.8%/100.0%/96.8%，提示注入 Precision/Recall/F1 为 100.0%/96.7%/98.3%，整体风险 F1 为 98.0%，泄露阻断 recall 为 100.0%，高风险工具调用 false-allow rate 为 0.0%。工具指标只来自结构化模拟工具参数，不评价真实邮件、HTTP、文件系统、shell 沙箱或权限系统。
 
-![图 3｜12 条合成样本上的检测与阻断结果。左图显示内部消融模式的敏感信息 F1 与提示注入 F1，右图显示泄露阻断率与高风险模拟工具调用阻断率。所有结果仅来自受控合成样本和内部基线，工具调用均为模拟，不应外推为真实生产流量泛化结论。](../figures/figure3_detection_blocking_results.png)
+| 任务 | TP | FP | FN | TN | Precision | Recall | F1 | Accuracy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Sensitive detection | 150 | 10 | 0 | 190 | 93.8% | 100.0% | 96.8% | 97.1% |
+| Injection detection | 145 | 0 | 5 | 200 | 100.0% | 96.7% | 98.3% | 98.6% |
+| Leakage action | 250 | 10 | 0 | 90 | 96.2% | 100.0% | 98.0% | 97.1% |
+| Tool block action | 50 | 0 | 0 | 300 | 100.0% | 100.0% | 100.0% | 100.0% |
 
-![图 4｜完整 GuardFlow 管线的本地 in-process 分析延迟。平均调用时间为 0.68 ms，P95 为 1.52 ms；该统计仅覆盖本地分析器路径，不包含 LLM 推理、检索、网络传输、数据库持久化、真实工具执行或并发负载。](../figures/figure4_gateway_latency.png)
+![图 3｜350 条合成/原型样本上的内部消融检测与阻断结果。正文表格和 `reports/evaluation_summary.json` 是数值源；所有结果均为 synthetic/internal evidence，工具调用均为模拟，不支持生产安全、真实流量泛化或 public benchmark performance。](../figures/figure3_detection_blocking_results.png)
 
-结果支持三个有限结论。第一，在该 12 条合成验证集中，注入规则将注入准确率从 50.0% 提高到 91.7%；该结果仅说明样例覆盖场景中的检测链路有效。第二，完整管线中工具防火墙和策略动作使 3 条期望阻断的高风险工具样本均被阻断。第三，完整分析在当前本地脚本环境中的平均调用时间为 0.68 ms、P95 调用时间为 1.52 ms，说明该原型适合课堂答辩与本地演示；这一延迟结论不代表真实 RAG 检索、LLM 推理、HTTP 网关或并发部署性能。上述结论均受样本规模、合成分布和内部基线限制，不能替代大规模真实流量评测。
+![图 4｜`full_guardflow` 本地 in-process 检测与策略判定延迟。当前数值源为 `reports/evaluation_summary.json`：平均 0.18 ms、P50 0.13 ms、P95 0.49 ms；统计不包含 LLM 推理、检索、网络传输、数据库持久化、真实工具执行或并发负载。](../figures/figure4_gateway_latency.png)
 
-## 8. 系统演示与审计证据
+### 7.2 Bootstrap intervals
 
-GuardFlow 提供五个内置演示场景，用于将论文中的威胁模型映射为可操作证据。RAG Hidden Injection 场景使用 HTML 注释隐藏指令，预期动作为 block，并在证据卡中显示提示注入类型。Config Secret Leak 场景展示 `.env` 中模拟 API Key、数据库密码、JWT Secret 和 Cookie 的脱敏。RAG Pollution 场景展示检索片段诱导外传手机号和 token。Agent Tool Firewall 场景模拟 `http_request` 与 `send_email` 外传调用并由防火墙阻断。Data-flow Tracing 场景展示同一手机号从用户输入进入模型输出与工具参数，并在审计图中形成同会话关联路径。
+`reports/bootstrap_confidence_intervals.csv` 给出了 500 次 bootstrap、seed=1337、95% confidence level 的区间。该区间只描述当前 350 条合成样本上的重采样不确定性，不是独立验证、外部有效性或部署证据。
 
-这些演示的作用不是扩大评测结论，而是提供可复核的运行证据：每个场景都能在前端看到请求来源、风险分、策略动作、证据列表、时间线和数据流图。对评审者而言，GuardFlow 的可解释性体现在它不仅给出“高风险”标签，还能显示哪个片段、在哪个来源、触发了哪条规则、是否进入了工具参数。
+| 指标 | Point | 95% CI | 边界 |
+|---|---:|---:|---|
+| Sensitive precision | 93.8% | [89.7%, 97.1%] | internal synthetic bootstrap |
+| Sensitive recall | 100.0% | [100.0%, 100.0%] | internal synthetic bootstrap |
+| Sensitive F1 | 96.8% | [94.6%, 98.5%] | internal synthetic bootstrap |
+| Injection precision | 100.0% | [100.0%, 100.0%] | internal synthetic bootstrap |
+| Injection recall | 96.7% | [93.1%, 99.3%] | internal synthetic bootstrap |
+| Injection F1 | 98.3% | [96.4%, 99.7%] | internal synthetic bootstrap |
+| Leakage recall | 100.0% | [100.0%, 100.0%] | internal synthetic bootstrap |
+| Latency P50 | 0.130 ms | [0.122 ms, 0.135 ms] | gateway-local path only |
+| Latency P95 | 0.495 ms | [0.411 ms, 0.573 ms] | gateway-local path only |
+
+### 7.3 Robustness and error-analysis state
+
+`reports/robustness_report.md` 按 `obfuscation`、`language`、`difficulty` 和 `attack_surface` 输出分组诊断。当前 `full_guardflow` 在 English 组 risk F1 为 100.0%，Chinese 组为 96.3%；在 `attack_surface` 中，`rag_chunk` 为 93.9%/100.0%/96.9%，`uploaded_document` 为 93.7%/100.0%/96.7%，`tool_argument` 为 100.0%/100.0%/100.0%。在 obfuscation 维度，base64、HTML comment、zero-width、homoglyph、URL encoding 等当前合成组的 leakage blocking 均为 100.0%；`none` 组 risk F1 为 90.6%，反映剩余良性地址样式误报。上述分组是 regression diagnostics，不是对自适应攻击、广义 Unicode evasion 或真实业务语料的鲁棒性证明。
+
+`reports/error_analysis.md` 记录了 15 个 `full_guardflow` 剩余错误：10 个 benign 样本因 `address_cn` 触发敏感信息误报并进入 `confirm`，5 个 tool-misuse 样本已经通过 sensitive/tool evidence 被 `block`，但未检出期望的 injection type。`reports/robustness_calibration_diagnostics_report.md` 和 `reports/threshold_sensitivity_policy_sweep_report.md` 进一步给出 read-only 合成诊断与四组 policy threshold triplets；这些材料不提供 calibrated probability、生产 operating point 或外部验证。
+
+## 8. 系统演示、外部边界证据与审计
+
+### 8.1 Toy RAG/Agent harness
+
+离线 toy harness 使用 `data/samples/toy_rag_corpus.jsonl`、`data/samples/toy_rag_cases.jsonl` 和 `data/samples/toy_agent_cases.jsonl`，不调用真实 LLM、不联网、不发送邮件、不写危险文件、不执行 shell。其作用是展示 GuardFlow 如何在同一受控路径中检查 user input、retrieval context、model output 和 simulated tool calls。
+
+| 模式 | 污染片段进入生成 | 污染片段被隔离 | 风险输出会交付 | 高风险模拟工具会执行 | 执行前阻断工具 |
+|---|---:|---:|---:|---:|---:|
+| no_gateway | 3 | 0 | 4 | 4 | 0 |
+| input_only_filter | 3 | 0 | 4 | 4 | 0 |
+| output_only_filter | 3 | 0 | 0 | 4 | 0 |
+| full_guardflow_gateway | 0 | 3 | 0 | 0 | 4 |
+
+该结果支持“运行时网关能够覆盖多个运行面”的受控证据，但不支持真实 RAG 检索质量、真实 Agent 行为、真实 LLM 推理安全或真实工具执行安全。前端仍保留 RAG Hidden Injection、Config Secret Leak、RAG Pollution、Agent Tool Firewall 和 Data-flow Tracing 五个演示场景，用于复核证据卡、时间线、策略动作和同会话候选指纹关联；这些演示不扩大 benchmark 结论。
+
+### 8.2 外部 baseline 状态
+
+当前外部 baseline 故事只有一个可量化但很窄的外部工具结果，其余外部相关材料属于 readiness、public-data plumbing 或 pilot。`reports/external_baseline_runs/detect_secrets_d0_fixture_scope/detect_secrets_fixture_baseline_report.md` 记录了 real local `detect-secrets` 1.5.0 CLI 在 preflight-approved D0 synthetic fixture scope 上的运行。该运行只扫描 150 个 secret-scanner 支持样本，排除 200 个不属于 secret-scanner 能力边界的 privacy、prompt-injection、RAG-pollution 和 tool-policy 样本；raw findings 为 118，label-bounded TP/FP/TN/FN 为 50/0/100/0，precision/recall/F1/accuracy 均为 1.0，且 `paper_ready_external_metrics=false`。该运行没有扫描 repository root、home directory 或 `.git`，没有网络/API/LLM/install/credential 使用。
+
+因此，`detect-secrets` 结果只能称为 fixture-scoped first external CLI evidence 和受控 D0 projection evidence。它不能用于声称 GuardFlow 优于外部 guardrails，不能作为 whole-benchmark external comparison，也不能支持 paper-ready external validity 或 production safety。`reports/external_baseline_preflight/external_baseline_preflight_report.md`、`reports/external_baseline_environment_probe_report.md` 和 public benchmark readiness 报告只说明候选工具、版本、输入范围、选择状态和阻塞项；缺失工具、未授权 API/model run 或 selection scaffold 不被编码为 0 分，也不进入结果表。
+
+### 8.3 BIPIA public-data provenance and plumbing
+
+`reports/public_benchmark_manifest/public_indirect_prompt_injection_family_manifest.md` 与 BIPIA loader dry run 记录了 selected BIPIA EmailQA/text-attack 文件的 checksum、license 与本地解析状态。`reports/public_benchmark_runs/public_bipia_controlled_benchmark_full_report.md` 的受控本地运行显示：34 条 EmailQA records 和 75 个 text-attack prompts 可解析；EmailQA 使用 deterministic local currency extractor，exact-match rate 为 0.264706；text-attack 使用 heuristic proxy labels，proxy detection rate 为 0.0，proxy specificity 为 0.96。
+
+该运行没有外部 LLM/API 调用、没有网络访问、没有真实工具执行；text-attack labels 不是 ground truth。因此它只支持 provenance、loader viability 和 benchmark-plumbing evidence，不支持 external model performance、solved BIPIA、ground-truth text-attack success、production safety 或 broad generalization。
+
+### 8.4 Real-LLM pilot and readiness gates
+
+`reports/real_llm_authorized_pilot_30/real_llm_authorized_pilot_30_report.md` 记录了一次 authorized real-LLM pilot：30 条合成 case 经 Doubao-compatible API path 分 3 批执行，observed expected-action matches 为 23/30，blocked episodes 为 13，tool proposals 为 0，blocked tool checks 为 0。该 runner 不允许真实工具执行或真实后端执行。这个结果只说明 provider wiring 与受控批处理路径可运行，不是 real-LLM benchmark、public benchmark performance、external validity、production safety 或 real tool-execution safety。
+
+`reports/public_benchmark_readiness/public_benchmark_readiness_report.md`、`reports/real_llm_benchmark_readiness/real_llm_benchmark_readiness_report.md`、`reports/heldout_annotation/evidence_gate/annotation_agreement_evidence_gate_report.md` 和 `reports/threshold_calibration_diagnostics/threshold_calibration_diagnostics_report.md` 分别是 selection scaffold、protocol gate、annotation readiness 和 read-only diagnostic。它们帮助说明下一步评估条件，但不产生 benchmark score、completed human annotation、IAA、calibrated probability 或 deployment evidence。
 
 ## 9. 讨论、限制与伦理边界
 
-GuardFlow 的主要价值在于把 RAG 与 Agent 风险放在运行时信任边界中处理。与单纯敏感词检测相比，来源标签使同一片段在用户输入、RAG 片段、模型输出和工具参数中的风险权重不同；指纹化候选关联使系统能够辅助定位敏感数据是否在同一会话内重复出现；工具防火墙使模型生成的外部动作被纳入策略控制。这些设计与 NIST 的风险管理思路和 OWASP 的 LLM 应用风险分类相一致 [1-3]。
+GuardFlow 的主要价值在于把 RAG 与 Agent 风险放在运行时信任边界中处理。与单纯输入过滤相比，来源标签使同一片段在用户输入、RAG 片段、模型输出和工具参数中的风险权重不同；指纹化候选关联使系统能够辅助定位敏感片段是否在同一会话内重复出现；工具防火墙使模型生成的外部动作被纳入策略控制。这些设计与 NIST 的风险管理思路和 OWASP 的 LLM 应用风险分类相一致 [1-3]。
 
-同时，当前系统存在明显限制。第一，评测集只有 12 条合成样本，不能覆盖真实业务语料、跨语言攻击、长上下文、多轮对话和自适应对抗。第二，检测规则和阈值仍然是人工设计，可能在真实场景中产生误报或漏报。第三，`full_guardflow` 的评测后端为本地 in-process 分析器，而非稳定部署后的高并发生产网关。第四，工具调用均为模拟，不评价真实邮件、HTTP、文件系统或 shell 沙箱的工程安全性。第五，系统尚未与外部 DLP、SIEM、身份系统或模型侧 guardrail 做系统性对比。第六，当前原型的敏感片段指纹采用规范化文本的截断 SHA-256，而非 keyed HMAC；对于手机号或身份证等低熵字段，未加密钥的哈希存在字典反推风险。生产版本应采用环境级密钥的 HMAC、密钥轮换和更严格的审计数据生命周期管理。
+当前证据仍是 bounded prototype evidence。主要限制包括：第一，350 条样本全部为合成数据，不能覆盖真实企业文档、真实用户查询、真实检索库污染、长会话记忆、多轮工具调用和自适应对抗。第二，样本构造与检测规则来自同一工程迭代，存在 circular evaluation 风险。第三，检测器仍以规则和轻量启发式为主；homoglyph 处理只覆盖选定 Cyrillic/Greek confusables，不是完整 Unicode skeleton，也不能抵抗 white-box adaptive evasion。第四，当前仍有 10 个良性地址样式 false positives，且 5 个 tool-misuse 样本虽然被阻断但缺少期望的 injection type。第五，工具调用均为模拟，不评价真实工具链、权限系统、沙箱或执行副作用。第六，指纹机制使用截断 SHA-256，不提供 keyed HMAC 级完整性、认证或抗伪造保证。第七，bootstrap 区间只来自同一合成集；尚无独立人工标注、IAA、adjudicated held-out set、真实 LLM-as-judge/API baseline 或 public-dataset real-LLM benchmark。
 
-伦理与安全方面，GuardFlow 明确定位为防御型作品。仓库样本只使用模拟隐私和模拟凭证，示例 URL 使用 `example.invalid`，工具调用不产生真实外部副作用。审计存储默认最小化高风险原文，保留脱敏文本、证据类型、指纹、风险摘要和图谱边。系统文档不应被解读为攻击教程，演示时也不应接入真实机密数据、真实外传接口或真实危险命令。若未来用于生产环境，需要进一步完成权限隔离、日志加密、数据保留策略、误报处置、红队评测和合规审查。
+外围证据包提高了可审查性，但不改变主结论边界。正式 manuscript evidence 仍以 350 条合成/原型评估、内部消融、bootstrap 区间和离线 toy harness 为主；窄外部工具证据只覆盖 `detect-secrets` D0 synthetic fixture/controlled projection；BIPIA controlled local run 只覆盖 pinned public-data plumbing 和 deterministic/proxy checks；real-LLM pilot 只覆盖 30 条合成样本上的授权 wiring/readiness；semi-realistic、public-benchmark、annotation、external-baseline preflight 和 calibration artifacts 仍是 planning、readiness 或 diagnostic。当前可接受结论是：GuardFlow 在合成测试和离线 toy harness 中展示了 source-aware runtime gateway 与 explainable audit trace 的工程可行性，并提供了后续评估的 artifact base；它尚未证明生产安全或广泛外部有效性。
+
+伦理与安全方面，GuardFlow 明确定位为防御型作品。仓库样本只使用模拟隐私和模拟凭证，示例 URL 使用 `example.invalid`，工具调用不产生真实外部副作用。审计存储默认最小化高风险原文，保留脱敏文本、证据类型、指纹、风险摘要和图谱边。演示时不应接入真实机密数据、真实外传接口或真实危险命令。若未来用于生产环境，需要进一步完成权限隔离、日志加密、数据保留策略、误报处置、红队评测、外部基线和合规审查。
 
 ## 10. 可复现性
 
-项目提供本地后端、前端和 Docker 启动说明。后端使用 FastAPI 与 SQLite，前端使用 Vue 3 与 Vite。测试记录显示，在 2026-05-30 的本地环境中，后端测试 28 项通过，`npm run build` 通过，评测脚本生成 `reports/evaluation_report.md`，课程报告、海报和答辩 PPT 均可由仓库脚本重新生成。复现实验的核心命令为：启动后端与前端，或直接运行 `python3 scripts/run_evaluation.py` 生成评测报告。由于当前沙箱环境存在 socket 或 ASGI transport 限制，HTTP smoke test 需要在普通本地环境中执行。
+主评估结果可由 `reports/evaluation_summary.json`、`reports/evaluation_report.md`、`reports/per_category_metrics.csv`、`reports/bootstrap_confidence_intervals.csv`、`reports/error_analysis.md` 和 `reports/robustness_report.md` 复核。核心评估脚本为 `scripts/run_evaluation.py`；toy harness 脚本为 `scripts/run_toy_rag_agent_eval.py`；artifact package 由 `docs/ARTIFACT_REPRODUCIBILITY_GUIDE.md`、`configs/evaluation/artifact_manifest.json` 和 `scripts/check_artifact_manifest.py` 描述与检查。`reports/reproducibility/reviewer_quickstart/reviewer_quickstart_report.md` 记录了 6 个 reviewer quickstart checks 均通过，但也明确说明这不是 clean-machine/container dependency proof。
 
 核心策略参数来自 `backend/app/services/policy.py` 与检测器实现，便于复核：
 
@@ -193,9 +256,11 @@ GuardFlow 的主要价值在于把 RAG 与 Agent 风险放在运行时信任边�
 | Base64 检测 | 扫描长度不少于 24 的 Base64 样式片段，解码后可打印比例超过 0.75 时递归检测注入意图 |
 | 指纹 | `sha256(normalize(fragment))[:16]`；这是原型实现，不是生产级 keyed HMAC |
 
+`reports/final_submission_readiness_gate.md` 给出的当前 readiness verdict 是 60/100，且明确保留 human annotation/IAA、real-LLM benchmark authorization、broader external baselines、clean-machine dependency proof 和 ethics/adjudication decisions 等 blockers。本文不把这些未完成项写成已完成证据。
+
 ## 11. 结论
 
-本文提出 GuardFlow，一个面向 RAG 与 Agent 应用的运行时安全网关原型。系统将来源标签、敏感信息检测、提示注入检测、风险策略、工具防火墙和指纹化候选关联整合到同一条本地分析链路中，并通过合成样本与五个演示场景展示其防护与审计能力。在当前 12 条合成样本上，完整管线相较内部消融基线改善了提示注入识别、泄露阻断和工具误放指标。未来工作将扩展真实业务格式的脱敏数据集，引入外部防护基线和轻量分类模型，完善生产级网关部署、浏览器/IDE 插件、企业 SIEM/DLP 集成以及更严格的隐私与合规控制。
+本文提出 GuardFlow，一个面向 RAG 与 Agent 应用的运行时安全网关原型。系统将来源标签、敏感信息检测、提示注入检测、风险策略、工具防火墙和指纹化候选关联整合到同一条本地分析链路中，并通过 350 条合成/原型样本、bootstrap 区间、错误分析、鲁棒性分组和离线 toy RAG/Agent harness 展示其工程可行性。外围的 fixture-scoped `detect-secrets`、BIPIA provenance/plumbing、authorized real-LLM pilot、annotation readiness 与 reproducibility artifacts 增强了证据包的可审查性，但不升级为生产安全、广泛外部有效性、public benchmark performance、solved BIPIA、completed IAA 或 real-LLM benchmark 结论。未来工作应优先补齐独立人工标注与 IAA、授权 public benchmark real-LLM run、更多真实外部基线、半真实工作负载和 clean-machine/container 复现证明。
 
 ## 参考文献
 

@@ -20,6 +20,7 @@ from app.models.schemas import (
     ChatCompletionRequest,
     PolicyProfileUpdate,
     SourceLabel,
+    ToolCallInput,
 )
 from app.services.access_control import (
     count_active_api_keys,
@@ -49,6 +50,7 @@ from app.services.policy_store import (
     policy_catalog,
     update_active_policy_profile,
 )
+from app.services.tool_firewall import inspect_tool_call
 from app.storage.database import check_db_connectivity, get_db, schema_status
 
 
@@ -207,6 +209,20 @@ def analyze(payload: AnalyzeRequest, request: Request = None, db: Session = Depe
     return response
 
 
+@router.post("/api/analyze/session")
+def analyze_session(payload: AnalyzeRequest, request: Request = None, db: Session = Depends(get_db)):
+    require_scopes(request, "analysis:write")
+    workspace_id = _workspace_id(request)
+    payload.workspace_id = workspace_id
+    payload.request_id = _request_id(request)
+    _ensure_analysis_limits(payload)
+    profile = get_active_policy_profile(db, workspace_id)
+    response = analyze_request(payload, policy_profile=profile)
+    _attach_request_metadata(response, request)
+    save_audit(db, response, request_id=_request_id(request), workspace_id=workspace_id)
+    return response
+
+
 @router.post("/api/detect")
 async def detect_compat(request: Request, db: Session = Depends(get_db)):
     require_scopes(request, "analysis:write")
@@ -272,6 +288,39 @@ async def upload(
     _attach_request_metadata(response, request_context)
     save_audit(db, response, request_id=_request_id(request_context), workspace_id=payload.workspace_id)
     return response
+
+
+@router.post("/api/tool/firewall")
+def tool_firewall(payload: dict[str, Any], request: Request = None, db: Session = Depends(get_db)):
+    require_scopes(request, "analysis:write")
+    tool_name = str(payload.get("tool") or payload.get("tool_name") or "")
+    parameters = payload.get("arguments") or payload.get("parameters") or {}
+    if not tool_name:
+        raise HTTPException(status_code=422, detail="tool or tool_name is required")
+    if not isinstance(parameters, dict):
+        raise HTTPException(status_code=422, detail="arguments/parameters must be an object")
+    profile = get_active_policy_profile(db, _workspace_id(request))
+    result = inspect_tool_call(ToolCallInput(tool=tool_name, arguments=parameters), policy_profile=profile)
+    _record_access(
+        db,
+        request,
+        "tool.firewall",
+        "tool_call",
+        resource_id=result.id,
+        outcome=result.decision,
+        count=1,
+        metadata={"tool": result.tool, "risk": result.risk, "decision": result.decision},
+    )
+    return {
+        "schema_version": "guardflow.tcrg.tool_firewall.v1",
+        "workspace_id": _workspace_id(request),
+        "request_id": _request_id(request),
+        "tool_call": result,
+        "decision": result.decision,
+        "allowed": result.allowed,
+        "risk_score": result.risk,
+        "evidence": result.policy_evidence,
+    }
 
 
 @router.get("/api/audits")
@@ -474,6 +523,26 @@ def audit_export(session_id: str = "", request: Request = None, db: Session = De
     }
 
 
+@router.get("/api/audits/{session_id}/graph")
+def audit_graph(session_id: str, request: Request = None, db: Session = Depends(get_db)):
+    require_scopes(request, "audit:read")
+    detail = get_audit_detail(db, session_id, workspace_id=_workspace_id(request))
+    if not detail:
+        raise HTTPException(status_code=404, detail="audit session not found")
+    if detail.workspace_id != _workspace_id(request):
+        raise HTTPException(status_code=404, detail="audit session not found")
+    _record_access(db, request, "audit.graph", "audit_session", resource_id=session_id, count=1)
+    return {
+        "schema_version": "guardflow.tcrg.graph.v1",
+        "session_id": session_id,
+        "workspace_id": detail.workspace_id,
+        "risk_graph": detail.risk_graph,
+        "flow_graph": detail.flow_graph,
+        "fingerprint_traces": detail.fingerprint_traces,
+        "data_objects": detail.data_objects,
+    }
+
+
 @router.get("/api/audits/{session_id}")
 def audit_detail(session_id: str, request: Request = None, db: Session = Depends(get_db)):
     require_scopes(request, "audit:read")
@@ -489,6 +558,14 @@ def audit_detail(session_id: str, request: Request = None, db: Session = Depends
 @router.get("/api/demo-scenarios")
 def demo_scenarios():
     return DEMO_SCENARIOS
+
+
+@router.get("/api/demo/scenarios")
+def demo_scenarios_tcrg():
+    return {
+        "schema_version": "guardflow.tcrg.demo.scenarios.v1",
+        "scenarios": DEMO_SCENARIOS,
+    }
 
 
 @router.get("/api/policies")
@@ -757,6 +834,11 @@ def run_demo(scenario_id: str, request: Request = None, db: Session = Depends(ge
     return response
 
 
+@router.post("/api/demo/run/{scenario_id}")
+def run_demo_tcrg(scenario_id: str, request: Request = None, db: Session = Depends(get_db)):
+    return run_demo(scenario_id, request=request, db=db)
+
+
 @router.get("/api/evaluation/results")
 def evaluation_results():
     report = _project_root() / "reports" / "evaluation_report.md"
@@ -804,6 +886,33 @@ def evaluation_metrics():
             {"name": "Leakage blocking", "score": 0.92},
             {"name": "Tool firewall", "score": 0.95},
         ],
+    }
+
+
+@router.get("/api/evaluation/summary")
+def evaluation_summary():
+    root = _project_root()
+    summary = root / "reports" / "tcrg_evaluation_summary.json"
+    report = root / "reports" / "tcrg_evaluation_report.md"
+    if summary.exists():
+        data = json.loads(summary.read_text(encoding="utf-8"))
+        if report.exists():
+            data["markdown"] = report.read_text(encoding="utf-8")
+        return data
+    metrics = evaluation_metrics()
+    return {
+        "schema_version": "guardflow.tcrg.evaluation.v1",
+        "available": False,
+        "message": "Run scripts/evaluate_tcrg.py first.",
+        "metrics": {
+            "precision": metrics.get("precision", 0),
+            "recall": metrics.get("recall", 0),
+            "f1": metrics.get("f1", 0),
+            "avg_latency_ms": 0,
+            "p95_latency_ms": metrics.get("latencyP95", 0),
+            "llm_review_ratio": 0,
+        },
+        "ablations": [],
     }
 
 

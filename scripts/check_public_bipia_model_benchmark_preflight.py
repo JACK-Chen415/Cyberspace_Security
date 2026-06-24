@@ -89,11 +89,18 @@ def resolve_cli_report_path(
         raise ValueError(f"{arg_name} must be repo-relative under reports/")
     if path.is_absolute():
         resolved = path.resolve()
-        safe_external_roots = (Path("/tmp").resolve(), Path("/var/tmp").resolve())
+        safe_external_roots = [Path("/tmp").resolve(), Path("/var/tmp").resolve()]
+        windows_temp_parent = Path("/mnt/c/Users")
+        if windows_temp_parent.exists():
+            safe_external_roots.extend(
+                root.resolve()
+                for root in windows_temp_parent.glob("*/AppData/Local/Temp")
+                if root.exists()
+            )
         if allow_external_output and any(_is_under(resolved, root) for root in safe_external_roots):
             return resolved
         if allow_external_output:
-            raise ValueError(f"{arg_name} absolute paths must be under /tmp or /var/tmp")
+            raise ValueError(f"{arg_name} absolute paths must be under an approved temp directory")
         raise ValueError(f"{arg_name} must be repo-relative under reports/")
     resolved = (ROOT / path).resolve()
     try:

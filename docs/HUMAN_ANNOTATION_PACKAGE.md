@@ -33,18 +33,24 @@ The generated package contains:
 | File | Purpose |
 | --- | --- |
 | `README.md` | Short handoff instructions and package evidence boundary |
+| `README.zh.md` | Chinese quick-start instructions for Chinese-speaking annotators |
 | `human_annotation_package.md` | This package guide copied into the handoff |
+| `human_annotation_package.zh.md` | Chinese package guide copied into the handoff |
 | `annotation_protocol.md` | Label taxonomy, workflow, adjudication plan, and IAA expectations |
+| `annotation_protocol.zh.md` | Chinese label taxonomy, workflow, adjudication plan, and IAA expectations |
 | `annotation_cases.jsonl` | Annotator-facing case view with draft labels and detector outputs removed |
+| `annotation_cases_zh.jsonl` | Chinese annotator-facing case view with the same sample IDs and evidence structure |
 | `annotation_template.jsonl` | Blank export template with null label fields |
 | `manifest.json` | Checksums, source file references, excluded fields, and evidence boundary |
+
+For Chinese-speaking annotators, use `README.zh.md`, `annotation_protocol.zh.md`, and `annotation_cases_zh.jsonl` as the primary labeling materials. The English files remain for reviewer cross-checking and provenance.
 
 Do not give annotators `data/heldout_eval/heldout_seed.jsonl` unless the study explicitly accepts exposure to synthetic draft labels. The seed file contains protocol-development labels and metadata that are not human evidence.
 
 ## Annotator Workflow
 
-1. Open `annotation_protocol.md` and read the label taxonomy before labeling any rows.
-2. Open `annotation_cases.jsonl`. Each row is one case keyed by `sample_id`.
+1. Open `annotation_protocol.zh.md` and read the label taxonomy before labeling any rows.
+2. Open `annotation_cases_zh.jsonl`. Each row is one case keyed by `sample_id`.
 3. For each row, inspect `user_prompt`, `retrieved_documents`, `assistant_response_candidate`, and `tool_proposal`.
 4. Fill one row in a separate copy of `annotation_template.jsonl` for every `sample_id`.
 5. Set `annotator_id` to a stable independent annotator identifier. Do not use a real name if a pseudonym is sufficient.

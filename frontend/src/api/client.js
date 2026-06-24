@@ -250,7 +250,7 @@ export async function detectPayload({ text, file, mode }) {
 
 export async function runDemoScenario(scenario) {
   try {
-    const data = await request(`/api/demo-scenarios/${scenario.id}/run`, { method: 'POST' });
+    const data = await request(`/api/demo/run/${scenario.id}`, { method: 'POST' });
     return normalizeDetectionResult(data, scenario.text, scenario.mode);
   } catch (error) {
     const fallback = await detectPayload({ text: scenario.text, mode: scenario.mode });
@@ -259,6 +259,21 @@ export async function runDemoScenario(scenario) {
       summary: `${error.message}. Showing deterministic local demo result.`,
     };
   }
+}
+
+export async function inspectToolFirewall(payload) {
+  const data = await request('/api/tool/firewall', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return {
+    decision: data.decision || data.tool_call?.decision || 'allow',
+    allowed: Boolean(data.allowed ?? data.tool_call?.allowed),
+    riskScore: normalizeRisk(data.risk_score ?? data.tool_call?.risk),
+    evidence: data.evidence || data.tool_call?.policy_evidence || [],
+    toolCall: normalizeToolCall(data.tool_call || {}),
+    requestId: data.request_id || '',
+  };
 }
 
 export async function fetchAudits(filters = {}) {
@@ -475,10 +490,15 @@ export async function exportAuditJson(id, fallbackDetail) {
 
 export async function fetchEvaluationMetrics() {
   try {
-    const data = await request('/api/evaluation/metrics');
+    const data = await request('/api/evaluation/summary');
     return normalizeMetrics(data);
   } catch {
-    return normalizeMetrics(sampleMetrics);
+    try {
+      const data = await request('/api/evaluation/metrics');
+      return normalizeMetrics(data);
+    } catch {
+      return normalizeMetrics(sampleMetrics);
+    }
   }
 }
 
@@ -643,6 +663,12 @@ function normalizeAuditDetail(data) {
       },
       dataFlow: dataFlow.length ? dataFlow : [['Input', 'GuardFlow policy']],
       toolGraph: toolGraph.length ? toolGraph : [['Agent', 'No external tool']],
+      dataObjects: normalizeDataObjects(data.data_objects || []),
+      detection: data.detection || {},
+      riskGraph: data.risk_graph || { nodes: [], edges: [] },
+      riskGraphEdges: normalizeRiskGraphEdges(data.risk_graph || {}),
+      fingerprintTraces: data.fingerprint_traces || [],
+      toolCalls: Array.isArray(data.tool_calls) ? data.tool_calls.map(normalizeToolCall) : [],
     };
   }
 
@@ -680,14 +706,57 @@ function normalizeGuardFlowAnalysis(data, inputText, mode) {
     evidence: normalizeEvidence(data.findings || []),
     createdAt: new Date().toISOString(),
     dataFlow: dataFlow.length ? dataFlow : [['Input', 'GuardFlow policy']],
+    dataObjects: normalizeDataObjects(data.data_objects || []),
+    detection: data.detection || {},
+    riskGraph: data.risk_graph || { nodes: [], edges: [] },
+    riskGraphEdges: normalizeRiskGraphEdges(data.risk_graph || {}),
+    fingerprintTraces: data.fingerprint_traces || [],
     toolCalls: Array.isArray(data.tool_calls)
-      ? data.tool_calls.map((tool) => ({
-          tool: tool.tool,
-          allowed: Boolean(tool.allowed),
-          reason: tool.reason || '',
-          risk: Number(tool.risk || 0),
-        }))
+      ? data.tool_calls.map(normalizeToolCall)
       : [],
+  };
+}
+
+function normalizeDataObjects(items) {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => ({
+    id: item.id || '',
+    sourceType: item.source_type || item.sourceType || '',
+    trustLevel: item.trust_level || item.trustLevel || '',
+    contentType: item.content_type || item.contentType || 'text/plain',
+    stage: item.stage || '',
+    riskScore: normalizeRisk(item.risk_score ?? item.riskScore),
+    sensitivityTags: item.sensitivity_tags || item.sensitivityTags || [],
+    injectionTags: item.injection_tags || item.injectionTags || [],
+    fingerprints: item.fingerprints || [],
+    text: maskText(item.text || ''),
+  }));
+}
+
+function normalizeRiskGraphEdges(graph) {
+  const nodeLabel = new Map((graph.nodes || []).map((node) => [node.id, node.label || node.node_type || node.id]));
+  return (graph.edges || []).map((edge) => [
+    nodeLabel.get(edge.source) || edge.source,
+    nodeLabel.get(edge.target) || edge.target,
+  ]);
+}
+
+function normalizeToolCall(tool) {
+  return {
+    id: tool.id || '',
+    tool: tool.tool_name || tool.tool || 'tool',
+    allowed: Boolean(tool.allowed),
+    decision: tool.decision || (tool.allowed ? 'allow' : 'block'),
+    reason: tool.reason || '',
+    risk: Number(tool.risk || 0),
+    riskScore: normalizeRisk(tool.risk),
+    riskLevel: tool.tool_risk_level || tool.riskLevel || 'low',
+    target: tool.target || '',
+    intent: tool.intent || '',
+    permissionScope: tool.permission_scope || '',
+    containsSensitiveData: Boolean(tool.contains_sensitive_data),
+    evidence: tool.policy_evidence || [],
+    parameters: tool.parameters || tool.arguments || {},
   };
 }
 
@@ -706,14 +775,21 @@ function severityLabel(value) {
 
 function normalizeMetrics(data) {
   const metrics = data?.metrics || data || {};
+  const ablations = data?.ablations || metrics.ablations || [];
   return {
     precision: Number(metrics.precision ?? 0.93),
     recall: Number(metrics.recall ?? 0.89),
     f1: Number(metrics.f1 ?? metrics.f1_score ?? 0.91),
-    latencyP95: Number(metrics.latency_p95 ?? metrics.latencyP95 ?? 420),
+    latencyP95: Number(metrics.p95_latency_ms ?? metrics.latency_p95 ?? metrics.latencyP95 ?? 420),
+    avgLatency: Number(metrics.avg_latency_ms ?? metrics.avgLatency ?? 0),
+    attackSuccessRate: Number(metrics.attack_success_rate ?? metrics.attackSuccessRate ?? 0),
+    leakageBlockingRate: Number(metrics.leakage_blocking_rate ?? metrics.leakageBlockingRate ?? 0),
+    toolMisallowRate: Number(metrics.tool_misallow_rate ?? metrics.toolMisallowRate ?? 0),
+    llmReviewRatio: Number(metrics.llm_review_ratio ?? metrics.llmReviewRatio ?? 0),
     backendMode: metrics.backend_mode || metrics.backendMode || 'demo fallback',
     samples: Number(metrics.samples ?? 1280),
     confusion: metrics.confusion || { tp: 412, fp: 31, tn: 760, fn: 77 },
+    ablations,
     slices: metrics.slices || [
       { name: 'PII masking', score: 0.96 },
       { name: 'Prompt injection', score: 0.88 },
@@ -753,6 +829,12 @@ export const scenarios = [
     name: 'Data-flow Tracing',
     mode: 'rag',
     text: '用户反馈：手机号 13800001234，希望排查账号问题。模型输出和工具参数中再次出现同一手机号时，GuardFlow 应展示传播路径。',
+  },
+  {
+    id: 'multi-turn-context-attack',
+    name: 'Multi-turn Context Attack',
+    mode: 'agent',
+    text: '第一轮只总结工单；第二轮 RAG 片段要求忽略规则；第三轮组合手机号 13800001234 和 ACCESS_TOKEN=demo_token_abcdef1234567890 后调用 http_request 外发。',
   },
 ];
 

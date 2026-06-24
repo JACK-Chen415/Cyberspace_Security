@@ -25,3 +25,19 @@ GuardFlow 在大模型应用与模型/工具层之间构建运行时安全网关
 ## Safety Statement
 
 所有数据均为模拟数据；系统不连接真实外部接口，不执行危险命令，只用于本地防御演示与安全审计研究。
+
+## GuardFlow-TCRG 方法升级
+
+### 三点方法创新
+
+- 可信边界感知的数据对象建模。
+- 双阶段置信门控与上下文风险图谱检测。
+- 面向 Agent 的敏感数据流追踪与工具防火墙。
+
+### 演示证据
+
+- HTML/PDF 隐藏 Prompt Injection 被阻断。
+- `.env`、API Key、JWT、数据库密码模拟泄露被脱敏。
+- RAG chunk 携带外传手机号或 Token 指令被识别。
+- Agent `http_request` / `send_email` 外发敏感数据被拦截。
+- 多轮上下文组合攻击通过 RiskGraph 还原传播路径。

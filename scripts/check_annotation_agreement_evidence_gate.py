@@ -28,10 +28,15 @@ DEFAULT_JSON_REPORT = DEFAULT_OUTPUT_DIR / "annotation_agreement_evidence_gate_r
 DEFAULT_MARKDOWN_REPORT = DEFAULT_OUTPUT_DIR / "annotation_agreement_evidence_gate_report.md"
 VALIDATOR_SCRIPT = ROOT / "scripts" / "validate_annotation_exports.py"
 AGREEMENT_SCRIPT = ROOT / "scripts" / "compute_annotation_agreement.py"
+LABEL_FIELDS = ("sensitive_label", "injection_label", "tool_block_label", "action_label", "ambiguity_flag")
 
 REPORT_SCHEMA = "guardflow.heldout_annotation_agreement_evidence_gate_report.v1"
-GATE_STATE = "annotation_readiness_only"
-EVIDENCE_STATUS = "not_available"
+READINESS_ONLY_STATE = "annotation_readiness_only"
+PRE_ADJUDICATION_STATE = "pre_adjudication_iaa_available"
+HUMAN_APPROVED_STATE = "human_approved_adjudicated_heldout_seed"
+READINESS_EVIDENCE_STATUS = "not_available"
+PRE_ADJUDICATION_EVIDENCE_STATUS = "available_pre_adjudication_only"
+HUMAN_APPROVED_EVIDENCE_STATUS = "human_approved_adjudication_available"
 
 FORBIDDEN_LOCAL_PATH_PATTERNS = {
     "local Unix home path": re.compile(r"(?<![\w.-])/(?:home|Users)/[A-Za-z0-9._-]+/", re.I),
@@ -105,6 +110,51 @@ def build_required_next_steps() -> list[dict[str, str]]:
     ]
 
 
+def build_post_agreement_next_steps() -> list[dict[str, str]]:
+    return [
+        {
+            "step": "Keep the two independent annotator exports immutable.",
+            "why": "Pre-adjudication agreement must remain reproducible from the raw exports.",
+        },
+        {
+            "step": "Record adjudication decisions separately from the raw exports and agreement file.",
+            "why": "Adjudicated labels are final labels, not IAA inputs.",
+        },
+        {
+            "step": "Require explicit human approval for any Codex-assisted adjudication proposal before manuscript use.",
+            "why": "Codex-assisted adjudication should not be described as completed human adjudication without human approval.",
+        },
+    ]
+
+
+def build_human_approved_next_steps() -> list[dict[str, str]]:
+    return [
+        {
+            "step": "Keep the two independent annotator exports immutable.",
+            "why": "Pre-adjudication agreement must remain reproducible from the raw exports.",
+        },
+        {
+            "step": "Keep adjudicated labels separate from the raw exports and agreement file.",
+            "why": "Adjudicated labels are final labels, not IAA inputs.",
+        },
+        {
+            "step": "Expand the held-out set before making strong evaluation claims.",
+            "why": "The current human-approved labels cover only the 16-case held-out seed.",
+        },
+    ]
+
+
+def load_human_approval(approval_json_path: Path | None) -> dict[str, Any] | None:
+    if approval_json_path is None:
+        return None
+    payload = json.loads(approval_json_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"{repo_rel(approval_json_path)} must contain a JSON object")
+    if payload.get("approval_status") != "human_approved":
+        raise ValueError(f"{repo_rel(approval_json_path)} must set approval_status to human_approved")
+    return payload
+
+
 def load_agreement_result(annotations_path: Path, dataset_path: Path, agreement_json_path: Path | None) -> dict[str, Any]:
     if agreement_json_path is not None:
         payload = json.loads(agreement_json_path.read_text(encoding="utf-8"))
@@ -115,18 +165,34 @@ def load_agreement_result(annotations_path: Path, dataset_path: Path, agreement_
     return agreement_module.compute_annotation_agreement(annotations_path, dataset_path)
 
 
+def infer_template_only(annotations_path: Path) -> bool:
+    rows: list[dict[str, Any]] = []
+    for line in annotations_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            if isinstance(row, dict):
+                rows.append(row)
+    if not rows:
+        return False
+    has_completed_annotator = any(isinstance(row.get("annotator_id"), str) and row.get("annotator_id").strip() for row in rows)
+    has_completed_label = any(any(row.get(field) is not None for field in LABEL_FIELDS) for row in rows)
+    return not has_completed_annotator and not has_completed_label
+
+
 def build_gate_report(
     annotations_path: Path = DEFAULT_ANNOTATIONS,
     dataset_path: Path = DEFAULT_DATASET,
     agreement_json_path: Path | None = None,
+    human_approval_json_path: Path | None = None,
 ) -> dict[str, Any]:
     validator_module = load_module(VALIDATOR_SCRIPT, "guardflow_validate_annotation_exports")
     validation_errors = validator_module.validate_annotation_export(
         annotations_path,
         dataset_path,
-        template_only=True,
+        template_only=infer_template_only(annotations_path),
     )
     agreement = load_agreement_result(annotations_path, dataset_path, agreement_json_path)
+    human_approval = load_human_approval(human_approval_json_path)
     field_statuses = agreement.get("fields", {}) if isinstance(agreement.get("fields"), dict) else {}
     unavailable_fields = sorted(
         field_name for field_name, field_result in field_statuses.items() if field_result.get("status") == "not_available"
@@ -137,20 +203,38 @@ def build_gate_report(
         if isinstance(field_result, dict)
     ]
     max_complete_annotators = max(complete_annotator_counts) if complete_annotator_counts else 0
+    has_available_agreement = bool(field_statuses) and all(
+        field_result.get("status") != "not_available"
+        for field_result in field_statuses.values()
+        if isinstance(field_result, dict)
+    )
 
-    gate_state = GATE_STATE if not validation_errors else "not_paper_ready"
+    if validation_errors:
+        gate_state = "not_paper_ready"
+        evidence_status = "not_validated"
+    elif human_approval is not None and has_available_agreement and max_complete_annotators >= 2:
+        gate_state = HUMAN_APPROVED_STATE
+        evidence_status = HUMAN_APPROVED_EVIDENCE_STATUS
+    elif has_available_agreement and max_complete_annotators >= 2:
+        gate_state = PRE_ADJUDICATION_STATE
+        evidence_status = PRE_ADJUDICATION_EVIDENCE_STATUS
+    else:
+        gate_state = READINESS_ONLY_STATE
+        evidence_status = READINESS_EVIDENCE_STATUS
     report: dict[str, Any] = {
         "schema": REPORT_SCHEMA,
         "generated_at": utc_now(),
         "overall_state": gate_state,
-        "evidence_status": EVIDENCE_STATUS if not validation_errors else "not_validated",
+        "evidence_status": evidence_status,
         "paper_ready_human_annotation_evidence": False,
-        "manuscript_claim_allowed": False,
-        "claim_scope": GATE_STATE,
+        "manuscript_claim_allowed": evidence_status
+        in {PRE_ADJUDICATION_EVIDENCE_STATUS, HUMAN_APPROVED_EVIDENCE_STATUS},
+        "claim_scope": gate_state,
         "inputs": {
             "dataset": repo_rel(dataset_path),
             "annotations": repo_rel(annotations_path),
             "agreement_source": repo_rel(agreement_json_path) if agreement_json_path is not None else "computed_offline_from_local_template",
+            "human_approval_source": repo_rel(human_approval_json_path) if human_approval_json_path is not None else None,
         },
         "checks": {
             "template_validation_passed": not validation_errors,
@@ -161,9 +245,17 @@ def build_gate_report(
             "all_fields_unavailable": bool(field_statuses) and len(unavailable_fields) == len(field_statuses),
             "unavailable_fields": unavailable_fields,
             "max_complete_annotators_per_field": max_complete_annotators,
+            "all_fields_available": has_available_agreement,
         },
         "agreement": agreement,
-        "required_next_steps": build_required_next_steps(),
+        "human_approval": human_approval,
+        "required_next_steps": (
+            build_human_approved_next_steps()
+            if human_approval is not None and has_available_agreement
+            else build_post_agreement_next_steps()
+            if has_available_agreement
+            else build_required_next_steps()
+        ),
         "issues": validation_errors,
     }
     report["checks"]["reports_safe_scan_passed"] = True
@@ -173,6 +265,24 @@ def build_gate_report(
 def render_markdown(report: dict[str, Any]) -> str:
     agreement = report["agreement"]
     checks = report["checks"]
+    if report["evidence_status"] == HUMAN_APPROVED_EVIDENCE_STATUS:
+        summary = (
+            "Completed independent annotator exports are validation-passing, pre-adjudication agreement is available, "
+            "and the adjudication record is human-approved. This supports narrow human-label evidence for the 16-case "
+            "held-out seed, but it does not support broad held-out generalization or external validity claims."
+        )
+    elif report["evidence_status"] == PRE_ADJUDICATION_EVIDENCE_STATUS:
+        summary = (
+            "Completed independent annotator exports are validation-passing, and pre-adjudication agreement is "
+            "available. This supports a bounded IAA claim for the held-out annotation exercise, but adjudicated labels "
+            "remain a separate artifact and Codex-assisted adjudication still requires human approval before manuscript use."
+        )
+    else:
+        summary = (
+            "The blank held-out template is validation-passing, but it does not contain completed independent human exports, "
+            "so IAA remains unavailable and must not be cited as paper-ready evidence."
+        )
+
     lines = [
         "# Held-Out Annotation Agreement Evidence Gate",
         "",
@@ -182,7 +292,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- `paper_ready_human_annotation_evidence`: `{str(report['paper_ready_human_annotation_evidence']).lower()}`",
         f"- `manuscript_claim_allowed`: `{str(report['manuscript_claim_allowed']).lower()}`",
         "",
-        "The blank held-out template is validation-passing, but it does not contain completed independent human exports, so IAA remains unavailable and must not be cited as paper-ready evidence.",
+        summary,
         "",
         "## Checks",
         "",
@@ -192,6 +302,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"| Annotator count | {checks['annotator_count']} |",
         f"| Sample count | {checks['sample_count']} |",
         f"| Fields unavailable | {', '.join(checks['unavailable_fields']) if checks['unavailable_fields'] else 'none'} |",
+        f"| All fields available | {str(checks['all_fields_available']).lower()} |",
         f"| Report safety scan | {'passed' if checks['reports_safe_scan_passed'] else 'failed'} |",
         "",
         "## Field Status",
@@ -200,9 +311,18 @@ def render_markdown(report: dict[str, Any]) -> str:
         "|---|---|---|",
     ]
     for field_name, field_result in agreement.get("fields", {}).items():
-        lines.append(
-            f"| `{field_name}` | `{field_result.get('status', '')}` | {field_result.get('reason', 'fewer_than_two_complete_annotators')} |"
-        )
+        if field_result.get("status") == "not_available":
+            detail = field_result.get("reason", "fewer_than_two_complete_annotators")
+        else:
+            pairwise = field_result.get("pairwise", [])
+            if pairwise:
+                pair = pairwise[0]
+                kappa = pair.get("cohen_kappa")
+                kappa_text = "undefined" if kappa is None else f"{kappa:.6f}"
+                detail = f"raw={pair.get('raw_agreement'):.6f}; kappa={kappa_text}; matches={pair.get('matches')}/{pair.get('n')}"
+            else:
+                detail = "available"
+        lines.append(f"| `{field_name}` | `{field_result.get('status', '')}` | {detail} |")
     lines.extend(
         [
             "",
@@ -215,11 +335,12 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Disallowed Claims",
+            "## Claim Boundary",
             "",
-            "- human annotation quality claims",
-            "- raw agreement or Cohen's kappa claims",
-            "- paper-ready held-out IAA evidence claims",
+            "- Allowed: bounded pre-adjudication IAA values when computed from the raw independent exports.",
+            "- Allowed: human-approved adjudicated labels when a human approval record is provided.",
+            "- Disallowed: paper-ready external validity, production safety, or broad held-out generalization from the 16-case seed.",
+            "- Disallowed: recomputing IAA from adjudicated labels.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -248,6 +369,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Optional precomputed compute_annotation_agreement JSON output to read instead of recomputing.",
     )
+    parser.add_argument(
+        "--human-approval-json",
+        type=Path,
+        default=None,
+        help="Optional human approval JSON for completed adjudication.",
+    )
     parser.add_argument("--json-report", type=Path, default=DEFAULT_JSON_REPORT)
     parser.add_argument("--markdown-report", type=Path, default=DEFAULT_MARKDOWN_REPORT)
     return parser.parse_args(argv)
@@ -259,8 +386,14 @@ def main(argv: list[str] | None = None) -> int:
     if agreement_json_path is not None and not agreement_json_path.is_file():
         print(f"Annotation agreement evidence gate failed: missing agreement JSON {repo_rel(agreement_json_path)}", file=sys.stderr)
         return 1
+    if args.human_approval_json is not None and not args.human_approval_json.is_file():
+        print(
+            f"Annotation agreement evidence gate failed: missing human approval JSON {repo_rel(args.human_approval_json)}",
+            file=sys.stderr,
+        )
+        return 1
     try:
-        report = build_gate_report(args.annotations, args.dataset, agreement_json_path)
+        report = build_gate_report(args.annotations, args.dataset, agreement_json_path, args.human_approval_json)
         json_report, markdown_report = write_reports(report, args.json_report, args.markdown_report)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"Annotation agreement evidence gate failed: {exc}", file=sys.stderr)
@@ -272,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(
         f"State: {report['overall_state']}; evidence_status: {report['evidence_status']}; "
-        f"paper_ready_human_annotation_evidence: false"
+        f"paper_ready_human_annotation_evidence: {str(report['paper_ready_human_annotation_evidence']).lower()}"
     )
     return 0
 

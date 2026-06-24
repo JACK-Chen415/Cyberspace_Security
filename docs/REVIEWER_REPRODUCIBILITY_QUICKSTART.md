@@ -20,6 +20,7 @@ The requirements seed reuses `backend/requirements.txt`. It is not a resolved tr
 
 - committed artifact manifest hygiene
 - metric/evidence consistency
+- held-out annotation evidence gate with scratch output
 - public benchmark manifest checks
 - real-baseline evidence gate with scratch output
 - external-baseline preflight with scratch output
@@ -53,6 +54,7 @@ Expected outcome:
 ```bash
 python scripts/check_artifact_manifest.py
 python scripts/check_metric_consistency.py
+python scripts/check_annotation_agreement_evidence_gate.py --annotations reports/heldout_annotation/pre_adjudication_combined.jsonl --agreement-json reports/heldout_annotation/pre_adjudication_agreement.json --human-approval-json reports/heldout_annotation/human_approval_record.json --json-report <temp>/annotation_agreement_evidence_gate.json --markdown-report <temp>/annotation_agreement_evidence_gate.md
 python scripts/check_public_benchmark_manifest.py
 python scripts/check_real_baseline_evidence_gate.py --output-dir <temp>
 python scripts/check_external_baseline_preflight.py --json-report <temp>/external_baseline_preflight.json --markdown-report <temp>/external_baseline_preflight.md
@@ -69,3 +71,4 @@ This quickstart is reviewer bootstrap evidence only. It does not:
 - run optional expensive regeneration
 - resolve the full dependency-lock/container gap
 - establish full reproducibility or paper-ready external validity
+- turn the 16-case human-approved held-out seed into broad held-out generalization evidence

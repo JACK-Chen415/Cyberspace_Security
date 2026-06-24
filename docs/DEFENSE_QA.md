@@ -31,3 +31,19 @@ RAG 和 Agent 的风险发生在运行过程中：检索到污染文档、模型
 ## Q8: 多个团队或项目如何隔离？
 
 GuardFlow 使用 `X-GuardFlow-Workspace` 作为运行时隔离边界。审计、策略、统计、API Key 和访问事件都按 workspace 过滤，只有全局管理 scope 才能查看跨 workspace 目录。
+
+## Q9: GuardFlow-TCRG 的方法创新是什么？
+
+GuardFlow-TCRG 把普通网关升级为可信边界感知的上下文风险图谱方法。核心创新是：可信边界感知的数据对象建模；双阶段置信门控与上下文风险图谱检测；面向 Agent 的敏感数据流追踪与工具防火墙。
+
+## Q10: 为什么不是普通规则检测？
+
+普通规则检测只给出单点命中。GuardFlow-TCRG 会记录数据来自哪个可信边界、是否进入模型输出或工具参数、哪些图谱路径提高了风险，以及敏感指纹如何传播到执行边界。
+
+## Q11: Stage 2 是否调用真实 LLM？
+
+默认不调用。`ENABLE_LLM_REVIEW=false` 时使用本地 MockReviewer，保证比赛演示可复现，也避免把敏感文本发到外部服务。
+
+## Q12: Agent 工具会真实执行吗？
+
+不会。`send_email`、`http_request`、`file_write`、`shell_command` 都只做模拟检测、拦截和审计，不发邮件、不访问外网、不写危险路径、不执行 shell。

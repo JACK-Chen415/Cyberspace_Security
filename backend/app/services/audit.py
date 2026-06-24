@@ -77,7 +77,20 @@ def _redacted_response(response: AnalyzeResponse, payload_hash: str) -> AnalyzeR
         for finding in tool.findings:
             snippet = finding.masked or _mask_text(finding.snippet)
             tool_findings.append(finding.model_copy(update={"snippet": snippet}))
-        tool_calls.append(tool.model_copy(update={"arguments": _redact_value(tool.arguments), "findings": tool_findings}))
+        redacted_arguments = _redact_value(tool.arguments)
+        tool_calls.append(
+            tool.model_copy(
+                update={
+                    "arguments": redacted_arguments,
+                    "parameters": redacted_arguments,
+                    "findings": tool_findings,
+                }
+            )
+        )
+
+    data_objects = []
+    for data_object in response.data_objects:
+        data_objects.append(data_object.model_copy(update={"text": _mask_text(data_object.text)}))
 
     stats = {
         **response.stats,
@@ -89,6 +102,7 @@ def _redacted_response(response: AnalyzeResponse, payload_hash: str) -> AnalyzeR
             "original_text": response.masked_text,
             "findings": findings,
             "tool_calls": tool_calls,
+            "data_objects": data_objects,
             "stats": stats,
         },
         deep=True,
@@ -105,9 +119,13 @@ def _redact_summary_payload(summary: dict[str, Any]) -> dict[str, Any]:
     for tool in summary.get("tool_calls", []):
         if isinstance(tool, dict):
             tool["arguments"] = _redact_value(tool.get("arguments", {}))
+            tool["parameters"] = _redact_value(tool.get("parameters", {}))
             for finding in tool.get("findings", []):
                 if isinstance(finding, dict):
                     finding["snippet"] = finding.get("masked") or _mask_text(str(finding.get("snippet") or ""))
+    for data_object in summary.get("data_objects", []):
+        if isinstance(data_object, dict):
+            data_object["text"] = _mask_text(str(data_object.get("text") or ""))
     return summary
 
 

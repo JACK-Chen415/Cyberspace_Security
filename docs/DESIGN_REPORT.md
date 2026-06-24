@@ -64,3 +64,19 @@ Risk scoring uses four factors:
 Backend uses FastAPI and SQLite. Frontend uses Vue 3 and Vite. The default LLM and tool layer are simulated to ensure safe, reproducible local demonstration.
 
 The productized control plane exposes `/api/system/status`, `/api/policies/active`, `/api/policies/dry-run`, `/api/policies/profiles`, `/api/workspaces`, `/api/tokens`, `/api/access-events`, `/api/audits/search`, and `/api/audits/retention/run` so operators can inspect gateway readiness, see the active policy and rule version, test a risky payload without persistence, inspect workspace scope, manage runtime credentials, search access history, and clean old minimized audit traces.
+
+## 6. GuardFlow-TCRG Method Upgrade
+
+The upgraded method adds five implementation-level mechanisms:
+
+- Trust-boundary aware `DataObject` modeling for all runtime artifacts.
+- Confidence-Gated Two-Stage Detection with rule, format, entropy, context, ambiguity, confidence, and MockReviewer review fields.
+- Contextual `RiskGraph` aggregation over data-flow, prompt-inclusion, fingerprint-match, tool-call, policy-trigger, and audit-event edges.
+- Exact and fuzzy sensitive fingerprint propagation from low-trust sources into model output and tool arguments.
+- Simulation-only Agent tool firewall for `http_request`, `send_email`, `file_write`, and `shell_command`.
+
+The three paper-facing method innovations are:
+
+1. 可信边界感知的数据对象建模。
+2. 双阶段置信门控与上下文风险图谱检测。
+3. 面向 Agent 的敏感数据流追踪与工具防火墙。

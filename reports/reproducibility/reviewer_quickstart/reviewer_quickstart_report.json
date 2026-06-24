@@ -18,7 +18,7 @@
       "skip_reason": "",
       "status": "passed",
       "stderr_tail": "",
-      "stdout_tail": "artifact manifest check passed: 20 categories, 194 required artifacts",
+      "stdout_tail": "artifact manifest check passed: 22 categories, 235 required artifacts",
       "timeout_seconds": 60,
       "writes_repo_outputs": false
     },
@@ -40,6 +40,25 @@
       "writes_repo_outputs": false
     },
     {
+      "command": "python scripts/check_annotation_agreement_evidence_gate.py --annotations reports/heldout_annotation/pre_adjudication_combined.jsonl --agreement-json reports/heldout_annotation/pre_adjudication_agreement.json --human-approval-json reports/heldout_annotation/human_approval_record.json --json-report <redacted-local-path>/annotation_agreement_evidence_gate.json --markdown-report <redacted-local-path>/annotation_agreement_evidence_gate.md",
+      "expected_outcome": "Writes the held-out annotation evidence gate to scratch and preserves the narrow 16-case human-approved adjudication boundary.",
+      "label": "heldout_annotation_evidence_gate_temp_output",
+      "output_mode": "temporary_output_only",
+      "required_paths": [
+        "scripts/check_annotation_agreement_evidence_gate.py",
+        "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+        "reports/heldout_annotation/pre_adjudication_agreement.json",
+        "reports/heldout_annotation/human_approval_record.json"
+      ],
+      "returncode": 0,
+      "skip_reason": "",
+      "status": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "Held-out annotation agreement evidence gate written: <redacted-local-path>/annotation_agreement_evidence_gate.json, <redacted-local-path>/annotation_agreement_evidence_gate.md\nState: human_approved_adjudicated_heldout_seed; evidence_status: human_approved_adjudication_available; paper_ready_human_annotation_evidence: false",
+      "timeout_seconds": 90,
+      "writes_repo_outputs": false
+    },
+    {
       "command": "python scripts/check_public_benchmark_manifest.py",
       "expected_outcome": "Passes public benchmark provenance, checksum, license, and controlled-run boundary checks.",
       "label": "public_benchmark_manifest_check",
@@ -57,7 +76,7 @@
       "writes_repo_outputs": false
     },
     {
-      "command": "python scripts/check_real_baseline_evidence_gate.py --output-dir <redacted-temp-path>/real_baseline_evidence_gate",
+      "command": "python scripts/check_real_baseline_evidence_gate.py --output-dir <redacted-local-path>/real_baseline_evidence_gate",
       "expected_outcome": "Writes the real-baseline evidence gate to scratch and preserves the controlled/readiness-only boundary.",
       "label": "real_baseline_evidence_gate_temp_output",
       "output_mode": "temporary_output_only",
@@ -73,7 +92,7 @@
       "writes_repo_outputs": false
     },
     {
-      "command": "python scripts/check_external_baseline_preflight.py --json-report <redacted-temp-path>/external_baseline_preflight.json --markdown-report <redacted-temp-path>/external_baseline_preflight.md",
+      "command": "python scripts/check_external_baseline_preflight.py --json-report <redacted-local-path>/external_baseline_preflight.json --markdown-report <redacted-local-path>/external_baseline_preflight.md",
       "expected_outcome": "Writes install-free external-baseline preflight reports to scratch; missing tools are skipped, not scored.",
       "label": "external_baseline_preflight_temp_output",
       "output_mode": "temporary_output_only",
@@ -85,7 +104,7 @@
       "skip_reason": "",
       "status": "passed",
       "stderr_tail": "",
-      "stdout_tail": "wrote <redacted-temp-path>/external_baseline_preflight.json and <redacted-temp-path>/external_baseline_preflight.md; installed=1; ready=1; missing=3",
+      "stdout_tail": "wrote <redacted-local-path>/external_baseline_preflight.json and <redacted-local-path>/external_baseline_preflight.md; installed=0; ready=0; missing=4",
       "timeout_seconds": 90,
       "writes_repo_outputs": false
     },
@@ -107,13 +126,13 @@
       "writes_repo_outputs": false
     }
   ],
-  "evidence_boundary": "Partial reviewer quickstart/protocol evidence only. This run validates committed manifests, metric consistency, public benchmark provenance gates, and no-call/no-write readiness gates. It is not a full reproduction claim, does not resolve the Python dependency lock/container gap, and does not create new benchmark, external-baseline, real-LLM, production, or deployment-safety evidence.",
-  "generated_at": "2026-06-01T22:09:25Z",
+  "evidence_boundary": "Partial reviewer quickstart/protocol evidence only. This run validates committed manifests, metric consistency, held-out annotation evidence gates, public benchmark provenance gates, and no-call/no-write readiness gates. It is not a full reproduction claim, does not resolve the Python dependency lock/container gap, and does not create new benchmark, external-baseline, real-LLM, production, or deployment-safety evidence.",
+  "generated_at": "2026-06-12T08:21:29Z",
   "remaining_reproducibility_blockers": [
     "No resolved Python dependency lockfile or container recipe for reviewer environment parity.",
     "No single command that installs/builds dependencies from a clean machine without network assumptions.",
     "No full external-model/public-benchmark reproduction path; current public BIPIA model gate is check-only/readiness-only.",
-    "No completed independent human annotations, adjudication records, or IAA evidence."
+    "The completed human-approved held-out labels cover only the 16-case seed and do not support broad held-out generalization."
   ],
   "safety_contract": {
     "default_runner_output_is_outside_repo": true,
@@ -128,9 +147,9 @@
   "summary": {
     "all_checks_passed": true,
     "checkout_clean_by_default": true,
-    "command_count": 6,
+    "command_count": 7,
     "failed_count": 0,
-    "passed_count": 6,
+    "passed_count": 7,
     "skipped_count": 0
   }
 }

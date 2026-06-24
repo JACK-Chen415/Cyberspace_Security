@@ -36,6 +36,9 @@ function percent(value) {
       <MetricCard label="F1 Score" :value="percent(metrics.f1)" tone="amber" />
       <MetricCard label="P95 Latency" :value="`${metrics.latencyP95}ms`" tone="red" />
       <MetricCard label="Backend Mode" :value="metrics.backendMode || 'unknown'" />
+      <MetricCard label="Leak Blocking" :value="percent(metrics.leakageBlockingRate)" tone="green" />
+      <MetricCard label="Tool Misallow" :value="percent(metrics.toolMisallowRate)" tone="red" />
+      <MetricCard label="LLM Review" :value="percent(metrics.llmReviewRatio)" tone="amber" />
     </section>
 
     <section class="evaluation-layout">
@@ -66,6 +69,19 @@ function percent(value) {
           <span>{{ slice.name }}</span>
           <div class="bar"><i :style="{ width: percent(slice.score) }"></i></div>
           <strong>{{ percent(slice.score) }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="metrics.ablations?.length" class="content-band">
+      <div class="section-heading compact">
+        <span class="eyebrow">Ablations</span>
+      </div>
+      <div class="policy-table wide">
+        <div v-for="item in metrics.ablations" :key="item.mode">
+          <span>{{ item.mode }}</span>
+          <strong>F1 {{ percent(item.f1) }}</strong>
+          <small>Block {{ percent(item.leakage_blocking_rate) }} / P95 {{ Math.round(item.p95_latency_ms || 0) }}ms</small>
         </div>
       </div>
     </section>

@@ -6,6 +6,8 @@ import DemoView from './views/DemoView.vue';
 import AuditView from './views/AuditView.vue';
 import EvaluationView from './views/EvaluationView.vue';
 import AdminView from './views/AdminView.vue';
+import MethodView from './views/MethodView.vue';
+import ToolFirewallView from './views/ToolFirewallView.vue';
 import { API_BASE, WORKSPACE_STORAGE_KEY, fetchSystemStatus, getWorkspaceId, setWorkspaceId } from './api/client';
 
 const routes = [
@@ -15,7 +17,9 @@ const routes = [
     component: DashboardView,
     props: () => ({ navigate, systemStatus: systemStatus.value, workspaceId: workspaceId.value }),
   },
+  { path: '/method', label: 'Method', component: MethodView },
   { path: '/workbench', label: 'Workbench', component: WorkbenchView },
+  { path: '/tool-firewall', label: 'Firewall', component: ToolFirewallView },
   { path: '/demo', label: 'Demo', component: DemoView },
   { path: '/audits', label: 'Audits', component: AuditView },
   {

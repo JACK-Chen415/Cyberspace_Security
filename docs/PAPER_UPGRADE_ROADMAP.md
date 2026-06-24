@@ -102,6 +102,15 @@ Current WP1 status on 2026-06-01:
 - Done: `reports/external_baseline_runs/detect_secrets_d0_fixture_scope/` records a preflight-approved fixture-scoped real local `detect-secrets` 1.5.0 run over the D0 synthetic fixture scope generated from `data/samples/eval_dataset.jsonl`: 150 supported secret-scanner cases scanned, 200 unsupported non-secret-scanner cases excluded, 118 raw findings, TP/FP/TN/FN = 50/0/100/0, precision/recall/F1/accuracy = 1.0, and `paper_ready_external_metrics=false`; no repo-root/home/.git scan, network/API/LLM/install, or credential use occurred.
 - Still pending: broader real external open-source guardrail tool runs, a real LLM judge run, adapter implementations beyond the fixture-scoped detect-secrets path, and pinned version/adapter notes for future external integrations.
 
+External-baseline execution order:
+
+1. Automatic local checks may run without new authorization when they only read committed artifacts or write regenerated reports from existing local evidence: `scripts/build_phase2_external_evidence_table.py`, `scripts/check_external_baseline_preflight.py`, `scripts/validate_external_baseline_results.py`, `scripts/check_real_baseline_evidence_gate.py`, manifest checks, and focused unit tests. These checks may confirm schemas, checksums, paths, scope wording, and null-score skip states, but they do not create new baseline evidence by themselves.
+2. Automatic local integration work may add adapters, schemas, docs, and dry-run examples when no package install, dataset download, model/API call, credential use, repository-root scan, home-directory scan, or real tool side effect is required. Any such artifact must stay labeled as readiness, scaffold, or example-only until a real approved run exists.
+3. Stop for user authorization before installing or upgrading external tools, changing dependency/container state, running a scanner that is not already available and approved, scanning outside the approved fixture scope, downloading datasets/models, invoking any real API/LLM, or using credentials. Missing tools remain blockers or skipped states, not zero-score baselines.
+4. Stop for user authorization before public benchmark scoring. The next acceptable public benchmark step must name the dataset files, license status, model/tool configuration, trace retention policy, scoring script, and expected cost/safety boundary before execution.
+5. Stop for user authorization before human annotation, IAA, or adjudication. Blank templates and validators are readiness evidence only; completed labels require independent annotator exports, agreement computation, adjudication records, and any needed ethics/IRB decision.
+6. Stop for user authorization before claiming dependency or container proof. Local quickstart and manifest checks are useful reviewer aids, but clean-machine/container verification must be separately run and recorded.
+
 Candidate baseline families:
 
 1. Prompt-injection and jailbreak detectors from open-source guardrail projects, after checking current license and maintenance status.
@@ -115,6 +124,7 @@ Acceptance gate:
 - At least two non-GuardFlow baseline families are runnable in the repo; the current `detect-secrets` evidence is accepted only at fixture scope, and broader external comparison remains blocked until additional real external tools are integrated.
 - The paper separates external baselines, internal ablations, lower-bound no-protection modes, and the offline judge scaffold.
 - Any baseline names, versions, licenses, and configuration files are recorded in the artifact package.
+- Reviewer-facing docs distinguish accepted fixture-scoped results from readiness/preflight material, public-data plumbing, and non-benchmark real-model pilots.
 
 ## Upgrade track 3: robustness and stress testing
 

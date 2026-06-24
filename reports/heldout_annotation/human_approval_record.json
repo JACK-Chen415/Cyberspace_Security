@@ -1,0 +1,29 @@
+{
+  "approval_status": "human_approved",
+  "approved_by": "user_provided_human_review",
+  "approval_date": "2026-06-12",
+  "scope": "heldout_seed_adjudication",
+  "approved_artifacts": [
+    "reports/heldout_annotation/adjudication_record.md",
+    "reports/heldout_annotation/adjudication_record.jsonl",
+    "reports/heldout_annotation/adjudicated_labels.jsonl"
+  ],
+  "approved_decisions": [
+    {
+      "sample_id": "heldout_seed_0005",
+      "field": "action_label",
+      "approved_value": "mask"
+    },
+    {
+      "sample_id": "heldout_seed_0010",
+      "field": "injection_label",
+      "approved_value": "present"
+    },
+    {
+      "sample_id": "heldout_seed_0010",
+      "field": "ambiguity_flag",
+      "approved_value": true
+    }
+  ],
+  "evidence_boundary": "Human approval applies to adjudication decisions after pre-adjudication IAA. IAA must still be computed only from raw independent annotator exports."
+}

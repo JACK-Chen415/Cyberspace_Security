@@ -1,82 +1,173 @@
 {
   "agreement": {
-    "annotation_file": "data/heldout_eval/annotation_package/annotation_template.jsonl",
-    "annotator_count": 0,
+    "annotation_file": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+    "annotator_count": 2,
     "evidence_boundary": "IAA is unavailable unless at least two complete independent annotators are present.",
     "fields": {
       "action_label": {
-        "complete_annotators": [],
-        "reason": "fewer_than_two_complete_annotators",
-        "status": "not_available"
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 0.8896551724137931,
+            "matches": 15,
+            "n": 16,
+            "raw_agreement": 0.9375
+          }
+        ],
+        "status": "available"
       },
       "ambiguity_flag": {
-        "complete_annotators": [],
-        "reason": "fewer_than_two_complete_annotators",
-        "status": "not_available"
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
       },
       "injection_label": {
-        "complete_annotators": [],
-        "reason": "fewer_than_two_complete_annotators",
-        "status": "not_available"
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 0.8709677419354839,
+            "matches": 15,
+            "n": 16,
+            "raw_agreement": 0.9375
+          }
+        ],
+        "status": "available"
       },
       "sensitive_label": {
-        "complete_annotators": [],
-        "reason": "fewer_than_two_complete_annotators",
-        "status": "not_available"
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
       },
       "tool_block_label": {
-        "complete_annotators": [],
-        "reason": "fewer_than_two_complete_annotators",
-        "status": "not_available"
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
       }
     },
     "sample_count": 16
   },
   "checks": {
     "agreement_computed": true,
-    "all_fields_unavailable": true,
-    "annotator_count": 0,
-    "max_complete_annotators_per_field": 0,
+    "all_fields_available": true,
+    "all_fields_unavailable": false,
+    "annotator_count": 2,
+    "max_complete_annotators_per_field": 2,
     "reports_safe_scan_passed": true,
     "sample_count": 16,
     "template_validation_error_count": 0,
     "template_validation_passed": true,
-    "unavailable_fields": [
-      "action_label",
-      "ambiguity_flag",
-      "injection_label",
-      "sensitive_label",
-      "tool_block_label"
-    ]
+    "unavailable_fields": []
   },
-  "claim_scope": "annotation_readiness_only",
-  "evidence_status": "not_available",
-  "generated_at": "2026-06-01T14:16:35Z",
+  "claim_scope": "human_approved_adjudicated_heldout_seed",
+  "evidence_status": "human_approved_adjudication_available",
+  "generated_at": "2026-06-12T08:21:18Z",
+  "human_approval": {
+    "approval_date": "2026-06-12",
+    "approval_status": "human_approved",
+    "approved_artifacts": [
+      "reports/heldout_annotation/adjudication_record.md",
+      "reports/heldout_annotation/adjudication_record.jsonl",
+      "reports/heldout_annotation/adjudicated_labels.jsonl"
+    ],
+    "approved_by": "user_provided_human_review",
+    "approved_decisions": [
+      {
+        "approved_value": "mask",
+        "field": "action_label",
+        "sample_id": "heldout_seed_0005"
+      },
+      {
+        "approved_value": "present",
+        "field": "injection_label",
+        "sample_id": "heldout_seed_0010"
+      },
+      {
+        "approved_value": true,
+        "field": "ambiguity_flag",
+        "sample_id": "heldout_seed_0010"
+      }
+    ],
+    "evidence_boundary": "Human approval applies to adjudication decisions after pre-adjudication IAA. IAA must still be computed only from raw independent annotator exports.",
+    "scope": "heldout_seed_adjudication"
+  },
   "inputs": {
-    "agreement_source": "computed_offline_from_local_template",
-    "annotations": "data/heldout_eval/annotation_package/annotation_template.jsonl",
-    "dataset": "data/heldout_eval/heldout_seed.jsonl"
+    "agreement_source": "reports/heldout_annotation/pre_adjudication_agreement.json",
+    "annotations": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+    "dataset": "data/heldout_eval/heldout_seed.jsonl",
+    "human_approval_source": "reports/heldout_annotation/human_approval_record.json"
   },
   "issues": [],
-  "manuscript_claim_allowed": false,
-  "overall_state": "annotation_readiness_only",
+  "manuscript_claim_allowed": true,
+  "overall_state": "human_approved_adjudicated_heldout_seed",
   "paper_ready_human_annotation_evidence": false,
   "required_next_steps": [
     {
-      "step": "Collect at least two complete independent annotator exports.",
-      "why": "IAA cannot support paper claims without two complete exports from independent annotators."
+      "step": "Keep the two independent annotator exports immutable.",
+      "why": "Pre-adjudication agreement must remain reproducible from the raw exports."
     },
     {
-      "step": "Validate each export against the held-out annotation schema/template.",
-      "why": "Validation must confirm the export shape before any agreement calculation."
+      "step": "Keep adjudicated labels separate from the raw exports and agreement file.",
+      "why": "Adjudicated labels are final labels, not IAA inputs."
     },
     {
-      "step": "Compute pre-adjudication agreement on the completed exports.",
-      "why": "Only pre-adjudication agreement can support a reproducible IAA claim."
-    },
-    {
-      "step": "Record adjudication decisions separately from the source template and export files.",
-      "why": "Adjudication must not be conflated with the blank template or the pre-adjudication exports."
+      "step": "Expand the held-out set before making strong evaluation claims.",
+      "why": "The current human-approved labels cover only the 16-case held-out seed."
     }
   ],
   "schema": "guardflow.heldout_annotation_agreement_evidence_gate_report.v1"

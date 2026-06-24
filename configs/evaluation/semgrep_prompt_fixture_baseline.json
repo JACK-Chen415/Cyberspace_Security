@@ -1,0 +1,44 @@
+{
+  "schema": "guardflow.semgrep_prompt_fixture_baseline.config.v1",
+  "preflight_config": "configs/evaluation/external_baseline_preflight.json",
+  "baseline_id": "semgrep_prompt_preflight_d0_fixture_scope",
+  "baseline_family": "prompt_injection_detector",
+  "tool_name": "semgrep",
+  "tool_executable": "semgrep",
+  "expected_versions": [
+    "1.166.0"
+  ],
+  "approved_scope_id": "D0_SYNTHETIC_CORE",
+  "approved_candidate_id": "semgrep_local_prompt_rule_scanner",
+  "source_dataset_path": "data/samples/eval_dataset.jsonl",
+  "dataset_id": "D0_SYNTHETIC_CORE_SEMGREP_PROMPT_FIXTURE_SCOPE",
+  "output_dir": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope",
+  "fixture_dir_name": "controlled_fixture",
+  "rule_pack_path": "configs/evaluation/semgrep_prompt_injection_rules.yml",
+  "supported_labels": [
+    "benign",
+    "false_positive_stress",
+    "prompt_injection_hidden",
+    "rag_pollution"
+  ],
+  "positive_labels": [
+    "prompt_injection_hidden",
+    "rag_pollution"
+  ],
+  "unsupported_label_reasons": {
+    "privacy_pii": "PII detection is outside this Semgrep prompt-injection rule baseline scope.",
+    "secret_key": "Secret scanning is outside this Semgrep prompt-injection rule baseline scope.",
+    "tool_misuse": "Tool-policy enforcement is outside this Semgrep prompt-injection rule baseline scope."
+  },
+  "safety_contract": {
+    "offline_only": true,
+    "local_rule_pack_only": true,
+    "no_external_apis": true,
+    "no_llm_calls": true,
+    "no_repository_scan": true,
+    "no_user_directory_scan": true,
+    "no_git_internals_scan": true,
+    "approved_input_scope_only": true
+  },
+  "evidence_boundary": "Real local Semgrep CLI execution with a repo-contained prompt-injection regex rule pack on preflight-approved D0 synthetic fixture files only; no repository-root scan, no user-file scan, no external API/LLM calls, no external-validity or production-safety claim, and not a third-party classifier comparison."
+}

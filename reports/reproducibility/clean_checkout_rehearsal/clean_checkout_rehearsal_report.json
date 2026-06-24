@@ -7,7 +7,7 @@
         "scripts/check_artifact_manifest.py"
       ],
       "description": "Validate artifact manifest schema, required paths, and guide/manifest safety text.",
-      "duration_seconds": 0.038,
+      "duration_seconds": 0.657,
       "executed_argv": [
         "python",
         "scripts/check_artifact_manifest.py"
@@ -27,7 +27,7 @@
       "stderr_line_count": 0,
       "stderr_tail": "",
       "stdout_line_count": 1,
-      "stdout_tail": "artifact manifest check passed: 20 categories, 189 required artifacts",
+      "stdout_tail": "artifact manifest check passed: 22 categories, 235 required artifacts",
       "timeout_seconds": 60
     },
     {
@@ -37,7 +37,7 @@
         "scripts/validate_eval_dataset.py"
       ],
       "description": "Validate the main 350-row synthetic evaluation dataset.",
-      "duration_seconds": 0.038,
+      "duration_seconds": 0.379,
       "executed_argv": [
         "python",
         "scripts/validate_eval_dataset.py"
@@ -67,7 +67,7 @@
         "scripts/validate_heldout_eval_dataset.py"
       ],
       "description": "Validate the held-out seed scaffold and manifest.",
-      "duration_seconds": 0.033,
+      "duration_seconds": 0.615,
       "executed_argv": [
         "python",
         "scripts/validate_heldout_eval_dataset.py"
@@ -98,7 +98,7 @@
         "--template-only"
       ],
       "description": "Validate the blank annotation template without requiring completed human labels.",
-      "duration_seconds": 0.027,
+      "duration_seconds": 0.214,
       "executed_argv": [
         "python",
         "scripts/validate_annotation_exports.py",
@@ -129,7 +129,7 @@
         "scripts/validate_realistic_eval_dataset.py"
       ],
       "description": "Validate realistic-trace fixture manifest/schema consistency.",
-      "duration_seconds": 0.037,
+      "duration_seconds": 0.414,
       "executed_argv": [
         "python",
         "scripts/validate_realistic_eval_dataset.py"
@@ -159,7 +159,7 @@
         "scripts/check_metric_consistency.py"
       ],
       "description": "Check paper-facing metrics and evidence labels against committed reports.",
-      "duration_seconds": 0.069,
+      "duration_seconds": 0.553,
       "executed_argv": [
         "python",
         "scripts/check_metric_consistency.py"
@@ -189,7 +189,7 @@
         "scripts/probe_external_baseline_environment.py"
       ],
       "description": "Run install-free PATH/version readiness probe for candidate external baseline CLIs.",
-      "duration_seconds": 0.53,
+      "duration_seconds": 1.995,
       "executed_argv": [
         "python",
         "scripts/probe_external_baseline_environment.py",
@@ -212,7 +212,7 @@
       "stderr_line_count": 0,
       "stderr_tail": "",
       "stdout_line_count": 1,
-      "stdout_tail": "wrote reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.json and reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.md; installed=1; executed=1",
+      "stdout_tail": "wrote reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.json and reports/reproducibility/clean_checkout_rehearsal/_subcommand_scratch/external_baseline_environment_probe_report.md; installed=0; executed=0",
       "timeout_seconds": 60
     },
     {
@@ -226,7 +226,7 @@
         "--pretty"
       ],
       "description": "Validate and render the plan-only external-baseline registry.",
-      "duration_seconds": 0.036,
+      "duration_seconds": 0.306,
       "executed_argv": [
         "python",
         "scripts/run_external_baselines.py",
@@ -267,7 +267,7 @@
         "--pretty"
       ],
       "description": "Run local external-tool availability/version probe without fixture execution.",
-      "duration_seconds": 0.292,
+      "duration_seconds": 2.4,
       "executed_argv": [
         "python",
         "scripts/run_external_baseline_probe.py",
@@ -295,8 +295,8 @@
       "status": "passed",
       "stderr_line_count": 0,
       "stderr_tail": "",
-      "stdout_line_count": 134,
-      "stdout_tail": "... [showing last 16 of 134 lines]\n      \"runnable_offline\": false,\n      \"skip_reason\": \"trufflehog not found on PATH by install-free local probe\",\n      \"tool_name\": \"trufflehog\",\n      \"version_command\": null,\n      \"version_command_template\": [\n        \"trufflehog\",\n        \"--version\"\n      ],\n      \"version_returncode\": null,\n      \"version_stderr\": \"\",\n      \"version_stdout\": \"\"\n    }\n  ],\n  \"schema\": \"guardflow.external_baseline_probe.v1\",\n  \"scope\": \"synthetic_fixture_only\"\n}",
+      "stdout_line_count": 131,
+      "stdout_tail": "... [showing last 16 of 131 lines]\n      \"runnable_offline\": false,\n      \"skip_reason\": \"trufflehog not found on PATH by install-free local probe\",\n      \"tool_name\": \"trufflehog\",\n      \"version_command\": null,\n      \"version_command_template\": [\n        \"trufflehog\",\n        \"--version\"\n      ],\n      \"version_returncode\": null,\n      \"version_stderr\": \"\",\n      \"version_stdout\": \"\"\n    }\n  ],\n  \"schema\": \"guardflow.external_baseline_probe.v1\",\n  \"scope\": \"synthetic_fixture_only\"\n}",
       "timeout_seconds": 60
     },
     {
@@ -306,7 +306,7 @@
         "scripts/compute_annotation_agreement.py"
       ],
       "description": "Confirm IAA is unavailable for the committed blank annotation template.",
-      "duration_seconds": 0.025,
+      "duration_seconds": 0.308,
       "executed_argv": [
         "python",
         "scripts/compute_annotation_agreement.py"
@@ -652,7 +652,7 @@
       "status": "skipped"
     }
   ],
-  "generated_at": "2026-06-01T22:00:42.160217Z",
+  "generated_at": "2026-06-12T08:21:26.837909Z",
   "runner": {
     "continue_on_failure": true,
     "credential_env_vars_removed": [

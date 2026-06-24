@@ -32,8 +32,9 @@ SCHEMA = "guardflow.reviewer_reproducibility_quickstart_report.v1"
 
 EVIDENCE_BOUNDARY = (
     "Partial reviewer quickstart/protocol evidence only. This run validates "
-    "committed manifests, metric consistency, public benchmark provenance gates, "
-    "and no-call/no-write readiness gates. It is not a full reproduction claim, "
+    "committed manifests, metric consistency, held-out annotation evidence gates, "
+    "public benchmark provenance gates, and no-call/no-write readiness gates. "
+    "It is not a full reproduction claim, "
     "does not resolve the Python dependency lock/container gap, and does not "
     "create new benchmark, external-baseline, real-LLM, production, or "
     "deployment-safety evidence."
@@ -49,7 +50,7 @@ REMAINING_BLOCKERS = (
     "No resolved Python dependency lockfile or container recipe for reviewer environment parity.",
     "No single command that installs/builds dependencies from a clean machine without network assumptions.",
     "No full external-model/public-benchmark reproduction path; current public BIPIA model gate is check-only/readiness-only.",
-    "No completed independent human annotations, adjudication records, or IAA evidence.",
+    "The completed human-approved held-out labels cover only the 16-case seed and do not support broad held-out generalization.",
 )
 
 LOCAL_PATH_PATTERNS = (
@@ -139,6 +140,35 @@ QUICKSTART_COMMANDS: tuple[CommandSpec, ...] = (
         output_mode="read_only_repo_check",
         required_paths=("scripts/check_metric_consistency.py", "reports/evaluation_summary.json"),
         timeout_seconds=60,
+    ),
+    CommandSpec(
+        label="heldout_annotation_evidence_gate_temp_output",
+        argv=(
+            "python",
+            "scripts/check_annotation_agreement_evidence_gate.py",
+            "--annotations",
+            "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+            "--agreement-json",
+            "reports/heldout_annotation/pre_adjudication_agreement.json",
+            "--human-approval-json",
+            "reports/heldout_annotation/human_approval_record.json",
+            "--json-report",
+            "{scratch_dir}/annotation_agreement_evidence_gate.json",
+            "--markdown-report",
+            "{scratch_dir}/annotation_agreement_evidence_gate.md",
+        ),
+        expected_outcome=(
+            "Writes the held-out annotation evidence gate to scratch and preserves the narrow "
+            "16-case human-approved adjudication boundary."
+        ),
+        output_mode="temporary_output_only",
+        required_paths=(
+            "scripts/check_annotation_agreement_evidence_gate.py",
+            "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+            "reports/heldout_annotation/pre_adjudication_agreement.json",
+            "reports/heldout_annotation/human_approval_record.json",
+        ),
+        timeout_seconds=90,
     ),
     CommandSpec(
         label="public_benchmark_manifest_check",
@@ -242,8 +272,11 @@ def command_display(argv: tuple[str, ...]) -> str:
     return sanitize_reviewer_text(" ".join(shlex.quote(str(arg)) for arg in argv))
 
 
-def materialize_argv(spec: CommandSpec, scratch_dir: Path) -> tuple[str, ...]:
-    return tuple(str(part).format(scratch_dir=str(scratch_dir)) for part in spec.argv)
+def materialize_argv(spec: CommandSpec, scratch_dir: Path, *, for_execution: bool = False) -> tuple[str, ...]:
+    argv = tuple(str(part).format(scratch_dir=str(scratch_dir)) for part in spec.argv)
+    if for_execution and argv and argv[0] == "python":
+        return (sys.executable, *argv[1:])
+    return argv
 
 
 def trim_output(text: str) -> str:
@@ -283,11 +316,12 @@ def run_command(
     env: dict[str, str],
     dry_run: bool,
 ) -> dict[str, object]:
-    argv = materialize_argv(spec, scratch_dir)
+    display_argv = materialize_argv(spec, scratch_dir)
+    execution_argv = materialize_argv(spec, scratch_dir, for_execution=True)
     missing = missing_required_paths(spec)
     base = {
         "label": spec.label,
-        "command": command_display(argv),
+        "command": command_display(display_argv),
         "expected_outcome": spec.expected_outcome,
         "output_mode": spec.output_mode,
         "writes_repo_outputs": False,
@@ -315,7 +349,7 @@ def run_command(
 
     try:
         completed = run_func(
-            list(argv),
+            list(execution_argv),
             check=False,
             capture_output=True,
             text=True,

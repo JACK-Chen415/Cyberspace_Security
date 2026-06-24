@@ -115,7 +115,7 @@ def test_installed_unpinned_tool_is_blocked_without_fake_score():
 
     assert candidate["installed"] is True
     assert candidate["tool_version"] == "gitleaks version 8.0.0"
-    assert candidate["version_pin_status"] == "pin_pending"
+    assert candidate["version_pin_status"] == "version_pin_mismatch"
     assert candidate["readiness_status"] == "blocked_pending_version_pin"
     assert candidate["score"] is None
     assert candidate["baseline_run_executed"] is False

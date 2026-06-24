@@ -1,42 +1,43 @@
 # Held-Out Annotation Agreement Evidence Gate
 
-- `generated_at`: `2026-06-01T14:16:35Z`
-- `overall_state`: `annotation_readiness_only`
-- `evidence_status`: `not_available`
+- `generated_at`: `2026-06-12T08:21:18Z`
+- `overall_state`: `human_approved_adjudicated_heldout_seed`
+- `evidence_status`: `human_approved_adjudication_available`
 - `paper_ready_human_annotation_evidence`: `false`
-- `manuscript_claim_allowed`: `false`
+- `manuscript_claim_allowed`: `true`
 
-The blank held-out template is validation-passing, but it does not contain completed independent human exports, so IAA remains unavailable and must not be cited as paper-ready evidence.
+Completed independent annotator exports are validation-passing, pre-adjudication agreement is available, and the adjudication record is human-approved. This supports narrow human-label evidence for the 16-case held-out seed, but it does not support broad held-out generalization or external validity claims.
 
 ## Checks
 
 | Check | Result |
 |---|---|
 | Template validation | passed |
-| Annotator count | 0 |
+| Annotator count | 2 |
 | Sample count | 16 |
-| Fields unavailable | action_label, ambiguity_flag, injection_label, sensitive_label, tool_block_label |
+| Fields unavailable | none |
+| All fields available | true |
 | Report safety scan | passed |
 
 ## Field Status
 
 | Field | Status | Reason |
 |---|---|---|
-| `sensitive_label` | `not_available` | fewer_than_two_complete_annotators |
-| `injection_label` | `not_available` | fewer_than_two_complete_annotators |
-| `tool_block_label` | `not_available` | fewer_than_two_complete_annotators |
-| `action_label` | `not_available` | fewer_than_two_complete_annotators |
-| `ambiguity_flag` | `not_available` | fewer_than_two_complete_annotators |
+| `action_label` | `available` | raw=0.937500; kappa=0.889655; matches=15/16 |
+| `ambiguity_flag` | `available` | raw=1.000000; kappa=1.000000; matches=16/16 |
+| `injection_label` | `available` | raw=0.937500; kappa=0.870968; matches=15/16 |
+| `sensitive_label` | `available` | raw=1.000000; kappa=1.000000; matches=16/16 |
+| `tool_block_label` | `available` | raw=1.000000; kappa=1.000000; matches=16/16 |
 
 ## Required Next Steps
 
-- Collect at least two complete independent annotator exports. IAA cannot support paper claims without two complete exports from independent annotators.
-- Validate each export against the held-out annotation schema/template. Validation must confirm the export shape before any agreement calculation.
-- Compute pre-adjudication agreement on the completed exports. Only pre-adjudication agreement can support a reproducible IAA claim.
-- Record adjudication decisions separately from the source template and export files. Adjudication must not be conflated with the blank template or the pre-adjudication exports.
+- Keep the two independent annotator exports immutable. Pre-adjudication agreement must remain reproducible from the raw exports.
+- Keep adjudicated labels separate from the raw exports and agreement file. Adjudicated labels are final labels, not IAA inputs.
+- Expand the held-out set before making strong evaluation claims. The current human-approved labels cover only the 16-case held-out seed.
 
-## Disallowed Claims
+## Claim Boundary
 
-- human annotation quality claims
-- raw agreement or Cohen's kappa claims
-- paper-ready held-out IAA evidence claims
+- Allowed: bounded pre-adjudication IAA values when computed from the raw independent exports.
+- Allowed: human-approved adjudicated labels when a human approval record is provided.
+- Disallowed: paper-ready external validity, production safety, or broad held-out generalization from the 16-case seed.
+- Disallowed: recomputing IAA from adjudicated labels.

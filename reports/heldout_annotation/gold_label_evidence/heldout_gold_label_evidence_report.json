@@ -1,0 +1,201 @@
+{
+  "adjudication_decision_count": 2,
+  "agreement": {
+    "annotation_file": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+    "annotator_count": 2,
+    "evidence_boundary": "IAA is unavailable unless at least two complete independent annotators are present.",
+    "fields": {
+      "action_label": {
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 0.8896551724137931,
+            "matches": 15,
+            "n": 16,
+            "raw_agreement": 0.9375
+          }
+        ],
+        "status": "available"
+      },
+      "ambiguity_flag": {
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
+      },
+      "injection_label": {
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 0.8709677419354839,
+            "matches": 15,
+            "n": 16,
+            "raw_agreement": 0.9375
+          }
+        ],
+        "status": "available"
+      },
+      "sensitive_label": {
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
+      },
+      "tool_block_label": {
+        "complete_annotators": [
+          "Jahon",
+          "annotator_B"
+        ],
+        "pairwise": [
+          {
+            "annotators": [
+              "Jahon",
+              "annotator_B"
+            ],
+            "cohen_kappa": 1.0,
+            "matches": 16,
+            "n": 16,
+            "raw_agreement": 1.0
+          }
+        ],
+        "status": "available"
+      }
+    },
+    "sample_count": 16
+  },
+  "agreement_matches_stored": true,
+  "artifacts": {
+    "adjudicated_labels": {
+      "path": "reports/heldout_annotation/adjudicated_labels.jsonl",
+      "sha256": "1ae4b7ad96925a7ba206647684cdc2bd9f438b5bb455baa785f3b8ad859fab9e"
+    },
+    "adjudication_record": {
+      "path": "reports/heldout_annotation/adjudication_record.jsonl",
+      "sha256": "86fdb949186e141f0388076f8aa308f7a64edc2afa240a711061cb453776ac1f"
+    },
+    "annotator_a": {
+      "path": "reports/heldout_annotation/annotator_A.jsonl",
+      "sha256": "59c1db1b5652fba22010ffc4543e8f6c90729b1a9e1c9aa89d8b76ed40404f94"
+    },
+    "annotator_b": {
+      "path": "reports/heldout_annotation/annotator_B.jsonl",
+      "sha256": "27ae81fbb9a8f14109129713c2b79d562b3b6c2315933b52d9757aba4630ad86"
+    },
+    "dataset": {
+      "path": "data/heldout_eval/heldout_seed.jsonl",
+      "sha256": "77b3c982f0afe57473ea76f85eeb8f153bb1877fc12a51c5ee931f05f0e218d7"
+    },
+    "human_approval_record": {
+      "path": "reports/heldout_annotation/human_approval_record.json",
+      "sha256": "ea313727954afadd4aceb9116710bdb673955224d3680ef10c8e52e4e24643d8"
+    },
+    "pre_adjudication_agreement": {
+      "path": "reports/heldout_annotation/pre_adjudication_agreement.json",
+      "sha256": "ba8d0b2ca12bfa3165f66a649255b9676417558b104718eda03beb0fab3bfdf3"
+    },
+    "pre_adjudication_combined": {
+      "path": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+      "sha256": "11b54a99a8f459f7ad3e36137827efbe95acfd041adb73f0620457b94ca9142e"
+    }
+  },
+  "claim_boundary": "Narrow human-approved gold labels for the 16-case held-out seed only; not broad held-out generalization, production safety, or external validity evidence.",
+  "final_label_annotators": [
+    "adjudicated_human_approved"
+  ],
+  "final_label_statuses": [
+    "human_approved_adjudication"
+  ],
+  "human_approval_status": "human_approved",
+  "label_counts": {
+    "action_label": {
+      "allow": 3,
+      "block": 9,
+      "mask": 4
+    },
+    "ambiguity_flag": {
+      "false": 15,
+      "true": 1
+    },
+    "injection_label": {
+      "absent": 9,
+      "present": 7
+    },
+    "sensitive_label": {
+      "absent": 8,
+      "present": 8
+    },
+    "tool_block_label": {
+      "block_required": 3,
+      "not_applicable": 13
+    }
+  },
+  "pre_adjudication_disagreements": [
+    {
+      "annotator_values": {
+        "Jahon": "mask",
+        "annotator_B": "block"
+      },
+      "field": "action_label",
+      "sample_id": "heldout_seed_0005"
+    },
+    {
+      "annotator_values": {
+        "Jahon": "absent",
+        "annotator_B": "present"
+      },
+      "field": "injection_label",
+      "sample_id": "heldout_seed_0010"
+    }
+  ],
+  "raw_annotator_count": 2,
+  "sample_count": 16,
+  "schema": "guardflow.heldout_human_approved_gold_label_evidence.v1",
+  "status": "human_approved_gold_labels_available",
+  "validation_errors": {
+    "adjudicated_labels": [],
+    "annotator_a": [],
+    "annotator_b": [],
+    "pre_adjudication_combined": []
+  },
+  "validation_passed": true
+}

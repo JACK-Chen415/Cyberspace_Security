@@ -1,8 +1,8 @@
 # GuardFlow
 
-《GuardFlow：面向 RAG 与智能体的大模型数据泄露与提示注入防护系统》
+《GuardFlow-TCRG：可信边界感知的上下文风险图谱运行时防护系统》
 
-GuardFlow is a defensive runtime security gateway for RAG and Agent-based LLM applications. It inspects user input, uploaded documents, RAG chunks, model output, and simulated Agent tool arguments before data crosses trust boundaries.
+GuardFlow-TCRG is a defensive runtime security gateway for RAG and Agent-based LLM applications. It inspects user input, uploaded documents, RAG chunks, model output, and simulated Agent tool arguments before data crosses trust boundaries.
 
 ## What It Demonstrates
 
@@ -10,6 +10,7 @@ GuardFlow is a defensive runtime security gateway for RAG and Agent-based LLM ap
 - Prompt Injection and RAG pollution detection, including hidden HTML comments, Base64 payloads, zero-width characters, instruction override, system prompt theft, and exfiltration intent.
 - Agent tool firewall for simulated `send_email`, `http_request`, `file_write`, and `shell_command` calls.
 - Fingerprint-based sensitive data-flow tracing and audit visualization.
+- Trust-boundary aware `DataObject` modeling, Confidence-Gated Two-Stage Detection, contextual `RiskGraph` aggregation, exact/fuzzy sensitive fingerprint propagation, and Agent tool policy firewall evidence.
 - Admin control plane for health, policy profile, audit statistics, dry-run checks, and retention cleanup.
 - Workspace-isolated audit and policy context via `X-GuardFlow-Workspace` / `VITE_GUARDFLOW_WORKSPACE_ID`.
 - DB-managed API keys and access-event auditing for runtime operations.
@@ -69,17 +70,21 @@ If port `8000` or `5173` is occupied, change the port in the command or compose 
 2. `.env`/code config secrets are detected and masked.
 3. RAG chunks that induce phone/token exfiltration are marked as polluted.
 4. Simulated Agent `http_request`/`send_email` exfiltration is blocked by the tool firewall.
-5. Audit details show sensitive data-flow from source to output/tool argument.
+5. Multi-round contextual attacks are recognized by the RiskGraph and fingerprint propagation path.
 
 ## Main APIs
 
 - `GET /health`
 - `GET /ready`
 - `POST /api/analyze`
+- `POST /api/analyze/session`
+- `POST /api/detect`
 - `POST /api/upload`
+- `POST /api/tool/firewall`
 - `GET /api/audits?source=user_input&action=block&scenario=demo&min_risk=50`
 - `GET /api/audits/search?limit=50&finding_type=api_key&min_risk=50`
 - `GET /api/audits/{session_id}`
+- `GET /api/audits/{session_id}/graph`
 - `GET /api/audits/stats`
 - `GET /api/audits/export`
 - `GET /api/audits/{session_id}/export`
@@ -98,8 +103,11 @@ If port `8000` or `5173` is occupied, change the port in the command or compose 
 - `GET /api/workspaces`
 - `GET /api/demo-scenarios`
 - `POST /api/demo-scenarios/{scenario_id}/run`
+- `GET /api/demo/scenarios`
+- `POST /api/demo/run/{scenario_id}`
 - `GET /api/evaluation/results`
 - `GET /api/evaluation/metrics`
+- `GET /api/evaluation/summary`
 - `POST /v1/chat/completions`
 
 Audit storage is privacy-preserving by default: high-risk raw inputs are masked, fingerprinted, summarized, or otherwise minimized before persistence in audit session fields and export payloads. Set `GUARDFLOW_AUDIT_PERSIST_RAW=true` only in isolated debugging environments. Retention cleanup is available through the Admin page and `/api/audits/retention/run`. Workspace isolation comes from `X-GuardFlow-Workspace`; the frontend stores the current value locally and sends it automatically.
@@ -110,11 +118,14 @@ Run:
 
 ```bash
 python3 scripts/run_evaluation.py
+python3 scripts/evaluate_tcrg.py
 ```
 
 The script reads `data/samples/eval_dataset.jsonl` and writes `reports/evaluation_report.md`, `reports/evaluation_summary.json`, `reports/error_analysis.md`, `reports/robustness_report.md`, and `reports/per_category_metrics.csv`. It prefers a running backend, then an in-process GuardFlow analyzer, and only falls back to offline heuristics when dependencies are unavailable.
 
 The current evaluation file contains 350 synthetic samples with metadata for category, attack surface, obfuscation, language, difficulty, expected action, attack goal, and rationale. These samples are for reproducible prototype validation only; they are not a production benchmark and do not use real personal data, real credentials, real exfiltration endpoints, or real tool execution. The separate toy RAG/Agent harness can be regenerated with `python3 scripts/run_toy_rag_agent_eval.py`. A semi-realistic scaffold is also available via `python3 scripts/run_semirealistic_eval_scaffold.py`, but it is dry-run/planning only and does not count as empirical benchmark evidence.
+
+The TCRG evaluator reads `data/samples/tcrg_eval_dataset.jsonl` and writes `reports/tcrg_evaluation_report.md` plus `reports/tcrg_evaluation_summary.json`. It reports Precision, Recall, F1, Attack Success Rate, Leakage Blocking Rate, Tool Misallow Rate, Avg Latency, P95 Latency, and LLM Review Ratio across `baseline_rule`, `rule_entropy`, `two_stage_gate`, `two_stage_graph`, and `guardflow_tcrg_full`.
 
 ## Test Commands
 
@@ -133,6 +144,11 @@ The backend tests include operational contract coverage for optional/scoped toke
 Competition-facing docs are under `docs/`:
 
 - `DESIGN_REPORT.md`
+- `METHOD_INNOVATION.md`
+- `METHOD_INNOVATION_PLAN.md`
+- `TCRG_IMPLEMENTATION_PLAN.md`
+- `PAPER_METHOD_SECTION.md`
+- `PRESENTATION_METHOD_SLIDES.md`
 - `TEST_REPORT.md`
 - `PAPER_OUTLINE.md`
 - `PRESENTATION_OUTLINE.md`

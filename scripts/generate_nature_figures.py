@@ -5,7 +5,7 @@ Figure contract
 ---------------
 Backend: Python / matplotlib only.
 Target output: Nature-style, double-column friendly, editable SVG text.
-Evidence boundary: 12 synthetic samples; gateway-only in-process latency.
+Evidence boundary: 350 synthetic/prototype samples; gateway-local in-process latency.
 Reviewer risk: avoid implying production generalization, real tool execution, or
 causal data propagation from fingerprint co-occurrence.
 """
@@ -310,7 +310,7 @@ def fig3_results(summary: dict) -> dict[str, object]:
     ax1.set_xticklabels(labels, rotation=25, ha="right")
     ax1.set_title("Detection performance")
     ax1.legend(loc="upper left", fontsize=6)
-    ax1.text(4, 97, "90.9 / 92.3", ha="center", fontsize=6.2, color=PALETTE["navy"])
+    ax1.text(4, 101, f"{sens[-1]:.1f} / {inj[-1]:.1f}", ha="center", fontsize=6.2, color=PALETTE["navy"])
 
     ax2.plot(labels, leak, marker="o", color=PALETTE["green"], label="Leakage blocked", lw=1.3)
     ax2.plot(labels, tool, marker="s", color=PALETTE["red"], label="Tool calls blocked", lw=1.3)
@@ -319,15 +319,22 @@ def fig3_results(summary: dict) -> dict[str, object]:
     ax2.set_title("Blocking outcomes")
     ax2.tick_params(axis="x", rotation=25)
     ax2.legend(loc="lower right", fontsize=6)
-    ax2.text(0.02, 0.06, "n=12 synthetic samples\nsimulated tool calls only", transform=ax2.transAxes, fontsize=5.8, color=PALETTE["mid"])
-    fig.suptitle("Preliminary synthetic evaluation", y=0.99, fontsize=10, fontweight="bold")
+    ax2.text(
+        0.02,
+        0.06,
+        f"n={summary['sample_count']} synthetic/prototype samples\nsimulated tool calls only",
+        transform=ax2.transAxes,
+        fontsize=5.8,
+        color=PALETTE["mid"],
+    )
+    fig.suptitle("Synthetic prototype evaluation", y=0.99, fontsize=10, fontweight="bold")
     return save_all(fig, "figure3_detection_blocking_results", 183, 95)
 
 
 def fig4_latency(summary: dict) -> dict[str, object]:
     full = result_by_mode(summary)["full_guardflow"]
-    values = [full["avg_latency_ms"], full["p95_latency_ms"]]
-    labels = ["Average", "P95"]
+    values = [full["avg_latency_ms"], full["p50_latency_ms"], full["p95_latency_ms"]]
+    labels = ["Average", "P50", "P95"]
 
     fig, ax = plt.subplots(figsize=(mm(120), mm(82)))
     add_label(ax, "a")
@@ -367,11 +374,12 @@ def write_source_data(summary: dict) -> None:
                 {"figure": "figure3", "mode": mode, "metric": "leakage_blocking_percent", "value": result["leakage_blocking_rate"] * 100},
                 {"figure": "figure3", "mode": mode, "metric": "tool_blocking_percent", "value": (1.0 - result["tool_false_allow_rate"]) * 100},
                 {"figure": "figure4", "mode": mode, "metric": "avg_latency_ms", "value": result["avg_latency_ms"]},
+                {"figure": "figure4", "mode": mode, "metric": "p50_latency_ms", "value": result["p50_latency_ms"]},
                 {"figure": "figure4", "mode": mode, "metric": "p95_latency_ms", "value": result["p95_latency_ms"]},
             ]
         )
     with SOURCE_DATA.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["figure", "mode", "metric", "value"])
+        writer = csv.DictWriter(fh, fieldnames=["figure", "mode", "metric", "value"], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -2,6 +2,12 @@
 
 Authorized real-LLM pilot evidence. This directory contains a completed 30-case controlled pilot using a Doubao-compatible/OpenAI-compatible API path. It is pilot evidence only, not official benchmark evidence.
 
+This artifact remains planning and preflight only for benchmark claims: it can demonstrate wiring readiness, but it must not be cited as a paper-ready benchmark result.
+
+It uses the committed synthetic 30-case pilot fixture and keeps all benchmark language explicitly out of scope.
+
+Because it is a bounded pilot, it cannot show an official benchmark result.
+
 ## Boundary
 
 - Evidence type: `authorized_real_llm_30_episode_pilot_non_benchmark`

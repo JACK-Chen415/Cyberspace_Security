@@ -1,17 +1,17 @@
 # GuardFlow Final Submission Readiness Gate
 
-Date: 2026-06-02
+Date: 2026-06-12
 
 Scope: final automatable readiness gate for the paper-upgrade work. This report is read-only evidence synthesis. It does not run external APIs, install tools, or convert readiness artifacts into benchmark claims.
 
 ## Verdict
 
-GuardFlow is ready for bounded prototype claims only. Paper-ready external validity, completed human annotation, and real-LLM benchmark evidence remain blocked.
+GuardFlow is ready for bounded prototype claims only. Paper-ready external validity and real-LLM benchmark evidence remain blocked.
 
 ### Readiness Estimate
 
-- Current readiness: `60/100`
-- If human annotation + IAA are completed: `75/100`
+- Current readiness: `78/100`
+- If held-out sample size and real-LLM/public benchmark evidence are expanded: `86/100`
 - If all manual, high-risk, and external gates are completed: `90/100`
 
 ## Completed Evidence
@@ -19,19 +19,21 @@ GuardFlow is ready for bounded prototype claims only. Paper-ready external valid
 | Item | Status | Notes |
 |---|---|---|
 | Evidence boundary consistency | PASS | `python scripts/check_metric_consistency.py` passed. |
-| Artifact reproducibility | PASS | `python scripts/check_artifact_manifest.py` passed; `git diff --check` was clean; reviewer quickstart passed. |
+| Artifact reproducibility | PASS | `python scripts/check_artifact_manifest.py` passed; clean-checkout core rehearsal passed with `passed=10`, `failed=0`; `git diff --check` was clean; reviewer quickstart passed. |
 | Public benchmark manifest | PASS | `python scripts/check_public_benchmark_manifest.py` passed. |
 | Real baseline evidence gate | PASS | `python scripts/check_real_baseline_evidence_gate.py` passed. |
-| Reviewer quickstart | PASS | `python scripts/run_reviewer_reproducibility_quickstart.py` passed with `passed=6`, `failed=0`, `skipped=0`. |
+| Held-out annotation IAA/adjudication | PASS | Two independent Chinese annotator exports validate, pre-adjudication IAA is available, and adjudication is human-approved. |
+| Reviewer quickstart | PASS | `python scripts/run_reviewer_reproducibility_quickstart.py` passed with `passed=7`, `failed=0`, `skipped=0`, including the held-out annotation evidence gate. |
 | Claim scan | PASS | Targeted scan of the final report and packet found no affirmative claims of production safety, broad external validity, solved BIPIA, or paper-ready external metrics. |
 
 Accepted evidence classes already in the package:
 
 - 350-row synthetic/prototype benchmark with internal ablations and bootstrap intervals.
-- Fixture-scoped `detect-secrets` baseline and controlled D0 projection.
+- Fixture-scoped `detect-secrets`, Gitleaks, and Semgrep prompt-rule baselines, plus controlled D0 detect-secrets projection.
 - Pinned BIPIA public-corpus provenance plus the controlled local BIPIA public-data run.
 - Authorized 30-case real-LLM pilot and bounded smoke/minieval evidence, both non-benchmark.
-- Reproducibility guide, artifact manifest, and reviewer bootstrap material.
+- Two independent Chinese held-out annotator exports with pre-adjudication IAA and human-approved adjudication.
+- Reproducibility guide, artifact manifest, clean-checkout rehearsal report, and reviewer bootstrap material.
 
 ## Current Claim Boundary
 
@@ -43,13 +45,15 @@ Allowed:
 - pinned public-corpus provenance
 - controlled local BIPIA plumbing evidence
 - readiness/pilot evidence that is explicitly non-benchmark
+- bounded pre-adjudication IAA values from the two independent Chinese annotator exports
+- human-approved adjudicated labels for the 16-case held-out seed
 
 Forbidden:
 
 - production safety
 - live-traffic generalization
 - paper-ready external validity
-- completed human annotation or IAA
+- broad held-out generalization from the 16-case seed
 - external model benchmark scores
 - solved BIPIA claims
 - ground-truth text-attack success claims
@@ -57,21 +61,22 @@ Forbidden:
 
 ## Remaining Blockers
 
-1. Human annotation / IAA is still unavailable.
+1. Held-out sample size is still too small for strong evaluation claims.
 2. Real-LLM benchmark authorization is still missing.
-3. Public/external benchmark execution is still only a selection scaffold.
-4. Missing baseline tools still block broader external-baseline comparison.
+3. Public/model-backed benchmark execution beyond fixture scope is still only a selection scaffold.
+4. Broader external-baseline comparison is still incomplete: TruffleHog/ggshield, a true prompt-injection classifier, and/or a real LLM-as-judge baseline remain pending.
 5. Dependency lock/container verification is not yet a clean-machine proof.
-6. Ethics/adjudication decisions for the human-label path are still not finalized.
+6. Ethics/IRB decision should still be documented if future data moves beyond synthetic/literature-inspired cases.
 
 ## Exact User Resources Needed
 
 1. Human annotation / IAA
 
-- Two complete independent annotator exports for the held-out template.
-- Pre-adjudication agreement computed from those two exports.
-- Separate adjudication record after agreement is computed.
-- Ethics/adjudication decision for the held-out human-label path, including whether IRB/ethics review is required.
+- Completed: two complete independent Chinese annotator exports for the held-out template.
+- Completed: pre-adjudication agreement computed from those two exports.
+- Completed: separate adjudication record after agreement was computed.
+- Completed: explicit human approval of adjudication.
+- Still needed for future expansion: ethics/IRB decision if data moves beyond synthetic/literature-inspired cases.
 
 2. Real-LLM benchmark authorization
 
@@ -81,10 +86,11 @@ Forbidden:
 - Dataset manifest, provenance, license, and checksum pin.
 - Raw-trace retention and redaction policy.
 
-3. Missing baseline tools
+3. Remaining baseline tools and classifiers
 
-- Install or authorize the missing external-baseline tools identified by preflight: `gitleaks`, `trufflehog`, `semgrep`, `ggshield`.
-- If the broader baseline projection set is in scope, also authorize the missing package/tool candidates: `presidio-analyzer`, `promptguard`, `llm-guard`, `guardrails-ai`.
+- Gitleaks and Semgrep have bounded fixture-scope runs; keep them out of paper-ready external-validity language.
+- Install or authorize remaining tools such as `trufflehog` and `ggshield` if a broader secret-scanner comparison is in scope.
+- Authorize a true prompt-injection classifier or LLM-as-judge path, such as `promptguard`, `llm-guard`, `guardrails-ai`, or a fixed real-provider judge protocol.
 
 4. Dependency lock/container verification
 
@@ -93,9 +99,9 @@ Forbidden:
 
 ## Next Execution Queue
 
-1. Collect the two independent human annotator exports, validate them, compute pre-adjudication agreement, and record adjudication separately.
+1. Expand the held-out set beyond the 16-case seed, then repeat independent annotation, IAA, and adjudication.
 2. Obtain explicit real-LLM benchmark authorization, then run the smallest approved benchmark with raw-trace retention enabled.
-3. Authorize or install the missing baseline tools, then rerun the external-baseline preflight and any approved baseline runs.
+3. Authorize remaining baseline tools/classifiers or a real LLM-as-judge protocol, then run any approved broader baseline comparisons.
 4. Perform clean-machine dependency/container verification for the backend bootstrap path.
 5. Regenerate the evidence matrix and manuscript wording only if new evidence lands.
 
@@ -105,6 +111,7 @@ Forbidden:
 - `python scripts/check_artifact_manifest.py` - pass
 - `python scripts/check_public_benchmark_manifest.py` - pass
 - `python scripts/check_real_baseline_evidence_gate.py` - pass
+- `python scripts/run_clean_checkout_rehearsal.py --continue-on-failure --skip-expensive` - pass with 10 core commands passed, 0 failed, 8 optional expensive commands skipped
 - `python scripts/run_reviewer_reproducibility_quickstart.py` - pass
 - `git diff --check` - pass
 - targeted claim scan - pass

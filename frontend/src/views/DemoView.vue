@@ -67,6 +67,25 @@ function openAuditCenter() {
           <li v-for="reason in result.policyReasons" :key="reason">{{ reason }}</li>
         </ul>
 
+        <div v-if="result?.detection" class="policy-table wide">
+          <div>
+            <span>Gate confidence</span>
+            <strong>{{ Math.round((result.detection.confidence || 0) * 100) }}%</strong>
+          </div>
+          <div>
+            <span>Review</span>
+            <strong>{{ result.detection.review_required ? 'MockReviewer' : 'skipped' }}</strong>
+          </div>
+          <div>
+            <span>DataObjects</span>
+            <strong>{{ result.dataObjects?.length || 0 }}</strong>
+          </div>
+          <div>
+            <span>Graph risk</span>
+            <strong>{{ result.riskGraph?.aggregate_risk || 0 }}</strong>
+          </div>
+        </div>
+
         <div v-if="result?.evidence?.length" class="result-stack">
           <div class="section-heading compact">
             <span class="eyebrow">Evidence</span>
@@ -81,6 +100,20 @@ function openAuditCenter() {
         </div>
 
         <FlowGraph v-if="result?.dataFlow?.length" title="Data-flow path" :edges="result.dataFlow" />
+        <FlowGraph v-if="result?.riskGraphEdges?.length" title="TCRG RiskGraph" :edges="result.riskGraphEdges" />
+
+        <div v-if="result?.fingerprintTraces?.length" class="result-stack">
+          <div class="section-heading compact">
+            <span class="eyebrow">Fingerprint Paths</span>
+          </div>
+          <div class="evidence-grid">
+            <article v-for="trace in result.fingerprintTraces" :key="trace.fingerprint_id" class="evidence-card">
+              <span class="severity high">{{ trace.raw_type }}</span>
+              <strong>{{ trace.leakage_path?.join(' -> ') }}</strong>
+              <p>{{ trace.fingerprint_id }}</p>
+            </article>
+          </div>
+        </div>
 
         <div v-if="result?.toolCalls?.length" class="result-stack">
           <div class="section-heading compact">

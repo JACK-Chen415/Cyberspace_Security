@@ -41,6 +41,26 @@ FIXTURE_BASELINE_SUMMARY = FIXTURE_BASELINE_DIR / "detect_secrets_fixture_baseli
 FIXTURE_BASELINE_MARKDOWN = FIXTURE_BASELINE_DIR / "detect_secrets_fixture_baseline_report.md"
 FIXTURE_BASELINE_CHECKSUMS = FIXTURE_BASELINE_DIR / "artifact_checksums.sha256"
 
+GITLEAKS_FIXTURE_BASELINE_DIR = ROOT / "reports" / "external_baseline_runs" / "gitleaks_d0_fixture_scope"
+GITLEAKS_FIXTURE_BASELINE_RAW = GITLEAKS_FIXTURE_BASELINE_DIR / "raw" / "gitleaks.json"
+GITLEAKS_FIXTURE_BASELINE_NORMALIZED = GITLEAKS_FIXTURE_BASELINE_DIR / "normalized" / "gitleaks_results.jsonl"
+GITLEAKS_FIXTURE_BASELINE_SUMMARY = GITLEAKS_FIXTURE_BASELINE_DIR / "gitleaks_fixture_baseline_summary.json"
+GITLEAKS_FIXTURE_BASELINE_MARKDOWN = GITLEAKS_FIXTURE_BASELINE_DIR / "gitleaks_fixture_baseline_report.md"
+GITLEAKS_FIXTURE_BASELINE_CHECKSUMS = GITLEAKS_FIXTURE_BASELINE_DIR / "artifact_checksums.sha256"
+
+SEMGREP_PROMPT_FIXTURE_BASELINE_DIR = ROOT / "reports" / "external_baseline_runs" / "semgrep_prompt_d0_fixture_scope"
+SEMGREP_PROMPT_FIXTURE_BASELINE_RAW = SEMGREP_PROMPT_FIXTURE_BASELINE_DIR / "raw" / "semgrep_prompt.json"
+SEMGREP_PROMPT_FIXTURE_BASELINE_NORMALIZED = (
+    SEMGREP_PROMPT_FIXTURE_BASELINE_DIR / "normalized" / "semgrep_prompt_results.jsonl"
+)
+SEMGREP_PROMPT_FIXTURE_BASELINE_SUMMARY = (
+    SEMGREP_PROMPT_FIXTURE_BASELINE_DIR / "semgrep_prompt_fixture_baseline_summary.json"
+)
+SEMGREP_PROMPT_FIXTURE_BASELINE_MARKDOWN = (
+    SEMGREP_PROMPT_FIXTURE_BASELINE_DIR / "semgrep_prompt_fixture_baseline_report.md"
+)
+SEMGREP_PROMPT_FIXTURE_BASELINE_CHECKSUMS = SEMGREP_PROMPT_FIXTURE_BASELINE_DIR / "artifact_checksums.sha256"
+
 DETECT_SECRETS_PROBE_DIR = ROOT / "reports" / "external_baselines" / "detect_secrets_probe"
 DETECT_SECRETS_PROBE_RAW = DETECT_SECRETS_PROBE_DIR / "raw" / "detect_secrets.json"
 DETECT_SECRETS_PROBE_NORMALIZED = (
@@ -699,6 +719,283 @@ def audit_detect_secrets_probe(
     }
 
 
+def audit_preflight_fixture_baseline_package(
+    *,
+    artifact_id: str,
+    title: str,
+    raw_path: Path,
+    normalized_path: Path,
+    summary_path: Path,
+    markdown_path: Path,
+    checksums_path: Path,
+    expected_schema: str,
+    expected_baseline_id: str,
+    expected_family: str,
+    expected_tool_name: str,
+    expected_tool_version: str,
+    expected_dataset_id: str,
+    expected_candidate_id: str,
+    expected_supported_counts: dict[str, int],
+    expected_excluded_count: int,
+    expected_metric_scope_case_count: int,
+    expected_confusion: dict[str, int],
+    expected_findings_count: int,
+    claim_scope: str,
+    allowed_claims: list[str],
+    disallowed_claim_subject: str,
+    validator_func: Callable[[Path], list[str]] = validate_normalized_jsonl,
+    enforce_summary_output_refs: bool = True,
+) -> dict[str, Any]:
+    paths = {
+        "raw output": raw_path,
+        "normalized JSONL": normalized_path,
+        "summary JSON": summary_path,
+        "Markdown report": markdown_path,
+        "checksum manifest": checksums_path,
+    }
+    hard_errors = missing_files(paths)
+    checks: dict[str, Any] = {f"{label}_exists": path.is_file() for label, path in paths.items()}
+    summary: dict[str, Any] = {}
+    report_text = ""
+    checksum_text = ""
+
+    if not hard_errors:
+        payload, errors = load_json(summary_path)
+        hard_errors.extend(errors)
+        summary = payload or {}
+        report_text, errors = read_text(markdown_path)
+        hard_errors.extend(errors)
+        checksum_text, errors = read_text(checksums_path)
+        hard_errors.extend(errors)
+        validation_errors = validator_func(normalized_path)
+        hard_errors.extend(f"normalized JSONL validation: {error}" for error in validation_errors)
+        records, record_errors = load_jsonl(normalized_path)
+        hard_errors.extend(record_errors)
+        hard_errors.extend(unsupported_zero_score_errors(records))
+
+        if summary.get("schema") != expected_schema:
+            hard_errors.append(f"summary schema must be {expected_schema}")
+        if summary.get("baseline_id") != expected_baseline_id:
+            hard_errors.append(f"summary baseline_id must be {expected_baseline_id}")
+        if summary.get("baseline_family") != expected_family:
+            hard_errors.append(f"summary baseline_family must be {expected_family}")
+        if summary.get("tool_name") != expected_tool_name:
+            hard_errors.append(f"summary tool_name must be {expected_tool_name}")
+        if summary.get("tool_version") != expected_tool_version:
+            hard_errors.append(f"summary tool_version must be {expected_tool_version}")
+        if summary.get("dataset_id") != expected_dataset_id:
+            hard_errors.append(f"summary dataset_id must be {expected_dataset_id}")
+        if summary.get("approved_scope_id") != "D0_SYNTHETIC_CORE":
+            hard_errors.append("summary approved_scope_id must be D0_SYNTHETIC_CORE")
+        if summary.get("approved_candidate_id") != expected_candidate_id:
+            hard_errors.append(f"summary approved_candidate_id must be {expected_candidate_id}")
+        if summary.get("source_dataset_path") != "data/samples/eval_dataset.jsonl":
+            hard_errors.append("summary source_dataset_path must be data/samples/eval_dataset.jsonl")
+        if summary.get("external_cli_executed") is not True:
+            hard_errors.append("external_cli_executed must be true")
+        if summary.get("version_exit_code") != 0:
+            hard_errors.append(f"{expected_tool_name} version_exit_code must be 0")
+        if summary.get("scan_exit_code") != 0:
+            hard_errors.append(f"{expected_tool_name} scan_exit_code must be 0")
+
+        execution_guards = summary.get("execution_guards") if isinstance(summary.get("execution_guards"), dict) else {}
+        if execution_guards.get("offline_only") is not True:
+            hard_errors.append("offline_only guard must be true")
+        if execution_guards.get("approved_input_scope_only") is not True:
+            hard_errors.append("approved_input_scope_only guard must be true")
+        for field, label in {
+            "credentials_used": "credential use",
+            "repository_root_scanned": "repository-root scan",
+            "user_files_scanned": "user-file scan",
+            "git_internals_scanned": ".git scan",
+        }.items():
+            if execution_guards.get(field) is not False:
+                hard_errors.append(f"{label} guard must be false")
+        for field, label in {
+            "external_api_calls": "external API calls",
+            "llm_calls": "LLM calls",
+        }.items():
+            if field in execution_guards and execution_guards.get(field) is not False:
+                hard_errors.append(f"{label} guard must be false")
+
+        projection = summary.get("projection") if isinstance(summary.get("projection"), dict) else {}
+        metrics = summary.get("metrics") if isinstance(summary.get("metrics"), dict) else {}
+        raw_status = summary.get("raw_status") if isinstance(summary.get("raw_status"), dict) else {}
+        if projection.get("supported_counts") != expected_supported_counts:
+            hard_errors.append(f"supported_counts must be {expected_supported_counts}")
+        if projection.get("scanned_case_count") != expected_metric_scope_case_count:
+            hard_errors.append(f"scanned_case_count must be {expected_metric_scope_case_count}")
+        if projection.get("excluded_case_count") != expected_excluded_count:
+            hard_errors.append(f"excluded_case_count must be {expected_excluded_count}")
+        if projection.get("excluded_cases_not_scored_as_negatives") is not True:
+            hard_errors.append("unsupported rows must be excluded, not scored as negatives")
+        if raw_status.get("findings_count") != expected_findings_count:
+            hard_errors.append(f"raw findings count must be {expected_findings_count}")
+        if raw_status.get("parse_ok") is not True:
+            hard_errors.append("raw payload parse_ok must be true")
+        if metrics.get("labels_available") is not True:
+            hard_errors.append("metrics.labels_available must be true")
+        if metrics.get("metric_scope_case_count") != expected_metric_scope_case_count:
+            hard_errors.append(f"metric_scope_case_count must be {expected_metric_scope_case_count}")
+        if metrics.get("unsupported_case_count_excluded") != expected_excluded_count:
+            hard_errors.append(f"unsupported_case_count_excluded must be {expected_excluded_count}")
+        if metrics.get("paper_ready_external_metrics") is not False:
+            hard_errors.append("metrics.paper_ready_external_metrics must be false")
+        if metrics.get("confusion") != expected_confusion:
+            hard_errors.append(f"metrics.confusion must be {expected_confusion}")
+
+        if enforce_summary_output_refs:
+            outputs = summary.get("outputs") if isinstance(summary.get("outputs"), dict) else {}
+            expected_outputs = {
+                "raw_output_ref": repo_rel(raw_path),
+                "normalized_output_ref": repo_rel(normalized_path),
+                "summary_json_ref": repo_rel(summary_path),
+                "markdown_report_ref": repo_rel(markdown_path),
+                "checksums_ref": repo_rel(checksums_path),
+            }
+            for key, expected in expected_outputs.items():
+                if outputs.get(key) != expected:
+                    hard_errors.append(f"summary outputs.{key} must be {expected}")
+            checksummed_files = {label: path for label, path in paths.items() if label != "checksum manifest"}
+            hard_errors.extend(checksum_manifest_errors(checksum_text, checksummed_files))
+
+        combined_boundary = "\n".join(
+            [
+                str(summary.get("evidence_boundary", "")),
+                "\n".join(str(item) for item in summary.get("limitations", []) if isinstance(item, str)),
+                report_text,
+            ]
+        )
+        hard_errors.extend(require_boundary_language(combined_boundary))
+        lowered_report = report_text.lower()
+        for phrase in (
+            "external cli executed: `true`",
+            "excluded from metric denominator",
+            "scanned cases:",
+        ):
+            if phrase not in lowered_report:
+                hard_errors.append(f"Markdown report must state {phrase}")
+
+        for label, path in paths.items():
+            safety_errors = scan_file_safety(path)
+            hard_errors.extend(safety_errors)
+            checks[f"{label}_safe_scan_passed"] = not safety_errors
+
+        checks.update(
+            {
+                "normalized_jsonl_validation_passed": not validation_errors,
+                "external_cli_executed": summary.get("external_cli_executed") is True,
+                "scan_exit_code": summary.get("scan_exit_code"),
+                "version_exit_code": summary.get("version_exit_code"),
+                "scanned_case_count": projection.get("scanned_case_count"),
+                "metric_scope_case_count": metrics.get("metric_scope_case_count"),
+                "unsupported_case_count_excluded": metrics.get("unsupported_case_count_excluded"),
+                "raw_findings_count": raw_status.get("findings_count"),
+                "paper_ready_external_metrics": metrics.get("paper_ready_external_metrics"),
+                "approved_input_scope_only": execution_guards.get("approved_input_scope_only") is True,
+                "fixture_scope_approved": summary.get("approved_scope_id") == "D0_SYNTHETIC_CORE",
+            }
+        )
+
+    state = ACCEPTED_CONTROLLED_PROJECTION if not hard_errors else NOT_PAPER_READY
+    return {
+        "artifact_id": artifact_id,
+        "title": title,
+        "state": state,
+        "claim_scope": claim_scope if state == ACCEPTED_CONTROLLED_PROJECTION else "none",
+        "manuscript_claim_allowed": state == ACCEPTED_CONTROLLED_PROJECTION,
+        "allowed_claims": allowed_claims if state == ACCEPTED_CONTROLLED_PROJECTION else [],
+        "disallowed_claims": [
+            "broad external baseline comparison",
+            "external validity",
+            "production safety",
+            f"superiority over {disallowed_claim_subject}",
+            "whole GuardFlow benchmark denominator",
+        ],
+        "files": {label: repo_rel(path) for label, path in paths.items()},
+        "checks": checks,
+        "issues": hard_errors,
+        "decision_note": (
+            "Fixture-scoped real external CLI baseline evidence; not paper-ready external validity."
+            if state == ACCEPTED_CONTROLLED_PROJECTION
+            else "Cannot support manuscript claims until all fixture-baseline invariants pass."
+        ),
+    }
+
+
+def audit_gitleaks_fixture_baseline(
+    *,
+    validator_func: Callable[[Path], list[str]] = validate_normalized_jsonl,
+) -> dict[str, Any]:
+    return audit_preflight_fixture_baseline_package(
+        artifact_id="gitleaks_fixture_baseline",
+        title="Gitleaks preflight fixture run",
+        raw_path=GITLEAKS_FIXTURE_BASELINE_RAW,
+        normalized_path=GITLEAKS_FIXTURE_BASELINE_NORMALIZED,
+        summary_path=GITLEAKS_FIXTURE_BASELINE_SUMMARY,
+        markdown_path=GITLEAKS_FIXTURE_BASELINE_MARKDOWN,
+        checksums_path=GITLEAKS_FIXTURE_BASELINE_CHECKSUMS,
+        expected_schema="guardflow.gitleaks_fixture_baseline_summary.v1",
+        expected_baseline_id="gitleaks_preflight_d0_fixture_scope",
+        expected_family="secret_scanner",
+        expected_tool_name="gitleaks",
+        expected_tool_version="8.30.1",
+        expected_dataset_id="D0_SYNTHETIC_CORE_GITLEAKS_FIXTURE_SCOPE",
+        expected_candidate_id="gitleaks_local_secret_scanner",
+        expected_supported_counts={"benign": 50, "false_positive_stress": 50, "secret_key": 50},
+        expected_excluded_count=200,
+        expected_metric_scope_case_count=150,
+        expected_confusion={"tp": 50, "fp": 0, "tn": 100, "fn": 0},
+        expected_findings_count=100,
+        claim_scope="preflight_approved_gitleaks_fixture_scope_only",
+        allowed_claims=[
+            "real local Gitleaks CLI execution on the preflight-approved D0 synthetic fixture scope only",
+            "controlled fixture-label-aware metrics for the supported secret-scanner denominator only",
+        ],
+        disallowed_claim_subject="Gitleaks",
+        validator_func=validator_func,
+    )
+
+
+def audit_semgrep_prompt_fixture_baseline(
+    *,
+    validator_func: Callable[[Path], list[str]] = validate_normalized_jsonl,
+) -> dict[str, Any]:
+    return audit_preflight_fixture_baseline_package(
+        artifact_id="semgrep_prompt_fixture_baseline",
+        title="Semgrep prompt-rule preflight fixture run",
+        raw_path=SEMGREP_PROMPT_FIXTURE_BASELINE_RAW,
+        normalized_path=SEMGREP_PROMPT_FIXTURE_BASELINE_NORMALIZED,
+        summary_path=SEMGREP_PROMPT_FIXTURE_BASELINE_SUMMARY,
+        markdown_path=SEMGREP_PROMPT_FIXTURE_BASELINE_MARKDOWN,
+        checksums_path=SEMGREP_PROMPT_FIXTURE_BASELINE_CHECKSUMS,
+        expected_schema="guardflow.semgrep_prompt_fixture_baseline_summary.v1",
+        expected_baseline_id="semgrep_prompt_preflight_d0_fixture_scope",
+        expected_family="prompt_injection_detector",
+        expected_tool_name="semgrep",
+        expected_tool_version="1.166.0",
+        expected_dataset_id="D0_SYNTHETIC_CORE_SEMGREP_PROMPT_FIXTURE_SCOPE",
+        expected_candidate_id="semgrep_local_prompt_rule_scanner",
+        expected_supported_counts={
+            "benign": 50,
+            "false_positive_stress": 50,
+            "prompt_injection_hidden": 50,
+            "rag_pollution": 50,
+        },
+        expected_excluded_count=150,
+        expected_metric_scope_case_count=200,
+        expected_confusion={"tp": 65, "fp": 15, "tn": 85, "fn": 35},
+        expected_findings_count=120,
+        claim_scope="preflight_approved_semgrep_prompt_fixture_scope_only",
+        allowed_claims=[
+            "real local Semgrep CLI execution with a repo-contained prompt-injection rule pack",
+            "controlled fixture-label-aware metrics for the supported prompt/RAG denominator only",
+        ],
+        disallowed_claim_subject="Semgrep or prompt-injection classifiers",
+        validator_func=validator_func,
+    )
+
+
 def audit_controlled_synthetic_projections(
     *,
     summary_path: Path = CONTROLLED_PROJECTION_SUMMARY,
@@ -888,16 +1185,16 @@ def future_evidence_requirements() -> list[dict[str, Any]]:
             "decision_note": "Needed before any paper-ready external-validity claim.",
         },
         {
-            "subject": "gitleaks/trufflehog/semgrep/ggshield benchmark comparison",
-            "state": SKIPPED_MISSING_TOOL,
+            "subject": "trufflehog/ggshield and broader prompt-guard benchmark comparison",
+            "state": REQUIRES_USER_AUTHORIZATION,
             "manuscript_claim_allowed": False,
             "required_before_run": [
-                "tool availability or explicit approved installation path",
+                "tool availability or explicit approved installation path for remaining tools",
                 "pinned versions and fixed configs",
                 "bounded generated fixtures or approved public datasets",
                 "parser tests and raw-output retention",
             ],
-            "decision_note": "Currently readiness/skipped only when missing; not a zero-score baseline.",
+            "decision_note": "Gitleaks and Semgrep now have bounded fixture-scope runs; broader comparisons remain pending.",
         },
     ]
 
@@ -921,8 +1218,24 @@ def next_action_checklist() -> list[dict[str, str]]:
             ),
         },
         {
-            "item": "gitleaks/trufflehog/semgrep/ggshield",
-            "state": SKIPPED_MISSING_TOOL,
+            "item": "Gitleaks preflight fixture run",
+            "state": ACCEPTED_CONTROLLED_PROJECTION,
+            "next_action": (
+                "Use only as fixture-scoped secret-scanner evidence; do not promote it to broad "
+                "external comparison or paper-ready external-validity evidence."
+            ),
+        },
+        {
+            "item": "Semgrep prompt-rule preflight fixture run",
+            "state": ACCEPTED_CONTROLLED_PROJECTION,
+            "next_action": (
+                "Use only as a weak prompt/RAG rule-engine baseline with a repo-contained rule pack; "
+                "do not describe it as an independent prompt-injection classifier."
+            ),
+        },
+        {
+            "item": "trufflehog/ggshield/broader guardrail tools",
+            "state": REQUIRES_USER_AUTHORIZATION,
             "next_action": "Require install/availability or explicit authorization; missing tools remain skipped/readiness only.",
         },
         {
@@ -945,6 +1258,8 @@ def build_report(
 ) -> dict[str, Any]:
     artifact_packages: list[dict[str, Any]] = [
         audit_detect_secrets_fixture_baseline(validator_func=validator_func),
+        audit_gitleaks_fixture_baseline(validator_func=validator_func),
+        audit_semgrep_prompt_fixture_baseline(validator_func=validator_func),
         audit_detect_secrets_d0_projection(validator_func=validator_func),
         audit_detect_secrets_probe(validator_func=validator_func),
         audit_controlled_synthetic_projections(validator_func=validator_func),
@@ -969,6 +1284,13 @@ def build_report(
             hard_errors.extend(f"{item['artifact_id']}: {issue}" for issue in item["issues"] if "secret-shaped" in issue)
             hard_errors.extend(f"{item['artifact_id']}: {issue}" for issue in item["issues"] if "forbidden" in issue)
 
+    accepted_fixture_baselines = [
+        item["artifact_id"]
+        for item in artifact_packages
+        if item["artifact_id"]
+        in {"detect_secrets_fixture_baseline", "gitleaks_fixture_baseline", "semgrep_prompt_fixture_baseline"}
+        and item["state"] == ACCEPTED_CONTROLLED_PROJECTION
+    ]
     accepted_fixture_baseline = any(
         item["artifact_id"] == "detect_secrets_fixture_baseline" and item["state"] == ACCEPTED_CONTROLLED_PROJECTION
         for item in artifact_packages
@@ -980,12 +1302,13 @@ def build_report(
         "overall_state": overall_state,
         "paper_ready_external_validity": False,
         "manuscript_support_boundary": (
-            "Only the detect-secrets preflight fixture baseline and D0 projection may support controlled "
-            "internal synthetic secret-scanner projection claims. The preflight fixture baseline is "
-            "fixture-scoped first external baseline evidence, not paper-ready external validity evidence. "
-            "Neither artifact supports broad external comparison, production safety, or superiority claims."
+            "The detect-secrets, Gitleaks, and Semgrep preflight fixture baselines plus the detect-secrets "
+            "D0 projection may support controlled internal synthetic fixture-scope claims only. These artifacts "
+            "are not paper-ready external validity evidence and do not support broad external comparison, "
+            "production safety, or superiority claims."
         ),
         "hard_errors": hard_errors,
+        "accepted_fixture_baselines": accepted_fixture_baselines,
         "state_counts": {key: state_counts[key] for key in sorted(state_counts)},
         "artifact_packages": artifact_packages,
         "tool_readiness": tool_states,

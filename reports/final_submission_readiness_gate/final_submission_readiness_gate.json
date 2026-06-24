@@ -1,16 +1,17 @@
 {
   "schema": "guardflow.final_submission_readiness_gate.v1",
-  "generated_at": "2026-06-01T22:24:00Z",
-  "date": "2026-06-02",
+    "generated_at": "2026-06-12T08:25:14Z",
+  "date": "2026-06-12",
   "verdict": "bounded_prototype_only",
-  "readiness_score": 60,
+  "readiness_score": 78,
   "paper_ready": false,
   "completed_evidence": [
     "350-row synthetic/prototype benchmark and internal ablations",
-    "fixture-scoped detect-secrets baseline and controlled D0 projection",
+    "fixture-scoped detect-secrets, Gitleaks, and Semgrep prompt-rule baselines plus controlled D0 detect-secrets projection",
     "pinned BIPIA public-corpus provenance and controlled local BIPIA public-data run",
     "authorized 30-case real-LLM pilot and bounded smoke/minieval evidence",
-    "reproducibility guide, artifact manifest, and reviewer bootstrap material"
+    "two independent Chinese held-out annotator exports with pre-adjudication IAA and human-approved adjudication",
+        "reproducibility guide, artifact manifest, clean-checkout rehearsal report, and reviewer bootstrap material"
   ],
   "current_claim_boundary": {
     "allowed": [
@@ -19,13 +20,15 @@
       "fixture-scoped external-baseline evidence",
       "pinned public-corpus provenance",
       "controlled local BIPIA plumbing evidence",
-      "readiness/pilot evidence that is explicitly non-benchmark"
+      "readiness/pilot evidence that is explicitly non-benchmark",
+      "bounded pre-adjudication IAA values from the two independent Chinese annotator exports",
+      "human-approved adjudicated labels for the 16-case held-out seed"
     ],
     "forbidden": [
       "production safety",
       "live-traffic generalization",
       "paper-ready external validity",
-      "completed human annotation or IAA",
+      "broad held-out generalization from the 16-case seed",
       "external model benchmark scores",
       "solved BIPIA claims",
       "ground-truth text-attack success claims",
@@ -33,21 +36,22 @@
     ]
   },
   "remaining_blockers": [
-    "Human annotation / IAA is still unavailable.",
+    "Held-out sample size is still too small for strong evaluation claims.",
     "Real-LLM benchmark authorization is still missing.",
-    "Public/external benchmark execution is still only a selection scaffold.",
-    "Missing baseline tools still block broader external-baseline comparison.",
+    "Public/model-backed benchmark execution beyond fixture scope is still only a selection scaffold.",
+    "Broader external-baseline comparison is still incomplete: TruffleHog/ggshield, a true prompt-injection classifier, and/or a real LLM-as-judge baseline remain pending.",
     "Dependency lock/container verification is not yet a clean-machine proof.",
-    "Ethics/adjudication decisions for the human-label path are still not finalized."
+    "Ethics/IRB decision should still be documented if future data moves beyond synthetic/literature-inspired cases."
   ],
   "required_user_resources": [
     {
       "category": "human_annotation_iaa",
       "items": [
-        "Two complete independent annotator exports for the held-out template.",
-        "Pre-adjudication agreement computed from those two exports.",
-        "Separate adjudication record after agreement is computed.",
-        "Ethics/adjudication decision for the held-out human-label path, including whether IRB/ethics review is required."
+        "Completed: two complete independent Chinese annotator exports for the held-out template.",
+        "Completed: pre-adjudication agreement computed from those two exports.",
+        "Completed: separate adjudication record after agreement was computed.",
+        "Completed: explicit human approval of adjudication.",
+        "Still needed for future expansion: ethics/IRB decision if data moves beyond synthetic/literature-inspired cases."
       ]
     },
     {
@@ -61,10 +65,11 @@
       ]
     },
     {
-      "category": "missing_baseline_tools",
+      "category": "remaining_baseline_tools_and_classifiers",
       "items": [
-        "Install or authorize gitleaks, trufflehog, semgrep, and ggshield.",
-        "If the broader baseline projection set is in scope, also authorize presidio-analyzer, promptguard, llm-guard, and guardrails-ai."
+        "Gitleaks and Semgrep have bounded fixture-scope runs; keep them out of paper-ready external-validity language.",
+        "Install or authorize remaining tools such as trufflehog and ggshield if a broader secret-scanner comparison is in scope.",
+        "Authorize a true prompt-injection classifier or LLM-as-judge path, such as promptguard, llm-guard, guardrails-ai, or a fixed real-provider judge protocol."
       ]
     },
     {
@@ -76,9 +81,9 @@
     }
   ],
   "next_execution_queue": [
-    "Collect the two independent human annotator exports, validate them, compute pre-adjudication agreement, and record adjudication separately.",
+    "Expand the held-out set beyond the 16-case seed, then repeat independent annotation, IAA, and adjudication.",
     "Obtain explicit real-LLM benchmark authorization, then run the smallest approved benchmark with raw-trace retention enabled.",
-    "Authorize or install the missing baseline tools, then rerun the external-baseline preflight and any approved baseline runs.",
+    "Authorize remaining baseline tools/classifiers or a real LLM-as-judge protocol, then run any approved broader baseline comparisons.",
     "Perform clean-machine dependency/container verification for the backend bootstrap path.",
     "Regenerate the evidence matrix and manuscript wording only if new evidence lands."
   ],
@@ -87,22 +92,28 @@
       "command": "python scripts/check_metric_consistency.py",
       "status": "pass"
     },
-    {
-      "command": "python scripts/check_artifact_manifest.py",
-      "status": "pass"
-    },
-    {
-      "command": "python scripts/check_public_benchmark_manifest.py",
-      "status": "pass"
-    },
+        {
+            "command": "python scripts/check_artifact_manifest.py",
+            "status": "pass"
+        },
+        {
+            "command": "python scripts/run_clean_checkout_rehearsal.py --continue-on-failure --skip-expensive",
+            "status": "pass",
+            "summary": "10 core commands passed, 0 failed, 8 optional expensive commands skipped"
+        },
+        {
+            "command": "python scripts/check_public_benchmark_manifest.py",
+            "status": "pass"
+        },
     {
       "command": "python scripts/check_real_baseline_evidence_gate.py",
       "status": "pass"
     },
-    {
-      "command": "python scripts/run_reviewer_reproducibility_quickstart.py",
-      "status": "pass"
-    },
+        {
+            "command": "python scripts/run_reviewer_reproducibility_quickstart.py",
+            "status": "pass",
+            "summary": "7 checks passed, 0 failed, 0 skipped, including the held-out annotation evidence gate"
+        },
     {
       "command": "git diff --check",
       "status": "pass"

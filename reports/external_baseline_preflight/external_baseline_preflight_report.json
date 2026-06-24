@@ -91,36 +91,42 @@
       "baseline_run_executed": false,
       "command_template": "gitleaks detect --no-git --source {temporary_fixture_dir} --report-format json --report-path {raw_output_path} --redact",
       "display_name": "Gitleaks local secret scanner",
-      "executable_path": null,
+      "executable_path": "gitleaks",
       "help_probe": {
         "error": "",
-        "executed": false,
-        "output": "",
-        "returncode": null,
-        "status": "skipped"
+        "executed": true,
+        "output": "Gitleaks scans code, past or present, for secrets",
+        "returncode": 0,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "Gitleaks scans code, past or present, for secrets\n\nUsage:\n  gitleaks [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  dir         scan directories or files for secrets\n  git         scan git repositories for secrets\n  help        Help about any command\n  stdin       detect secrets from stdin\n  version     display gitleaks version\n\nFlags:\n  -b, --baseline-path string          path to baseline with issues that can be ignored\n  -c, --config string                 config file path\n                                      order of precedence:\n                                      1. --config/-c\n                                      2. env var GITLEAKS_CONFIG\n                                      3. env var GITLEAKS_CONFIG_TOML with the file content\n                                      4. (target path)/.gitleaks.toml\n                                      If none of the four options are used, then gitleaks will use the default config\n      --diagnostics string            enable diagnostics (http OR comma-separated list: cpu,mem,trace). cpu=CPU prof, mem=memory prof, trace=exec tracing, http=serve via net/http/pprof\n      --diagnostics-dir string        directory to store diagnostics output files when not using http mode (defaults to current directory)\n      --enable-rule strings           only enable specific rules by id\n      --exit-code int                 exit code when leaks have been encountered (default 1)\n  -i, --gitleaks-ignore-path string   path to .gitleaksignore file or folder containing one (default \".\")\n  -h, --help                          help for gitleaks\n      --ignore-gitleaks-allow         ignore gitleaks:allow comments\n  -l, --log-level string              log level (trace, debug, info, warn, error, fatal) (default \"info\")\n      --max-archive-depth int         allow scanning into nested archives up to this depth (default \"0\", no archive traversal is done)\n      --max-decode-depth int          allow recursive decoding up to this depth (default 5)\n      --max-target-megabytes int      files larger than this will be skipped\n      --no-banner                     suppress banner\n      --no-color                      turn off color for verbose output\n      --redact uint[=100]             redact secrets from logs and stdout. To redact only parts of the secret just apply a percent value from 0..100. For example --redact=20 (default 100%)\n  -f, --report-format string          output format (json, csv, junit, sarif, template)\n  -r, --report-path string            report file (use \"-\" for stdout)\n      --report-template string        template file used to generate the report (implies --report-format=template)\n      --timeout int                   set a timeout for gitleaks commands in seconds (default \"0\", no timeout is set)\n  -v, --verbose                       show verbose output from scan\n      --version                       version for gitleaks\n\nUse \"gitleaks [command] --help\" for more information about a command.\n"
       },
       "help_probe_command": "gitleaks --help",
-      "installed": false,
+      "installed": true,
       "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
-      "readiness_status": "skipped_missing_tool",
+      "readiness_status": "ready_for_authorized_run",
       "score": null,
-      "skip_reason": "not found on PATH by install-free local probe",
+      "skip_reason": "",
       "tool_executable": "gitleaks",
-      "tool_probe_executed": false,
-      "tool_version": "",
-      "version_pin_status": "missing_tool",
+      "tool_probe_executed": true,
+      "tool_version": "8.30.1",
+      "version_pin_status": "pinned_version_verified",
       "version_probe": {
         "error": "",
-        "executed": false,
-        "output": "",
-        "returncode": null,
-        "status": "skipped"
+        "executed": true,
+        "output": "8.30.1",
+        "returncode": 0,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "8.30.1\n"
       },
       "version_probe_command": "gitleaks version",
       "version_requirement": {
-        "accepted_versions": [],
+        "accepted_versions": [
+          "8.30.1"
+        ],
         "pin_required": true,
-        "policy": "A future slice must approve and record the exact local CLI version before any run; this preflight only captures availability."
+        "policy": "The exact CLI version and rule behavior must be frozen in the run manifest before any scored comparison."
       }
     },
     {
@@ -174,36 +180,42 @@
       "baseline_run_executed": false,
       "command_template": "semgrep --config {approved_local_rule_pack} --json --output {raw_output_path} {temporary_fixture_dir}",
       "display_name": "Semgrep local prompt/rule scanner candidate",
-      "executable_path": null,
+      "executable_path": "semgrep",
       "help_probe": {
         "error": "",
-        "executed": false,
-        "output": "",
-        "returncode": null,
-        "status": "skipped"
+        "executed": true,
+        "output": "\u001b[4mUsage\u001b[24m: \u001b[36msemgrep [OPTIONS] COMMAND [ARGS]...\u001b[39m",
+        "returncode": 0,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "\u001b[4mUsage\u001b[24m: \u001b[36msemgrep [OPTIONS] COMMAND [ARGS]...\u001b[39m\n\n  To get started quickly, run \u001b[36m`semgrep scan --config auto`\u001b[39m\n\n  Run \u001b[36m`semgrep SUBCOMMAND --help`\u001b[39m for more information on each subcommand\n\n  If no subcommand is passed, will run \u001b[36m`scan`\u001b[39m subcommand by default\n\n\u001b[4mOptions\u001b[24m:\n  -h, --help  Show this message and exit.\n\n\u001b[4mCommands\u001b[24m:\n  \u001b[36mci\u001b[39m                   Run Semgrep on a git diff (for use in CI)\n  \u001b[36minstall-semgrep-pro\u001b[39m  Install the Semgrep Pro Engine\n  \u001b[36mlogin\u001b[39m                Obtain and save credentials for \u001b[36m\u001b[4msemgrep.dev\u001b[39m\u001b[24m\n  \u001b[36mlogout\u001b[39m               Remove locally stored credentials to \u001b[36m\u001b[4msemgrep.dev\u001b[39m\u001b[24m\n  \u001b[36mlsp\u001b[39m                  Start the Semgrep LSP server (useful for IDEs)\n  \u001b[36mpublish\u001b[39m              Upload rule to \u001b[36m\u001b[4msemgrep.dev\u001b[39m\u001b[24m\n  \u001b[36mscan\u001b[39m                 Run Semgrep rules on local folders or files\n  \u001b[36mshow\u001b[39m                 Show various types of information\n  \u001b[36mtest\u001b[39m                 Test the rules (EXPERIMENTAL improvements over scan --test)\n  \u001b[36mvalidate\u001b[39m             Validate the rules (EXPERIMENTAL improvements over scan --validate)\n  \u001b[36mmcp\u001b[39m                  Start the Semgrep MCP server\n"
       },
       "help_probe_command": "semgrep --help",
-      "installed": false,
+      "installed": true,
       "output_schema_ref": "configs/evaluation/external_baseline_result_schema.json",
-      "readiness_status": "skipped_missing_tool",
+      "readiness_status": "ready_for_authorized_run",
       "score": null,
-      "skip_reason": "not found on PATH by install-free local probe",
+      "skip_reason": "",
       "tool_executable": "semgrep",
-      "tool_probe_executed": false,
-      "tool_version": "",
-      "version_pin_status": "missing_tool",
+      "tool_probe_executed": true,
+      "tool_version": "1.166.0",
+      "version_pin_status": "pinned_version_verified",
       "version_probe": {
         "error": "",
-        "executed": false,
-        "output": "",
-        "returncode": null,
-        "status": "skipped"
+        "executed": true,
+        "output": "1.166.0",
+        "returncode": 0,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "1.166.0\n"
       },
       "version_probe_command": "semgrep --version",
       "version_requirement": {
-        "accepted_versions": [],
+        "accepted_versions": [
+          "1.166.0"
+        ],
         "pin_required": true,
-        "policy": "A future slice must approve the exact local CLI version and a repo-contained rule pack before any run."
+        "policy": "The exact local CLI version and repo-contained rule pack must be frozen before any run."
       }
     }
   ],
@@ -239,20 +251,20 @@
     "blocked_pending_version_pin_count": 0,
     "candidate_count": 4,
     "evidence_boundary": "External-baseline readiness preflight only; no external baseline run, no score, no benchmark comparison, no repository scan, and no dataset scan.",
-    "generated_at": "2026-06-01T21:10:42.518300Z",
-    "installed_count": 1,
-    "missing_tool_count": 3,
+    "generated_at": "2026-06-11T17:26:45.815974Z",
+    "installed_count": 3,
+    "missing_tool_count": 1,
     "no_downloads": true,
     "no_external_apis": true,
     "no_installs": true,
     "no_llm_calls": true,
     "no_repository_scan": true,
     "no_user_directory_scan": true,
-    "probe_executed_count": 1,
+    "probe_executed_count": 3,
     "probe_failed_count": 0,
-    "ready_for_authorized_run_count": 1,
+    "ready_for_authorized_run_count": 3,
     "score_policy": "null_for_all_candidates",
-    "skipped_missing_tool_count": 3,
+    "skipped_missing_tool_count": 1,
     "tool_probes_executed": true,
     "version_pin_mismatch_count": 0
   }

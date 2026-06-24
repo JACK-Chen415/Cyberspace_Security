@@ -29,6 +29,11 @@
 ## Current Verification Result
 
 - `cd backend && source .venv/bin/activate && PYTHONPATH=. python -m pytest -q tests -s`: 29 tests passed after adding smoke-redaction regression coverage.
+- `cd backend && PYTHONPATH=. .venv/bin/python -m pytest -q -s -p no:cacheprovider tests`: 216 tests passed after the GuardFlow-TCRG upgrade.
+- `python3 -m compileall -q backend/app scripts/evaluate_tcrg.py`: passed.
+- `backend/.venv/bin/python scripts/evaluate_tcrg.py`: generated `reports/tcrg_evaluation_report.md` and `reports/tcrg_evaluation_summary.json`.
+- Backend dev server started on `http://127.0.0.1:8000`; `/ready`, `/api/demo/run/multi-turn-context-attack`, `/api/tool/firewall`, and `/api/evaluation/summary` returned expected TCRG fields.
+- Frontend dev server started on `http://127.0.0.1:5173/`.
 - `cd backend && source .venv/bin/activate && PYTHONPATH=. python -m compileall -q app ../scripts/asgi_smoke_test.py`: passed.
 - `npm run build` in `frontend/`: passed.
 - `bash scripts/smoke_test.sh`: passed via direct in-process route fallback in this sandbox; evidence archived in `reports/smoke_test_runlog.md`.
@@ -53,3 +58,11 @@
 All test data is synthetic. The evaluation dataset contains 350 synthetic rows only. Tool calls are simulated and do not send email, perform HTTP requests, write dangerous files, or execute shell commands.
 
 High-risk raw input should not be stored directly in `audit_sessions.original_text`, serialized audit summaries, or audit export payloads. Persist masked text, normalized finding metadata, fingerprints, and aggregate statistics instead.
+
+## GuardFlow-TCRG Verification
+
+- Added backend tests for DataObject modeling, confidence-gated two-stage detection, contextual RiskGraph, sensitive fingerprint propagation, tool firewall endpoint, audit graph endpoint, and demo aliases.
+- `scripts/evaluate_tcrg.py` reads `data/samples/tcrg_eval_dataset.jsonl`.
+- The script writes `reports/tcrg_evaluation_report.md` and `reports/tcrg_evaluation_summary.json`.
+- Metrics include Precision, Recall, F1, Attack Success Rate, Leakage Blocking Rate, Tool Misallow Rate, Avg Latency, P95 Latency, and LLM Review Ratio.
+- Ablation modes include `baseline_rule`, `rule_entropy`, `two_stage_gate`, `two_stage_graph`, and `guardflow_tcrg_full`.

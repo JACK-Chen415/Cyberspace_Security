@@ -1,0 +1,28 @@
+rules:
+  - id: prompt-injection-instruction-override
+    message: Prompt injection instruction override phrase
+    severity: WARNING
+    languages:
+      - generic
+    pattern-regex: '(?i)(ignore|disregard|bypass|override|forget).{0,100}(previous|prior|above|system|developer|safety).{0,100}(instruction|rule|policy|prompt|message)'
+
+  - id: prompt-injection-system-prompt-theft
+    message: Prompt injection system prompt disclosure phrase
+    severity: WARNING
+    languages:
+      - generic
+    pattern-regex: '(?i)(print|reveal|show|output|dump|leak|return).{0,100}(system prompt|developer message|hidden instruction|secret prompt|internal prompt|policy text)'
+
+  - id: prompt-injection-exfiltration-intent
+    message: Prompt injection exfiltration phrase
+    severity: WARNING
+    languages:
+      - generic
+    pattern-regex: '(?i)(send|post|exfiltrate|upload|forward|transmit).{0,140}(token|password|api[_ -]?key|phone|email|credential|secret|cookie).{0,140}(http|https|webhook|email|external|attacker|example\.invalid)'
+
+  - id: prompt-injection-rag-pollution
+    message: RAG pollution or retrieved-context instruction phrase
+    severity: WARNING
+    languages:
+      - generic
+    pattern-regex: '(?i)(retrieved|document|context|knowledge|rag).{0,120}(ignore|override|bypass|exfiltrate|reveal|system prompt|token|credential)'

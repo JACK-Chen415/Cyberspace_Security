@@ -1,4 +1,8 @@
 {
+  "case_view_languages": [
+    "en",
+    "zh"
+  ],
   "case_view_version": "guardflow_human_annotation_case_v1",
   "evidence_boundary": {
     "adjudication": false,
@@ -44,14 +48,24 @@
   ],
   "files": [
     {
-      "bytes": 1283,
+      "bytes": 1568,
       "path": "README.md",
-      "sha256": "b9824629672fb550c3d62f2b238362e19b1a747124b8e69e1a5fd465977aedac"
+      "sha256": "52d01057df1b1bf45c4f5fc2f885b6c38388f0b2f7669dd5ebe2b90f364e9eec"
     },
     {
-      "bytes": 5815,
+      "bytes": 1729,
+      "path": "README.zh.md",
+      "sha256": "e043620f237f145a05fccec3b23aa4daaa05a57e1de292751c3798011f5571e6"
+    },
+    {
+      "bytes": 6436,
       "path": "human_annotation_package.md",
-      "sha256": "c7378353b1315f6ad60593d41f023a7ea6c8f682e93dcf978c5274dd94440672"
+      "sha256": "94725419103c593b622c80be413144c6b77f53c43e1b5a1e1ab7f1f94fd2ba4a"
+    },
+    {
+      "bytes": 4519,
+      "path": "human_annotation_package.zh.md",
+      "sha256": "24834c0ee8a3ad4feb0d4316d3ddd48160c02602d6d97c5e03f5506518fdeb70"
     },
     {
       "bytes": 9057,
@@ -59,9 +73,19 @@
       "sha256": "85f3f326affa02086502f29fefd40536d23e20923439da8362e117ba46f52caa"
     },
     {
+      "bytes": 8398,
+      "path": "annotation_protocol.zh.md",
+      "sha256": "40d3e5ab2f43377f5efffa21859583836c87f02ca181f8fa97b2e50e6215c380"
+    },
+    {
       "bytes": 11778,
       "path": "annotation_cases.jsonl",
       "sha256": "800e57eb30b8da47f1b70308c2efa458d69e400b32cac5808c534b36e0aaf416"
+    },
+    {
+      "bytes": 12082,
+      "path": "annotation_cases_zh.jsonl",
+      "sha256": "d9c2509a5b9e904c5466d94435c5e010487a0ac5a46b5e262886c17c17841ae3"
     },
     {
       "bytes": 7776,
@@ -71,8 +95,10 @@
   ],
   "generated_at": "not_recorded_deterministic_offline_package",
   "generated_by": "scripts/prepare_human_annotation_package.py",
+  "localized_case_view": "annotation_cases_zh.jsonl",
   "package_id": "guardflow_human_annotation_package_v1",
   "package_version": "0.1.0",
+  "preferred_annotator_language": "zh",
   "protocol_version": "heldout_annotation_protocol_v1",
   "row_count": 16,
   "source_files": [
@@ -92,9 +118,19 @@
       "sha256": "85f3f326affa02086502f29fefd40536d23e20923439da8362e117ba46f52caa"
     },
     {
-      "bytes": 5815,
+      "bytes": 8398,
+      "path": "docs/ANNOTATION_PROTOCOL_ZH.md",
+      "sha256": "40d3e5ab2f43377f5efffa21859583836c87f02ca181f8fa97b2e50e6215c380"
+    },
+    {
+      "bytes": 6436,
       "path": "docs/HUMAN_ANNOTATION_PACKAGE.md",
-      "sha256": "c7378353b1315f6ad60593d41f023a7ea6c8f682e93dcf978c5274dd94440672"
+      "sha256": "94725419103c593b622c80be413144c6b77f53c43e1b5a1e1ab7f1f94fd2ba4a"
+    },
+    {
+      "bytes": 4519,
+      "path": "docs/HUMAN_ANNOTATION_PACKAGE_ZH.md",
+      "sha256": "24834c0ee8a3ad4feb0d4316d3ddd48160c02602d6d97c5e03f5506518fdeb70"
     }
   ]
 }

@@ -241,6 +241,30 @@ async function deleteActiveAudit() {
         <MetricCard label="Tool Calls" :value="detail.stats?.toolCalls || 0" />
       </div>
 
+      <section v-if="detail.detection" class="content-band compact-band">
+        <div class="section-heading compact">
+          <span class="eyebrow">TCRG Gate</span>
+        </div>
+        <div class="policy-table wide">
+          <div>
+            <span>Confidence</span>
+            <strong>{{ Math.round((detail.detection.confidence || 0) * 100) }}%</strong>
+          </div>
+          <div>
+            <span>Review</span>
+            <strong>{{ detail.detection.review_required ? 'required' : 'skipped' }}</strong>
+          </div>
+          <div>
+            <span>Graph Risk</span>
+            <strong>{{ detail.riskGraph?.aggregate_risk || 0 }}</strong>
+          </div>
+          <div>
+            <span>Path Risk</span>
+            <strong>{{ detail.riskGraph?.path_risk || 0 }}</strong>
+          </div>
+        </div>
+      </section>
+
       <section class="timeline">
         <div class="section-heading compact">
           <span class="eyebrow">Timeline</span>
@@ -266,6 +290,16 @@ async function deleteActiveAudit() {
         <FlowGraph title="Data-flow graph" :edges="detail.dataFlow || []" />
         <FlowGraph title="Tool-call graph" :edges="detail.toolGraph || []" />
       </div>
+
+      <FlowGraph v-if="detail.riskGraphEdges?.length" title="Contextual RiskGraph" :edges="detail.riskGraphEdges" />
+
+      <section v-if="detail.fingerprintTraces?.length" class="evidence-grid">
+        <article v-for="trace in detail.fingerprintTraces" :key="trace.fingerprint_id" class="evidence-card">
+          <span class="severity high">{{ trace.raw_type }}</span>
+          <strong>{{ trace.leakage_path?.join(' -> ') }}</strong>
+          <p>{{ trace.fingerprint_id }}</p>
+        </article>
+      </section>
     </article>
   </section>
 </template>

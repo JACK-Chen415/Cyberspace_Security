@@ -1,5 +1,5 @@
 {
-  "backend": "Python/matplotlib",
+  "backend": "stdlib svg/png refresh; existing pdf/tiff retained",
   "checks": [
     {
       "figure": "figure1_guardflow_threat_model",
@@ -22,10 +22,7 @@
       "format": "tiff",
       "path": "deliverables/figures/figure1_guardflow_threat_model.tiff",
       "exists": true,
-      "bytes": 28926126,
-      "width_px": 3470,
-      "height_px": 2084,
-      "mode": "RGBA"
+      "bytes": 28926126
     },
     {
       "figure": "figure1_guardflow_threat_model",
@@ -35,7 +32,7 @@
       "bytes": 216017,
       "width_px": 1735,
       "height_px": 1042,
-      "mode": "RGBA"
+      "mode": "RGB"
     },
     {
       "figure": "figure2_policy_flow",
@@ -58,10 +55,7 @@
       "format": "tiff",
       "path": "deliverables/figures/figure2_policy_flow.tiff",
       "exists": true,
-      "bytes": 26399966,
-      "width_px": 3470,
-      "height_px": 1902,
-      "mode": "RGBA"
+      "bytes": 26399966
     },
     {
       "figure": "figure2_policy_flow",
@@ -71,14 +65,14 @@
       "bytes": 125387,
       "width_px": 1735,
       "height_px": 951,
-      "mode": "RGBA"
+      "mode": "RGB"
     },
     {
       "figure": "figure3_detection_blocking_results",
       "format": "svg",
       "path": "deliverables/figures/figure3_detection_blocking_results.svg",
       "exists": true,
-      "bytes": 21779,
+      "bytes": 9380,
       "has_editable_text": true,
       "xml_parse": true
     },
@@ -94,27 +88,24 @@
       "format": "tiff",
       "path": "deliverables/figures/figure3_detection_blocking_results.tiff",
       "exists": true,
-      "bytes": 34465406,
-      "width_px": 3730,
-      "height_px": 2310,
-      "mode": "RGBA"
+      "bytes": 34465406
     },
     {
       "figure": "figure3_detection_blocking_results",
       "format": "png",
       "path": "deliverables/figures/figure3_detection_blocking_results.png",
       "exists": true,
-      "bytes": 129884,
-      "width_px": 1864,
-      "height_px": 1154,
-      "mode": "RGBA"
+      "bytes": 12897,
+      "width_px": 1200,
+      "height_px": 760,
+      "mode": "RGB"
     },
     {
       "figure": "figure4_gateway_latency",
       "format": "svg",
       "path": "deliverables/figures/figure4_gateway_latency.svg",
       "exists": true,
-      "bytes": 9997,
+      "bytes": 3402,
       "has_editable_text": true,
       "xml_parse": true
     },
@@ -130,20 +121,17 @@
       "format": "tiff",
       "path": "deliverables/figures/figure4_gateway_latency.tiff",
       "exists": true,
-      "bytes": 25324638,
-      "width_px": 2614,
-      "height_px": 2422,
-      "mode": "RGBA"
+      "bytes": 25324638
     },
     {
       "figure": "figure4_gateway_latency",
       "format": "png",
       "path": "deliverables/figures/figure4_gateway_latency.png",
       "exists": true,
-      "bytes": 68313,
-      "width_px": 1307,
-      "height_px": 1211,
-      "mode": "RGBA"
+      "bytes": 5659,
+      "width_px": 900,
+      "height_px": 560,
+      "mode": "RGB"
     }
   ]
 }

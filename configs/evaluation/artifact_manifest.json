@@ -168,11 +168,25 @@
           "description": "Planned independent annotation, adjudication, and IAA protocol."
         },
         {
+          "path": "docs/ANNOTATION_PROTOCOL_ZH.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Chinese annotation protocol for Chinese-speaking annotators."
+        },
+        {
           "path": "docs/HUMAN_ANNOTATION_PACKAGE.md",
           "kind": "file",
           "required": true,
           "availability": "committed",
           "description": "Reviewer and annotator handoff guide for the blank held-out annotation package."
+        },
+        {
+          "path": "docs/HUMAN_ANNOTATION_PACKAGE_ZH.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Chinese handoff guide for the blank held-out annotation package."
         },
         {
           "path": "scripts/prepare_human_annotation_package.py",
@@ -189,11 +203,25 @@
           "description": "Generated annotation package readme with the blank-package evidence boundary."
         },
         {
+          "path": "data/heldout_eval/annotation_package/README.zh.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated Chinese annotation package readme for Chinese-speaking annotators."
+        },
+        {
           "path": "data/heldout_eval/annotation_package/human_annotation_package.md",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
           "description": "Generated copy of the reviewer and annotator handoff guide."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/human_annotation_package.zh.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated copy of the Chinese annotator handoff guide."
         },
         {
           "path": "data/heldout_eval/annotation_package/annotation_protocol.md",
@@ -203,11 +231,25 @@
           "description": "Generated copy of the annotation protocol included in the handoff package."
         },
         {
+          "path": "data/heldout_eval/annotation_package/annotation_protocol.zh.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated copy of the Chinese annotation protocol included in the handoff package."
+        },
+        {
           "path": "data/heldout_eval/annotation_package/annotation_cases.jsonl",
           "kind": "file",
           "required": true,
           "availability": "generated_committed",
           "description": "Generated annotator-facing case view with draft labels and detector outputs excluded."
+        },
+        {
+          "path": "data/heldout_eval/annotation_package/annotation_cases_zh.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Generated Chinese annotator-facing case view with the same sample IDs and evidence structure."
         },
         {
           "path": "data/heldout_eval/annotation_package/annotation_template.jsonl",
@@ -263,7 +305,21 @@
           "kind": "file",
           "required": true,
           "availability": "committed",
-          "description": "Offline evidence-boundary gate for held-out annotation agreement readiness."
+          "description": "Offline evidence-boundary gate for held-out annotation agreement and human-approved adjudication."
+        },
+        {
+          "path": "scripts/build_heldout_gold_label_evidence.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Builds the human-approved held-out gold-label evidence report from raw exports, IAA, adjudication, and approval artifacts."
+        },
+        {
+          "path": "scripts/run_heldout_gold_smoke_eval.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Runs a narrow 16-case held-out gold-label smoke evaluation without merging it into the main benchmark."
         },
         {
           "path": "backend/tests/test_annotation_agreement_evidence_gate.py",
@@ -285,6 +341,104 @@
           "required": true,
           "availability": "generated_committed",
           "description": "Markdown held-out annotation agreement evidence gate report."
+        },
+        {
+          "path": "reports/heldout_annotation/annotator_A.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Completed independent Chinese annotator export from Jahon."
+        },
+        {
+          "path": "reports/heldout_annotation/annotator_B.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Completed independent Chinese annotator export from the second annotator."
+        },
+        {
+          "path": "reports/heldout_annotation/pre_adjudication_combined.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Combined raw annotator exports used only for pre-adjudication IAA."
+        },
+        {
+          "path": "reports/heldout_annotation/pre_adjudication_agreement.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable pre-adjudication agreement computed from raw independent exports."
+        },
+        {
+          "path": "reports/heldout_annotation/pre_adjudication_agreement.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown pre-adjudication agreement report."
+        },
+        {
+          "path": "reports/heldout_annotation/adjudication_record.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Human-approved adjudication decisions for pre-adjudication disagreements."
+        },
+        {
+          "path": "reports/heldout_annotation/adjudication_record.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Markdown human-approved adjudication record."
+        },
+        {
+          "path": "reports/heldout_annotation/human_approval_record.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Machine-readable human approval record for the adjudication decisions."
+        },
+        {
+          "path": "reports/heldout_annotation/human_approval_record.md",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Markdown human approval record for the adjudication decisions."
+        },
+        {
+          "path": "reports/heldout_annotation/adjudicated_labels.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Human-approved adjudicated held-out labels."
+        },
+        {
+          "path": "reports/heldout_annotation/gold_label_evidence/heldout_gold_label_evidence_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable human-approved held-out gold-label evidence report."
+        },
+        {
+          "path": "reports/heldout_annotation/gold_label_evidence/heldout_gold_label_evidence_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown human-approved held-out gold-label evidence report."
+        },
+        {
+          "path": "reports/heldout_annotation/heldout_gold_smoke_eval/heldout_gold_smoke_eval_report.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Machine-readable narrow 16-case held-out gold-label smoke evaluation."
+        },
+        {
+          "path": "reports/heldout_annotation/heldout_gold_smoke_eval/heldout_gold_smoke_eval_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Markdown narrow 16-case held-out gold-label smoke evaluation."
         },
         {
           "path": "data/realistic_eval/schema.json",
@@ -756,6 +910,137 @@
           "required": true,
           "availability": "generated_committed",
           "description": "Checksum manifest for the generated fixture-baseline artifacts."
+        }
+      ]
+    },
+    {
+      "name": "external_baseline_gitleaks_fixture_run",
+      "description": "Preflight-approved D0 fixture-scoped Gitleaks run with label-aware metrics and checksums.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/gitleaks_fixture_baseline.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Preflight-bound Gitleaks fixture run config with approved scope, safety contract, and evidence boundary."
+        },
+        {
+          "path": "scripts/run_gitleaks_fixture_baseline.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Runner that executes local Gitleaks only on the preflight-approved D0 fixture scope and writes sanitized artifacts plus checksums."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope",
+          "kind": "directory",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing fixture-scoped Gitleaks baseline artifacts with sanitized raw output, normalized JSONL, summary, report, and checksums."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope/raw/gitleaks.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Sanitized raw Gitleaks JSON output for the approved fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope/normalized/gitleaks_results.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Normalized per-case JSONL records for the approved Gitleaks fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope/gitleaks_fixture_baseline_summary.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Summary JSON with commands, counts, optional metrics, and evidence boundary."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope/gitleaks_fixture_baseline_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing Markdown report for the preflight-approved Gitleaks fixture baseline."
+        },
+        {
+          "path": "reports/external_baseline_runs/gitleaks_d0_fixture_scope/artifact_checksums.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum manifest for the generated Gitleaks fixture-baseline artifacts."
+        }
+      ]
+    },
+    {
+      "name": "external_baseline_semgrep_prompt_fixture_run",
+      "description": "Preflight-approved D0 fixture-scoped Semgrep prompt/RAG rule-engine run with label-aware metrics and checksums.",
+      "artifacts": [
+        {
+          "path": "configs/evaluation/semgrep_prompt_fixture_baseline.json",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Preflight-bound Semgrep prompt fixture run config with approved scope, local rule-pack path, safety contract, and evidence boundary."
+        },
+        {
+          "path": "configs/evaluation/semgrep_prompt_injection_rules.yml",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Repo-contained Semgrep generic-mode prompt-injection/RAG-pollution rule pack."
+        },
+        {
+          "path": "scripts/run_semgrep_prompt_fixture_baseline.py",
+          "kind": "file",
+          "required": true,
+          "availability": "committed",
+          "description": "Runner that executes local Semgrep with the repo-contained rule pack only on the preflight-approved D0 prompt/RAG fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope",
+          "kind": "directory",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing fixture-scoped Semgrep prompt baseline artifacts with sanitized raw output, normalized JSONL, summary, report, and checksums."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope/raw/semgrep_prompt.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Sanitized raw Semgrep JSON output for the approved prompt/RAG fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope/normalized/semgrep_prompt_results.jsonl",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Normalized per-case JSONL records for the approved Semgrep prompt/RAG fixture scope."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope/semgrep_prompt_fixture_baseline_summary.json",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Summary JSON with commands, counts, metrics, exclusions, and evidence boundary."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope/semgrep_prompt_fixture_baseline_report.md",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Reviewer-facing Markdown report for the preflight-approved Semgrep prompt fixture baseline."
+        },
+        {
+          "path": "reports/external_baseline_runs/semgrep_prompt_d0_fixture_scope/artifact_checksums.sha256",
+          "kind": "file",
+          "required": true,
+          "availability": "generated_committed",
+          "description": "Checksum manifest for the generated Semgrep prompt fixture-baseline artifacts."
         }
       ]
     },

@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     openai_compat_base_url: str = Field(default="", alias="OPENAI_COMPAT_BASE_URL")
     openai_compat_api_key: str = Field(default="", alias="OPENAI_COMPAT_API_KEY")
     openai_compat_model: str = Field(default="guardflow-simulated-llm", alias="OPENAI_COMPAT_MODEL")
+    enable_llm_review: bool = Field(default=False, alias="ENABLE_LLM_REVIEW")
     max_request_bytes: int = Field(default=1_048_576, alias="GUARDFLOW_MAX_REQUEST_BYTES")
     max_text_chars: int = Field(default=200_000, alias="GUARDFLOW_MAX_TEXT_CHARS")
     max_upload_bytes: int = Field(default=5_242_880, alias="GUARDFLOW_MAX_UPLOAD_BYTES")

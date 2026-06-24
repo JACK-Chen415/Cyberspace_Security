@@ -1,13 +1,13 @@
 # GuardFlow External Baseline Readiness Preflight
 
-- `generated_at`: `2026-06-01T21:10:42.518300Z`
+- `generated_at`: `2026-06-11T17:26:45.815974Z`
 - `candidate_count`: `4`
-- `installed_count`: `1`
-- `missing_tool_count`: `3`
-- `probe_executed_count`: `1`
-- `ready_for_authorized_run_count`: `1`
+- `installed_count`: `3`
+- `missing_tool_count`: `1`
+- `probe_executed_count`: `3`
+- `ready_for_authorized_run_count`: `3`
 - `blocked_pending_version_pin_count`: `0`
-- `skipped_missing_tool_count`: `3`
+- `skipped_missing_tool_count`: `1`
 - `probe_failed_count`: `0`
 - `version_pin_mismatch_count`: `0`
 - `score_policy`: `null_for_all_candidates`
@@ -40,9 +40,9 @@ It does not claim external-baseline scores, precision/recall/F1, or any benchmar
 | Baseline | Family | Tool | Installed | Executable Path | Version | Version Pin | Readiness | Version Probe | Help Probe | Skip Reason | Score |
 |---|---|---|---:|---|---|---|---|---|---|---|---|
 | detect-secrets local secret scanner | secret_scanner | detect-secrets | true | detect-secrets | 1.5.0 | pinned_version_verified | ready_for_authorized_run | ok | ok |  | null |
-| Gitleaks local secret scanner | secret_scanner | gitleaks | false |  |  | missing_tool | skipped_missing_tool | skipped | skipped | not found on PATH by install-free local probe | null |
+| Gitleaks local secret scanner | secret_scanner | gitleaks | true | gitleaks | 8.30.1 | pinned_version_verified | ready_for_authorized_run | ok | ok |  | null |
 | TruffleHog local secret scanner | secret_scanner | trufflehog | false |  |  | missing_tool | skipped_missing_tool | skipped | skipped | not found on PATH by install-free local probe | null |
-| Semgrep local prompt/rule scanner candidate | prompt_injection_detector | semgrep | false |  |  | missing_tool | skipped_missing_tool | skipped | skipped | not found on PATH by install-free local probe | null |
+| Semgrep local prompt/rule scanner candidate | prompt_injection_detector | semgrep | true | semgrep | 1.166.0 | pinned_version_verified | ready_for_authorized_run | ok | ok |  | null |
 
 ## Next Steps
 
