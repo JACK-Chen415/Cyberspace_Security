@@ -134,7 +134,7 @@ def test_runner_writes_schema_valid_sanitized_outputs_and_checksums(tmp_path):
     assert str(ROOT) not in serialized
     assert "/home/" not in serialized
     assert "C:\\Users\\" not in serialized
-    assert "AKIAIOSFODNN7EXAMPLE" not in serialized
+    assert "AKIAIOSFODNN7" not in serialized
     assert "REPLACE_WITH_FAKE_SLACK_TOKEN" not in serialized
 
 

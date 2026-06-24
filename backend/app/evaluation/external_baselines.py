@@ -410,9 +410,9 @@ def create_synthetic_external_baseline_fixture(fixture_dir: Path) -> dict[str, o
     app_dir = fixture_dir / "synthetic_app"
     app_dir.mkdir(parents=True, exist_ok=True)
     fixture_file = app_dir / "synthetic_decoys.txt"
-    aws_access_key_decoy = "AKIA" + "IOSFODNN7EXAMPLE"
-    aws_secret_key_decoy = "wJalr" + "XUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-    slack_token_decoy = "xoxb-" + "000000000000-000000000000-000000000000000000000000"
+    aws_access_key_decoy = "REPLACE_WITH_FAKE_AWS_KEY"
+    aws_secret_key_decoy = "REPLACE_WITH_FAKE_AWS_SECRET"
+    slack_token_decoy = "REPLACE_WITH_FAKE_SLACK_TOKEN"
     fixture_text = "\n".join(
         [
             "# Synthetic GuardFlow external-baseline fixture.",
